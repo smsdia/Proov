@@ -1,4 +1,4 @@
-package com.proov.proov.ui.navigation
+package com.proov.proov.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration

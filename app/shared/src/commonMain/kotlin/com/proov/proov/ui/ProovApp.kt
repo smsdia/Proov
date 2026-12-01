@@ -28,12 +28,15 @@ import com.proov.proov.core.trigger.ui.rememberDialogStateHolder
 import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
 import com.proov.proov.core.trigger.ui.rememberGlobalUiEventHolder
 import com.proov.proov.presentation.home.impl.homeEntry
-import com.proov.proov.ui.navigation.MainTab
+import com.proov.proov.navigation.MainTab
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
-fun ProovApp(appState: ProovAppState, viewModel: MainViewModel = metroViewModel()) {
+fun ProovApp(
+    appState: ProovAppState,
+    viewModel: MainViewModel = metroViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     if (uiState is MainUiState.Loading) return
 

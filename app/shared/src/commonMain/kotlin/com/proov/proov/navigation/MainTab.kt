@@ -1,4 +1,4 @@
-package com.proov.proov.ui.navigation
+package com.proov.proov.navigation
 
 import com.proov.proov.core.navigation.MainRouteTab
 import com.proov.proov.core.navigation.Route
@@ -13,8 +13,8 @@ enum class MainTab(val route: MainRouteTab, val contentDescription: String) {
     ;
 
     companion object {
-        fun find(predicate: (Route) -> Boolean): MainTab? = MainTab.entries.find { predicate(it.route) }
+        fun find(predicate: (Route) -> Boolean): MainTab? = entries.find { predicate(it.route) }
 
-        fun contains(predicate: (Route) -> Boolean): Boolean = MainTab.entries.any { predicate(it.route) }
+        fun contains(predicate: (Route) -> Boolean): Boolean = entries.any { predicate(it.route) }
     }
 }

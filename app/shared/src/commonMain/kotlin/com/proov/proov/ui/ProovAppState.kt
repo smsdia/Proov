@@ -8,8 +8,8 @@ import com.proov.proov.core.navigation.NavigationState
 import com.proov.proov.core.navigation.Navigator
 import com.proov.proov.core.navigation.rememberNavigationState
 import com.proov.proov.core.network.monitor.NetworkMonitor
-import com.proov.proov.ui.navigation.MainTab
-import com.proov.proov.ui.navigation.ProovNavConfig
+import com.proov.proov.navigation.MainTab
+import com.proov.proov.navigation.ProovNavConfig
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
