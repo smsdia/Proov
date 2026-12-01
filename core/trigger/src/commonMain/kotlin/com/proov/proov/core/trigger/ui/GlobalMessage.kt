@@ -37,6 +37,7 @@ internal class ToastMessage(val text: String)
 class GlobalMessageState {
     val snackbarHostState = SnackbarHostState()
     internal var toast by mutableStateOf<ToastMessage?>(null)
+
     /** 표시 중인 스낵바. 없으면 null이며, 토스트의 하단 여백 계산에도 쓰인다. */
     internal var snackbar by mutableStateOf<SnackbarState?>(null)
 }

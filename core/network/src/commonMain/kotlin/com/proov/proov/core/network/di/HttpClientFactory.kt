@@ -19,11 +19,13 @@ private const val TIMEOUT_MILLIS = 15_000L
 private object KermitKtorLogger : Logger {
     private val kermit = co.touchlab.kermit.Logger.withTag("Ktor")
 
-    override fun log(message: String) = kermit.d { message }
+    override fun log(
+        message: String,
+    ) = kermit.d { message }
 }
 
 fun createHttpClient(
-    baseUrl: String = BuildKonfig.BASE_URL
+    baseUrl: String = BuildKonfig.BASE_URL,
 ): HttpClient = HttpClient {
     // 데이터 직렬화 , 역질렬화
     install(ContentNegotiation) {

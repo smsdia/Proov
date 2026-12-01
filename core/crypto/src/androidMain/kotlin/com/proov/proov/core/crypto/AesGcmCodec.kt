@@ -17,7 +17,11 @@ internal object AesGcmCodec {
     private const val IV_SIZE_BYTES = 12
     private const val TAG_SIZE_BYTES = 16
 
-    fun encrypt(key: SecretKey, plaintext: String, aad: String): ByteArray {
+    fun encrypt(
+        key: SecretKey,
+        plaintext: String,
+        aad: String,
+    ): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.ENCRYPT_MODE, key)
             updateAAD(aad.encodeToByteArray())
@@ -25,7 +29,11 @@ internal object AesGcmCodec {
         return cipher.iv + cipher.doFinal(plaintext.encodeToByteArray())
     }
 
-    fun decrypt(key: SecretKey, data: ByteArray, aad: String): String {
+    fun decrypt(
+        key: SecretKey,
+        data: ByteArray,
+        aad: String,
+    ): String {
         if (data.size < IV_SIZE_BYTES + TAG_SIZE_BYTES) throw MalformedCiphertextException()
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_SIZE_BYTES * 8, data, 0, IV_SIZE_BYTES))

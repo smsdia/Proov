@@ -55,9 +55,15 @@ fun proovFontFamily(): FontFamily = FontFamily(
     Font(Res.font.pretendard_bold, FontWeight.Bold),
 )
 
-fun proovTypography(fontFamily: FontFamily): ProovTypography {
+fun proovTypography(
+    fontFamily: FontFamily,
+): ProovTypography {
     // 자간은 전 스타일 -2%로 같다
-    fun style(size: Int, lineHeight: Int, weight: FontWeight) = TextStyle(
+    fun style(
+        size: Int,
+        lineHeight: Int,
+        weight: FontWeight,
+    ) = TextStyle(
         fontFamily = fontFamily,
         fontSize = size.sp,
         lineHeight = lineHeight.sp,
