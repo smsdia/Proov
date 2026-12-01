@@ -30,7 +30,8 @@ fun ProovTheme(
     content: @Composable () -> Unit,
 ) {
     val fontFamily = proovFontFamily()
-    val typography = remember(fontFamily) { proovTypography(fontFamily) }
+    val pointFontFamily = proovPointFontFamily()
+    val typography = remember(fontFamily, pointFontFamily) { proovTypography(fontFamily, pointFontFamily) }
     val colors = remember { ProovColors() }
 
     CompositionLocalProvider(

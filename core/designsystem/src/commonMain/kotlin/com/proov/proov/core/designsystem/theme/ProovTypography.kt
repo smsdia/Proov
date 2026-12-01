@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import proov.core.designsystem.generated.resources.Res
+import proov.core.designsystem.generated.resources.point_regular
 import proov.core.designsystem.generated.resources.pretendard_bold
 import proov.core.designsystem.generated.resources.pretendard_medium
 import proov.core.designsystem.generated.resources.pretendard_regular
@@ -27,6 +28,7 @@ data class ProovTypography(
     val body: Body,
     val label: Label,
     val caption: Caption,
+    val point: Point,
 ) {
     @Immutable
     data class Display(val d40: TextStyle)
@@ -45,6 +47,10 @@ data class ProovTypography(
 
     @Immutable
     data class Caption(val c12: TextStyle)
+
+    /** 짧은 타이틀과 강조 문구 전용 포인트 폰트(느좋체) 스타일이다. 긴 본문에는 쓰지 않는다. */
+    @Immutable
+    data class Point(val p40: TextStyle, val p32: TextStyle, val p28: TextStyle)
 }
 
 @Composable
@@ -55,16 +61,23 @@ fun proovFontFamily(): FontFamily = FontFamily(
     Font(Res.font.pretendard_bold, FontWeight.Bold),
 )
 
+@Composable
+fun proovPointFontFamily(): FontFamily = FontFamily(
+    Font(Res.font.point_regular, FontWeight.Normal),
+)
+
 fun proovTypography(
     fontFamily: FontFamily,
+    pointFontFamily: FontFamily,
 ): ProovTypography {
     // 자간은 전 스타일 -2%로 같다
     fun style(
         size: Int,
         lineHeight: Int,
         weight: FontWeight,
+        family: FontFamily = fontFamily,
     ) = TextStyle(
-        fontFamily = fontFamily,
+        fontFamily = family,
         fontSize = size.sp,
         lineHeight = lineHeight.sp,
         fontWeight = weight,
@@ -98,5 +111,10 @@ fun proovTypography(
             l14 = style(14, 20, semiBold),
         ),
         caption = ProovTypography.Caption(c12 = style(12, 18, medium)),
+        point = ProovTypography.Point(
+            p40 = style(40, 52, regular, pointFontFamily),
+            p32 = style(32, 42, regular, pointFontFamily),
+            p28 = style(28, 36, regular, pointFontFamily),
+        ),
     )
 }

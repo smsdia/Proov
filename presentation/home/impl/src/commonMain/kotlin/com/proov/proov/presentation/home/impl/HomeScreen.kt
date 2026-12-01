@@ -5,7 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.proov.proov.core.designsystem.theme.ProovTheme
 
 @Composable
-fun HomeRoute() {
+internal fun HomeRoute() {
     HomeScreen()
 }
 
