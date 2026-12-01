@@ -15,7 +15,10 @@ class DialogStateHolder {
         private set
 
     /** 이미 떠 있으면 새로 호출된 다이얼로그로 교체한다. */
-    fun showDialog(type: DialogType, onConfirm: () -> Unit) {
+    fun showDialog(
+        type: DialogType,
+        onConfirm: () -> Unit,
+    ) {
         dialogState = DialogState(type = type, onConfirm = onConfirm)
     }
 

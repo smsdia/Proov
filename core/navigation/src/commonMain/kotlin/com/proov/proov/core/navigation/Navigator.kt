@@ -8,7 +8,9 @@ import androidx.navigation3.runtime.NavKey
 class Navigator(val state: NavigationState) {
 
     /** 현재 탭의 키이면 탭 루트까지 되돌리고, 다른 탭의 키이면 탭을 전환하며, 그 외에는 현재 탭에 쌓는다. */
-    fun navigate(key: NavKey) {
+    fun navigate(
+        key: NavKey,
+    ) {
         when (key) {
             state.currentTopLevelKey -> popToRoot()
             in state.topLevelKeys -> switchTab(key)
@@ -25,7 +27,9 @@ class Navigator(val state: NavigationState) {
         }
     }
 
-    private fun push(key: NavKey) {
+    private fun push(
+        key: NavKey,
+    ) {
         state.currentSubStack.apply {
             // 이미 있으면 맨 위로 옮겨 같은 화면이 중복되지 않게 한다
             remove(key)
@@ -33,7 +37,9 @@ class Navigator(val state: NavigationState) {
         }
     }
 
-    private fun switchTab(key: NavKey) {
+    private fun switchTab(
+        key: NavKey,
+    ) {
         state.topLevelStack.apply {
             if (key == state.startKey) clear() else remove(key)
             add(key)

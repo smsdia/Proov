@@ -16,15 +16,20 @@ import okio.Path.Companion.toOkioPath
 interface AndroidAppGraph : AppGraph {
     @Provides
     @Named(IMAGE_CACHE)
-    fun provideImageCacheDirectory(context: Context): Path = context.cacheDir.resolve("image_cache").toOkioPath()
+    fun provideImageCacheDirectory(
+        context: Context,
+    ): Path = context.cacheDir.resolve("image_cache").toOkioPath()
 
     @Provides
     @Named(PREFERENCES_FILE)
-    fun providePreferencesFile(context: Context): Path =
-        context.filesDir.resolve("datastore/proov.preferences_pb").toOkioPath()
+    fun providePreferencesFile(
+        context: Context,
+    ): Path = context.filesDir.resolve("datastore/proov.preferences_pb").toOkioPath()
 
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides context: Context): AndroidAppGraph
+        fun create(
+            @Provides context: Context,
+        ): AndroidAppGraph
     }
 }

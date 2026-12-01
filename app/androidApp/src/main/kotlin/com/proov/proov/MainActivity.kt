@@ -7,7 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import com.proov.proov.ui.ProovRoot
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(
+        savedInstanceState: Bundle?,
+    ) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 

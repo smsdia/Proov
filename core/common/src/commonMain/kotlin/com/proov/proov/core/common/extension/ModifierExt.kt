@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.Velocity
 import kotlin.math.abs
 
 // 탭하거나 IME의 next로 포커스가 넘어올 때, 가상 키보드 위로 스크롤해서 보여준다
-fun Modifier.focusScrollable(viewportHeight: Int = 0): Modifier = composed {
+fun Modifier.focusScrollable(
+    viewportHeight: Int = 0,
+): Modifier = composed {
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     var isFocused by remember { mutableStateOf(false) }
 
@@ -79,7 +81,9 @@ private data class NoRippleClickableElement(
         onClick = onClick,
     )
 
-    override fun update(node: NoRippleClickableNode) {
+    override fun update(
+        node: NoRippleClickableNode,
+    ) {
         node.enabled = enabled
         node.onClickLabel = onClickLabel
         node.role = role
@@ -105,7 +109,11 @@ private class NoRippleClickableNode(
 
     private var pointerDown = false
 
-    override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
+    override fun onPointerEvent(
+        pointerEvent: PointerEvent,
+        pass: PointerEventPass,
+        bounds: IntSize,
+    ) {
         if (!enabled || pass != PointerEventPass.Main) return
 
         when (pointerEvent.type) {
@@ -162,12 +170,21 @@ private class NoRippleClickableNode(
 fun Modifier.disableNestedScroll(): Modifier = composed {
     val connection = remember {
         object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset = Offset.Zero
+            override fun onPreScroll(
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset = Offset.Zero
 
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-                available
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset = available
 
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
+            override suspend fun onPostFling(
+                consumed: Velocity,
+                available: Velocity,
+            ): Velocity = available
         }
     }
     this.nestedScroll(connection)

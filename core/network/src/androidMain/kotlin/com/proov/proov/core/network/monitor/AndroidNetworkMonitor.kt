@@ -38,12 +38,17 @@ class AndroidNetworkMonitor(private val context: Context) : NetworkMonitor {
         val callback = object : ConnectivityManager.NetworkCallback() {
             private val validNetworks = Collections.synchronizedSet(mutableSetOf<Network>())
 
-            override fun onAvailable(network: Network) {
+            override fun onAvailable(
+                network: Network,
+            ) {
                 validNetworks += network
                 trySend(validNetworks.isNotEmpty())
             }
 
-            override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+            override fun onCapabilitiesChanged(
+                network: Network,
+                networkCapabilities: NetworkCapabilities,
+            ) {
                 val isValidated = networkCapabilities.hasCapability(
                     NetworkCapabilities.NET_CAPABILITY_VALIDATED,
                 )
@@ -55,7 +60,9 @@ class AndroidNetworkMonitor(private val context: Context) : NetworkMonitor {
                 trySend(validNetworks.isNotEmpty())
             }
 
-            override fun onLost(network: Network) {
+            override fun onLost(
+                network: Network,
+            ) {
                 validNetworks -= network
                 trySend(validNetworks.isNotEmpty())
             }

@@ -26,7 +26,9 @@ object Proov {
 }
 
 @Composable
-fun ProovTheme(content: @Composable () -> Unit) {
+fun ProovTheme(
+    content: @Composable () -> Unit,
+) {
     val fontFamily = proovFontFamily()
     val typography = remember(fontFamily) { proovTypography(fontFamily) }
     val colors = remember { ProovColors() }

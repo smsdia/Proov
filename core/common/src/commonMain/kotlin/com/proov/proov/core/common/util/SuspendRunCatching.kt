@@ -4,7 +4,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.cancellation.CancellationException
 
-suspend inline fun <R> suspendRunCatching(block: suspend () -> R): Result<R> = try {
+suspend inline fun <R> suspendRunCatching(
+    block: suspend () -> R,
+): Result<R> = try {
     Result.success(block())
 } catch (t: TimeoutCancellationException) {
     Result.failure(t)

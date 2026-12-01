@@ -41,7 +41,9 @@ class ProovAppState(
         get() = navigationState.currentKey.let { key -> MainTab.entries.find { it.route == key } }
 
     /** 탭 전환은 바텀 바에서만 호출한다. 이미 선택된 탭이면 그 탭의 루트로 돌아간다. */
-    fun navigateToTab(tab: MainTab) = navigator.navigate(tab.route)
+    fun navigateToTab(
+        tab: MainTab,
+    ) = navigator.navigate(tab.route)
 }
 
 @Composable

@@ -17,21 +17,33 @@ import java.security.UnrecoverableKeyException
 internal class FileSecureStorage(private val dir: File, private val keys: AesKeys) : SecureStorage {
     private val mutex = Mutex()
 
-    override suspend fun put(key: SecureKey, value: String): Result<Unit> = locked {
+    override suspend fun put(
+        key: SecureKey,
+        value: String,
+    ): Result<Unit> = locked {
         runCatching { write(key, value) }
             .onFailure { Logger.e("보안 저장소 저장 실패(${key.id}): ${it::class.simpleName}") }
     }
 
-    override suspend fun get(key: SecureKey): String? = locked { read(key) }
+    override suspend fun get(
+        key: SecureKey,
+    ): String? = locked { read(key) }
 
-    override suspend fun remove(key: SecureKey): Result<Unit> = locked {
+    override suspend fun remove(
+        key: SecureKey,
+    ): Result<Unit> = locked {
         runCatching { delete(key) }
     }
 
-    private suspend fun <T> locked(block: () -> T): T = withContext(Dispatchers.IO) { mutex.withLock { block() } }
+    private suspend fun <T> locked(
+        block: () -> T,
+    ): T = withContext(Dispatchers.IO) { mutex.withLock { block() } }
 
     /** 키 관련 예외일 때만 키를 다시 만들어 1회 재시도한다. 그 외의 예외는 키와 무관하므로 키를 건드리지 않는다. */
-    private fun write(key: SecureKey, value: String) {
+    private fun write(
+        key: SecureKey,
+        value: String,
+    ) {
         val encrypted = try {
             AesGcmCodec.encrypt(keys.getOrCreate(), value, key.id)
         } catch (e: Exception) {
@@ -45,7 +57,9 @@ internal class FileSecureStorage(private val dir: File, private val keys: AesKey
         writeAtomically(key, encrypted)
     }
 
-    private fun read(key: SecureKey): String? {
+    private fun read(
+        key: SecureKey,
+    ): String? {
         val file = file(key)
         if (!file.exists()) return null
         // 읽기 IOException은 일시 오류로 보고 삭제하지 않고 전파한다
@@ -61,13 +75,18 @@ internal class FileSecureStorage(private val dir: File, private val keys: AesKey
         }
     }
 
-    private fun delete(key: SecureKey) {
+    private fun delete(
+        key: SecureKey,
+    ) {
         val file = file(key)
         if (file.exists() && !file.delete()) throw IOException("보안 저장소 항목을 삭제하지 못했다: ${key.id}")
     }
 
     /** 임시 파일에 쓴 뒤 이름을 바꿔, 쓰는 도중 중단되어도 기존 파일이 손상되지 않게 한다. */
-    private fun writeAtomically(key: SecureKey, bytes: ByteArray) {
+    private fun writeAtomically(
+        key: SecureKey,
+        bytes: ByteArray,
+    ) {
         dir.mkdirs()
         val target = file(key)
         val temp = File(dir, "${key.id}.tmp")
@@ -79,7 +98,9 @@ internal class FileSecureStorage(private val dir: File, private val keys: AesKey
         }
     }
 
-    private fun file(key: SecureKey) = File(dir, key.id)
+    private fun file(
+        key: SecureKey,
+    ) = File(dir, key.id)
 
     private fun Exception.isKeyFailure() = this is KeyStoreException ||
         this is ProviderException ||

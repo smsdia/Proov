@@ -13,8 +13,12 @@ enum class MainTab(val route: MainRouteTab, val contentDescription: String) {
     ;
 
     companion object {
-        fun find(predicate: (Route) -> Boolean): MainTab? = entries.find { predicate(it.route) }
+        fun find(
+            predicate: (Route) -> Boolean,
+        ): MainTab? = entries.find { predicate(it.route) }
 
-        fun contains(predicate: (Route) -> Boolean): Boolean = entries.any { predicate(it.route) }
+        fun contains(
+            predicate: (Route) -> Boolean,
+        ): Boolean = entries.any { predicate(it.route) }
     }
 }

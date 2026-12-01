@@ -27,8 +27,8 @@ import com.proov.proov.core.trigger.ui.GlobalMessageHost
 import com.proov.proov.core.trigger.ui.rememberDialogStateHolder
 import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
 import com.proov.proov.core.trigger.ui.rememberGlobalUiEventHolder
-import com.proov.proov.presentation.home.impl.homeEntry
 import com.proov.proov.navigation.MainTab
+import com.proov.proov.presentation.home.impl.homeEntry
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.ImmutableList
 

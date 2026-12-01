@@ -5,7 +5,9 @@ import androidx.navigation3.runtime.NavKey
 import com.proov.proov.core.navigation.Navigator
 import com.proov.proov.presentation.home.api.Home
 
-fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
+fun EntryProviderScope<NavKey>.homeEntry(
+    navigator: Navigator,
+) {
     entry<Home> {
         HomeRoute()
     }

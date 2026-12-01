@@ -77,23 +77,35 @@ class IosSecureStorage : SecureStorage {
         }
     }
 
-    override suspend fun put(key: SecureKey, value: String): Result<Unit> = locked {
+    override suspend fun put(
+        key: SecureKey,
+        value: String,
+    ): Result<Unit> = locked {
         runCatching { write(key, value) }
             .onFailure { Logger.e("보안 저장소 저장 실패(${key.id}): ${it.message}") }
     }
 
-    override suspend fun get(key: SecureKey): String? = locked { read(key) }
+    override suspend fun get(
+        key: SecureKey,
+    ): String? = locked { read(key) }
 
-    override suspend fun remove(key: SecureKey): Result<Unit> = locked { runCatching { delete(key) } }
+    override suspend fun remove(
+        key: SecureKey,
+    ): Result<Unit> = locked { runCatching { delete(key) } }
 
-    private suspend fun <T> locked(block: () -> T): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> locked(
+        block: () -> T,
+    ): T = withContext(Dispatchers.IO) {
         mutex.withLock {
             installChecked
             block()
         }
     }
 
-    private fun write(key: SecureKey, value: String) {
+    private fun write(
+        key: SecureKey,
+        value: String,
+    ) {
         val data = value.encodeToByteArray().toNSData()
         val updated = withAttrs({ identify(key) }) { query ->
             withAttrs({ putObject(kSecValueData, data) }) { changes -> SecItemUpdate(query, changes) }
@@ -109,7 +121,9 @@ class IosSecureStorage : SecureStorage {
         check(added == errSecSuccess) { "Keychain 추가 실패: $added" }
     }
 
-    private fun read(key: SecureKey): String? = memScoped {
+    private fun read(
+        key: SecureKey,
+    ): String? = memScoped {
         val result = alloc<CFTypeRefVar>()
         val status = withAttrs({
             identify(key)
@@ -131,12 +145,16 @@ class IosSecureStorage : SecureStorage {
         }
     }
 
-    private fun delete(key: SecureKey) {
+    private fun delete(
+        key: SecureKey,
+    ) {
         val status = withAttrs({ identify(key) }) { SecItemDelete(it) }
         check(status == errSecSuccess || status == errSecItemNotFound) { "Keychain 삭제 실패: $status" }
     }
 
-    private fun Attrs.identify(key: SecureKey) {
+    private fun Attrs.identify(
+        key: SecureKey,
+    ) {
         putRef(kSecClass, kSecClassGenericPassword)
         putObject(kSecAttrService, SERVICE)
         putObject(kSecAttrAccount, key.id)
@@ -147,9 +165,15 @@ class IosSecureStorage : SecureStorage {
         val dict = CFDictionaryCreateMutable(null, 0, null, null)
         private val retained = mutableListOf<CFTypeRef?>()
 
-        fun putRef(key: CFStringRef?, value: CFTypeRef?) = CFDictionaryAddValue(dict, key, value)
+        fun putRef(
+            key: CFStringRef?,
+            value: CFTypeRef?,
+        ) = CFDictionaryAddValue(dict, key, value)
 
-        fun putObject(key: CFStringRef?, value: Any) {
+        fun putObject(
+            key: CFStringRef?,
+            value: Any,
+        ) {
             val ref = CFBridgingRetain(value)
             retained += ref
             CFDictionaryAddValue(dict, key, ref)
@@ -161,7 +185,10 @@ class IosSecureStorage : SecureStorage {
         }
     }
 
-    private inline fun <T> withAttrs(build: Attrs.() -> Unit, block: (CFDictionaryRef?) -> T): T {
+    private inline fun <T> withAttrs(
+        build: Attrs.() -> Unit,
+        block: (CFDictionaryRef?) -> T,
+    ): T {
         val attrs = Attrs().apply(build)
         try {
             return block(attrs.dict)

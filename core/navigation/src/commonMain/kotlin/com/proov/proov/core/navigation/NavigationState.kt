@@ -62,7 +62,9 @@ fun rememberNavigationState(
  * 데코레이터 순서가 중요하다: 저장 상태 홀더가 먼저, ViewModel 저장소가 그다음이다.
  */
 @Composable
-fun NavigationState.toEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): SnapshotStateList<NavEntry<NavKey>> {
+fun NavigationState.toEntries(
+    entryProvider: (NavKey) -> NavEntry<NavKey>,
+): SnapshotStateList<NavEntry<NavKey>> {
     val decoratedEntries = subStacks.mapValues { (_, stack) ->
         rememberDecoratedNavEntries(
             backStack = stack,

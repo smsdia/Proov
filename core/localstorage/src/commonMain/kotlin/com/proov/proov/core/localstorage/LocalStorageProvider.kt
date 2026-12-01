@@ -21,6 +21,7 @@ const val PREFERENCES_FILE = "proov_preferencesFile"
 interface LocalStorageProvider {
     @Provides
     @SingleIn(AppScope::class)
-    fun providePreferences(@Named(PREFERENCES_FILE) file: Path): DataStore<Preferences> =
-        PreferenceDataStoreFactory.createWithPath(produceFile = { file })
+    fun providePreferences(
+        @Named(PREFERENCES_FILE) file: Path,
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.createWithPath(produceFile = { file })
 }

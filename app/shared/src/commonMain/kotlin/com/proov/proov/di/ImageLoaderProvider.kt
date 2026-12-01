@@ -21,9 +21,11 @@ private const val DISK_CACHE_BYTES = 50L * 1024 * 1024
 interface ImageLoaderProvider {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideImageLoader(context: PlatformContext, @Named(IMAGE_CACHE) cacheDirectory: Path): ImageLoader =
-        ImageLoader.Builder(context)
-            .memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build() }
-            .diskCache { DiskCache.Builder().directory(cacheDirectory).maxSizeBytes(DISK_CACHE_BYTES).build() }
-            .build()
+    fun provideImageLoader(
+        context: PlatformContext,
+        @Named(IMAGE_CACHE) cacheDirectory: Path,
+    ): ImageLoader = ImageLoader.Builder(context)
+        .memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build() }
+        .diskCache { DiskCache.Builder().directory(cacheDirectory).maxSizeBytes(DISK_CACHE_BYTES).build() }
+        .build()
 }
