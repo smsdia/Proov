@@ -6,15 +6,11 @@ import androidx.compose.runtime.Immutable
 internal data class HomeUserPromiseInfoUiModel(
     val homeUserPromiseInfoTodayUiModel: HomeUserPromiseInfoTodayUiModel = HomeUserPromiseInfoTodayUiModel(),
     val homeUserPromiseInfoWeekUiModel: HomeUserPromiseInfoWeekUiModel = HomeUserPromiseInfoWeekUiModel(),
-    //val today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    // val today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
 )
 
 @Immutable
-internal data class HomeUserPromiseInfoTodayUiModel(
-    val todayCompletePromiseCount: Int = 0,
-)
+internal data class HomeUserPromiseInfoTodayUiModel(val todayCompletePromiseCount: Int = 0)
 
 @Immutable
-internal data class HomeUserPromiseInfoWeekUiModel(
-    val weekProgressRate: Float = 0f,
-)
+internal data class HomeUserPromiseInfoWeekUiModel(val weekProgressRate: Float = 0f)

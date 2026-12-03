@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.home.impl.component
+package com.proov.proov.presentation.home.impl.component.promiseinfo
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -146,7 +146,7 @@ private fun HomeUserPromiseInfoTodayContent(
 @Composable
 private fun HomeUserPromiseProgressRing(
     progressRate: Float,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val trackColor = Proov.colors.neutral.n600
     val progressColor = Proov.colors.primary.green400

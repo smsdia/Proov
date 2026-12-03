@@ -3,11 +3,18 @@ plugins {
 }
 
 kotlin {
+    android {
+        withHostTest {}
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
             implementation(libs.kotlinx.datetime)
             implementation(projects.presentation.home.api)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }
