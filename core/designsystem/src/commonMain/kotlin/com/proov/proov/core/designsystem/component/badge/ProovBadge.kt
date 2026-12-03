@@ -1,60 +1,48 @@
 package com.proov.proov.core.designsystem.component.badge
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.proov.proov.core.designsystem.component.text.ProovOutlinedText
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 
-private class ParallelogramShape(private val skew: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val s = with(density) { skew.toPx() }
-        return Outline.Generic(
-            Path().apply {
-                moveTo(s, 0f)
-                lineTo(size.width, 0f)
-                lineTo(size.width - s, size.height)
-                lineTo(0f, size.height)
-                close()
-            },
-        )
-    }
-}
-
+/**
+ * 각도가 고정된 평행사변형 배경의 배지. 너비는 텍스트에 맞춰 늘어난다.
+ *
+ * @param badgeText 배지에 표시할 문자열
+ * @param textStyle 배지 텍스트 스타일
+ * @param contentColor 배지 텍스트 색
+ */
 @Composable
 fun ProovBadge(
     badgeText: String,
     modifier: Modifier = Modifier,
+    textStyle: TextStyle = Proov.typography.point.p32,
+    contentColor: Color = Proov.colors.neutral.n900,
 ) {
     Box(
         modifier = modifier
             .background(
                 color = Proov.colors.primary.green400,
-                shape = ParallelogramShape(2.dp)
+                shape = ParallelogramShape,
             )
             .padding(horizontal = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        ProovOutlinedText(
             text = badgeText,
-            style = Proov.typography.point.p32.copy(lineHeight = 36.sp),
-            color = Proov.colors.neutral.n900,
-            fontWeight = FontWeight.Bold,
+            style = textStyle,
+            color = contentColor,
         )
     }
 }
@@ -63,8 +51,12 @@ fun ProovBadge(
 @Composable
 private fun ProovBadgePreview() {
     ProovTheme {
-        ProovBadge(
-            badgeText = "999개",
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ProovBadge(badgeText = "999개")
+            ProovBadge(
+                badgeText = "999개",
+                contentColor = Proov.colors.primary.green400,
+            )
+        }
     }
 }

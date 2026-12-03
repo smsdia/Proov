@@ -10,9 +10,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -30,8 +32,10 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
 // 탭하거나 IME의 next로 포커스가 넘어올 때, 가상 키보드 위로 스크롤해서 보여준다
@@ -228,4 +232,18 @@ fun Modifier.disableUpWardEvent(): Modifier = this.pointerInput(Unit) {
             }
         }
     }
+}
+
+fun Modifier.bottomBorder(
+    color: Color,
+    strokeWidth: Dp = 1.dp,
+): Modifier = drawBehind {
+    val strokePx = strokeWidth.roundToPx().coerceAtLeast(1).toFloat()
+    val y = size.height - strokePx / 2f
+    drawLine(
+        color = color,
+        start = Offset(0f, y),
+        end = Offset(size.width, y),
+        strokeWidth = strokePx,
+    )
 }
