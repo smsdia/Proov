@@ -1,19 +1,23 @@
 package com.proov.proov.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -27,10 +31,24 @@ import com.proov.proov.core.trigger.ui.GlobalMessageHost
 import com.proov.proov.core.trigger.ui.rememberDialogStateHolder
 import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
 import com.proov.proov.core.trigger.ui.rememberGlobalUiEventHolder
-import com.proov.proov.navigation.MainTab
+import com.proov.proov.presentation.auth.login.impl.loginEntry
+import com.proov.proov.presentation.auth.signup.impl.signupEntry
+import com.proov.proov.presentation.crew.impl.crewEntry
 import com.proov.proov.presentation.home.impl.homeEntry
+import com.proov.proov.presentation.mypage.impl.mypageEntry
+import com.proov.proov.presentation.splash.impl.splashEntry
+import com.skydoves.cloudy.LiquidGlassGlow
+import com.skydoves.cloudy.liquidGlass
+import com.skydoves.cloudy.rememberSky
+import com.skydoves.cloudy.sky
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.collections.immutable.ImmutableList
+
+// NavDisplay 기본 전환(크로스페이드)의 길이와 같다. 전환 스펙을 바꾸면 함께 바꾼다
+private const val NAV_TRANSITION_MILLIS = 700L
+private const val LENS_REFRACTION = 0.08f
+private const val LENS_CURVE = 0.1f
+private const val LENS_EDGE = 0.1f
+private const val LENS_GLOW_INTENSITY = 0.3f
 
 @Composable
 fun ProovApp(
@@ -43,6 +61,16 @@ fun ProovApp(
     // 화면에 보이는 키가 탭 루트일 때만 currentTab이 null이 아니므로 바텀 바가 보인다
     val currentTab = appState.currentTab
 
+    val sky = rememberSky()
+
+    // 화면 전환은 스크롤처럼 자동으로 감지되지 않으므로, 전환 애니메이션이 끝날 때까지 뒤 화면 캡처를 갱신한다
+    // 바텀 바가 숨겨진 화면에서는 캡처를 쓰지 않으므로 갱신하지 않는다
+    LaunchedEffect(appState.navigationState.currentKey) {
+        if (currentTab != null) sky.invalidate(NAV_TRANSITION_MILLIS)
+    }
+    var barBounds by remember { mutableStateOf<Rect?>(null) }
+    var plusBounds by remember { mutableStateOf<Rect?>(null) }
+
     val isOffline by appState.isOffline.collectAsStateWithLifecycle()
     val messageState = rememberGlobalMessageState()
     val dialogStateHolder = rememberDialogStateHolder()
@@ -53,24 +81,46 @@ fun ProovApp(
     ) {
         Scaffold(
             containerColor = Proov.colors.neutral.n50,
+            // 상단 status bar만 Scaffold가 맡고, 하단 nav bar는 바텀 바 또는 각 화면이 맡는다
+            contentWindowInsets = WindowInsets.statusBars,
             snackbarHost = { GlobalMessageHost(messageState) },
             bottomBar = {
-                ProovBottomBar(
-                    isVisible = currentTab != null,
-                    tabs = appState.tabs,
-                    currentTab = currentTab,
-                    onTabClick = appState::navigateToTab,
-                )
+                if (currentTab != null) {
+                    ProovBottomBar(
+                        tabs = appState.tabs,
+                        currentTab = currentTab,
+                        sky = sky,
+                        onTabClick = appState::navigateToTab,
+                        // TODO: + 버튼 동작 정의
+                        onPlusClick = {},
+                        onBarBounds = { barBounds = it },
+                        onPlusBounds = { plusBounds = it },
+                    )
+                }
             },
-        ) { padding ->
+        ) { innerPadding ->
             NavDisplay(
                 entries = appState.navigationState.toEntries(
                     entryProvider {
+                        splashEntry(appState.navigator)
+                        loginEntry(appState.navigator)
+                        signupEntry(appState.navigator)
+
                         homeEntry(appState.navigator)
+                        crewEntry(appState.navigator)
+                        mypageEntry(appState.navigator)
                     },
                 ),
                 onBack = appState.navigator::goBack,
-                modifier = Modifier.padding(padding),
+                // 렌즈 좌표는 화면 전체 기준이므로 여백은 렌즈 뒤에 적용한다
+                modifier = Modifier
+                    .fillMaxSize()
+                    .sky(sky)
+                    .background(Proov.colors.neutral.n50)
+                    .glassLens(bounds = barBounds, enabled = currentTab != null)
+                    .glassLens(bounds = plusBounds, enabled = currentTab != null)
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .consumeWindowInsets(innerPadding),
             )
         }
 
@@ -83,7 +133,7 @@ fun ProovApp(
     }
 }
 
-/** 앱에서 다이얼로그는 하나만 뜬다. 오프라인이면 다른 다이얼로그보다 네트워크 다이얼로그를 우선한다. */
+/** 최상위 앱에서 다이얼로그는 하나만 뜬다. 오프라인이면 다른 다이얼로그보다 네트워크 다이얼로그를 우선한다. */
 @Composable
 private fun ProovDialogSlot(
     isOffline: Boolean,
@@ -110,33 +160,21 @@ private fun ProovDialogSlot(
     )
 }
 
+/** 바텀 바 영역 위치에 약한 굴절 렌즈를 적용한다. 영역을 아직 모르거나 바가 숨겨져 있으면 적용하지 않는다. */
 @Composable
-private fun ProovBottomBar(
-    isVisible: Boolean,
-    tabs: ImmutableList<MainTab>,
-    currentTab: MainTab?,
-    onTabClick: (MainTab) -> Unit,
-) {
-    if (!isVisible) return
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Proov.colors.neutral.n0)
-            .navigationBarsPadding()
-            .padding(vertical = 12.dp),
-    ) {
-        tabs.forEach { tab ->
-            // 아이콘이 생기기 전까지 contentDescription을 라벨로 대신 쓴다
-            Text(
-                text = tab.contentDescription,
-                style = Proov.typography.caption.c12,
-                color = if (tab == currentTab) Proov.colors.neutral.n900 else Proov.colors.neutral.n500,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable { onTabClick(tab) },
-            )
-        }
-    }
+private fun Modifier.glassLens(
+    bounds: Rect?,
+    enabled: Boolean,
+): Modifier {
+    val lens = bounds ?: Rect(Offset.Zero, Size(1f, 1f))
+    return liquidGlass(
+        lensCenter = lens.center,
+        lensSize = lens.size,
+        cornerRadius = lens.height / 2,
+        refraction = LENS_REFRACTION,
+        curve = LENS_CURVE,
+        edge = LENS_EDGE,
+        glow = LiquidGlassGlow(intensity = LENS_GLOW_INTENSITY),
+        enabled = enabled && bounds != null,
+    )
 }

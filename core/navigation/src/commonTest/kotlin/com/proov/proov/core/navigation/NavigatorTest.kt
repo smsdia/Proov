@@ -4,7 +4,9 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
+private object Splash : NavKey
 private object TabA : NavKey
 private object TabB : NavKey
 private object DetailA : NavKey
@@ -12,11 +14,10 @@ private object DetailB : NavKey
 
 class NavigatorTest {
     private val state = NavigationState(
-        startKey = TabA,
-        topLevelStack = NavBackStack<NavKey>(TabA),
-        subStacks = listOf(TabA, TabB).associateWith { NavBackStack<NavKey>(it) },
+        topLevelStack = NavBackStack<NavKey>(Splash),
+        subStacks = listOf(Splash, TabA, TabB).associateWith { NavBackStack<NavKey>(it) },
     )
-    private val navigator = Navigator(state)
+    private val navigator = Navigator(state).also { it.navigateAndClear(TabA) }
 
     @Test
     fun 일반_키는_현재_탭에_쌓이고_중복되지_않는다() {
@@ -68,5 +69,32 @@ class NavigatorTest {
 
         assertEquals(TabA, state.currentKey)
         assertEquals(listOf<NavKey>(TabA), state.topLevelStack.toList())
+    }
+
+    @Test
+    fun navigateAndClear는_모든_백스택을_비우고_새_시작점이_된다() {
+        navigator.navigate(DetailA)
+        navigator.navigate(TabB)
+        navigator.navigate(DetailB)
+        navigator.navigateAndClear(Splash)
+
+        assertEquals(listOf<NavKey>(Splash), state.topLevelStack.toList())
+        assertEquals(Splash, state.startKey)
+        assertEquals(listOf<NavKey>(TabA), state.subStacks.getValue(TabA).toList())
+        assertEquals(listOf<NavKey>(TabB), state.subStacks.getValue(TabB).toList())
+    }
+
+    @Test
+    fun navigateAndClear_뒤에는_뒤로_가도_이전_화면으로_돌아오지_않는다() {
+        navigator.navigateAndClear(TabB)
+        navigator.goBack()
+
+        assertEquals(TabB, state.currentKey)
+        assertEquals(listOf<NavKey>(TabB), state.topLevelStack.toList())
+    }
+
+    @Test
+    fun 등록되지_않은_키로는_navigateAndClear할_수_없다() {
+        assertFailsWith<IllegalArgumentException> { navigator.navigateAndClear(DetailA) }
     }
 }

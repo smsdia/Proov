@@ -38,7 +38,6 @@ fun ProovTheme(
         LocalProovColors provides colors,
         LocalProovTypography provides typography,
     ) {
-        // ponytail: 메인 컬러 확정 전이라 primary 계열은 Material 기본값이다. 확정 후 연결한다.
         MaterialTheme(
             colorScheme = lightColorScheme(
                 background = colors.neutral.n50,

@@ -12,6 +12,8 @@ data class ProovColors(
     val primary: ProovPrimaryColors = ProovPrimaryColors(),
     val neutral: ProovNeutralColors = ProovNeutralColors(),
     val system: ProovSystemColors = ProovSystemColors(),
+    val accents: ProovAccentsColors = ProovAccentsColors(),
+    val fills: ProovFillsColors = ProovFillsColors(),
 )
 
 /** Primary/Green, Primary/Yellow. Yellow/600은 Figma에 정의되어 있지 않다. */
@@ -81,3 +83,11 @@ data class ProovSystemColors(
     val danger600: Color = Color(0xFFD92D20),
     val danger800: Color = Color(0xFF8A1C14),
 )
+
+/** Accents/Blue. 단계 없이 단일 값이다. */
+@Immutable
+data class ProovAccentsColors(val blue: Color = Color(0xFF0088FF))
+
+/** Fills/Vibrant. 현재는 Tertiary만 정의되어 있다. */
+@Immutable
+data class ProovFillsColors(val vibrantTertiary: Color = Color(0xFFEDEDED))

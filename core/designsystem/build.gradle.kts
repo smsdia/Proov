@@ -18,3 +18,8 @@ kotlin {
         }
     }
 }
+
+compose.resources {
+    // 아이콘 같은 공용 리소스를 다른 모듈에서 Res.drawable.xxx로 쓰려면 필요
+    publicResClass = true
+}

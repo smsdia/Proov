@@ -10,6 +10,8 @@ import com.proov.proov.core.navigation.rememberNavigationState
 import com.proov.proov.core.network.monitor.NetworkMonitor
 import com.proov.proov.navigation.MainTab
 import com.proov.proov.navigation.ProovNavConfig
+import com.proov.proov.presentation.auth.login.api.Login
+import com.proov.proov.presentation.splash.api.Splash
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
@@ -53,8 +55,9 @@ fun rememberProovAppState(
 ): ProovAppState {
     val navigationState = rememberNavigationState(
         configuration = ProovNavConfig,
-        startKey = MainTab.entries.first().route,
-        topLevelKeys = MainTab.entries.map { it.route }.toSet(),
+        startKey = Splash,
+        // navigateAndClear로 이동할 수 있는 키는 모두 최상위 키로 등록해야 한다
+        topLevelKeys = setOf(Splash, Login) + MainTab.entries.map { it.route },
     )
     return remember(networkMonitor, navigationState, coroutineScope) {
         ProovAppState(
