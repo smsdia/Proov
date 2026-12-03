@@ -43,7 +43,8 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 | `navigate(root key of the current tab)` | Pops the current tab's back stack to its root |
 | `navigate(root key of another tab)` | Switches tabs. Each tab keeps its back stack |
 | `navigate(any other key)` | Pushes onto the current tab's back stack. If it already exists, moves it to the top |
-| `goBack()` | Inside a tab, goes to the previous screen. At the root of a non-start tab, goes to the previous tab. At the root of the start tab, does nothing |
+| `navigateAndClear(top-level key)` | Clears every back stack and makes the key the new start. Use it for splash to home and logout to login. The key must be registered as a top-level key, otherwise it throws |
+| `goBack()` | Inside a tab, goes to the previous screen. At the root of a non-start tab, goes to the previous tab. At the root of the start key, does nothing |
 
 ## Out of scope
 

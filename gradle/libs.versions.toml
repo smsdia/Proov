@@ -32,6 +32,7 @@ buildkonfig = "0.23.0"
 ktor = "3.6.1"
 kotlinx-serialization = "1.12.0"
 kotlinxImmutable = "0.5.2"
+kotlinx-datetime = "0.8.0"
 kotlinx-coroutines = "1.11.0"
 
 # DI
@@ -42,6 +43,7 @@ navigation3 = "1.2.0"
 
 # Image
 coil = "3.6.3"
+cloudy = "0.7.1"
 
 # Logging
 kermit = "2.2.0"
@@ -68,6 +70,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 
 # Kotlinx Immutable Collections
 kotlinx-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxImmutable" }
+kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
 # Metro
 metrox-viewmodel = { group = "dev.zacsweers.metro", name = "metrox-viewmodel", version.ref = "metro" }
@@ -81,6 +84,7 @@ androidx-lifecycle-viewmodelNavigation3 = { group = "org.jetbrains.androidx.life
 coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
+cloudy = { group = "com.github.skydoves", name = "cloudy", version.ref = "cloudy" }
 
 # Kermit
 kermit ={ group = "co.touchlab", name = "kermit", version.ref = "kermit" }

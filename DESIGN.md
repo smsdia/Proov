@@ -72,6 +72,18 @@
 | 600 | `#24A33A` | `#D96800` | `#D92D20` |
 | 800 | `#1B6328` | `#7A3A00` | `#8A1C14` |
 
+### Accents
+
+| Token | Hex |
+|---|---|
+| Accents/Blue | `#0088FF` |
+
+### Fills
+
+| Token | Hex |
+|---|---|
+| Fills/Vibrant/Tertiary | `#EDEDED` |
+
 ### 확인 필요한 불일치
 
 **System/Success**: 변수 값은 Primary/Green의 50/200/400/600/800과 완전히 동일하다. 그런데 Figma 프레임 안 라벨에는 다른 hex가 적혀 있다.
@@ -138,12 +150,14 @@
 | Primary/Green/500 | `Proov.colors.primary.green500` |
 | Neutral/900 | `Proov.colors.neutral.n900` (숫자 시작을 피하려고 `n` 접두어) |
 | System/Danger/600 | `Proov.colors.system.danger600` |
+| Accents/Blue | `Proov.colors.accents.blue` |
+| Fills/Vibrant/Tertiary | `Proov.colors.fills.vibrantTertiary` |
 | Title/20 | `Proov.typography.title.t20` |
 | Body/16 | `Proov.typography.body.b16` |
 | Point/28 | `Proov.typography.point.p28` |
 
 - 타이포그래피 그룹 접두어: `d`(Display), `h`(Heading), `t`(Title), `b`(Body), `l`(Label), `c`(Caption), `p`(Point)
-- `MaterialTheme`은 background, surface, onBackground, onSurface만 Neutral로 연결했다. `primary` 계열은 메인 컬러 확정 후 연결한다.
+- `MaterialTheme`은 background, surface, onBackground, onSurface만 Neutral로 연결했다. `primary` 계열은 연결하지 않는다. 색은 항상 `Proov.colors` 토큰으로 직접 고른다.
 - 다크 테마는 지원하지 않는다.
 
 ---
