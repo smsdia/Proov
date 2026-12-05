@@ -9,6 +9,8 @@ fun EntryProviderScope<NavKey>.notificationEntry(
     navigator: Navigator,
 ) {
     entry<Notification> {
-        NotificationRoute()
+        NotificationRoute(
+            onBack = navigator::goBack,
+        )
     }
 }

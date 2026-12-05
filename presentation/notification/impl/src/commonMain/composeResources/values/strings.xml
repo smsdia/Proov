@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_title">알림</string>
+    <string name="notification_read_all">모두 읽음</string>
+    <string name="notification_back_a11y">뒤로 가기</string>
+    <string name="notification_retention_notice">알림은 30일동안 보관돼요.</string>
+    <string name="notification_time_just_now">방금 전</string>
+    <string name="notification_time_minutes">%1$d분 전</string>
+    <string name="notification_time_hours">%1$d시간 전</string>
+    <string name="notification_time_days">%1$d일 전</string>
+</resources>
