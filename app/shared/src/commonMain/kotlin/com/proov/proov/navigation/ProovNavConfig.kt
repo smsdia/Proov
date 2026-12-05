@@ -7,6 +7,7 @@ import com.proov.proov.presentation.auth.signup.api.Signup
 import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.home.api.Home
 import com.proov.proov.presentation.mypage.api.MyPage
+import com.proov.proov.presentation.notification.api.Notification
 import com.proov.proov.presentation.splash.api.Splash
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -28,6 +29,9 @@ val ProovNavConfig = SavedStateConfiguration {
             subclass(Home::class)
             subclass(Crew::class)
             subclass(MyPage::class)
+
+            // sub
+            subclass(Notification::class)
         }
     }
 }

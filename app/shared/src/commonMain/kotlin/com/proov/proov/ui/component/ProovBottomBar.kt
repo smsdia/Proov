@@ -1,4 +1,4 @@
-package com.proov.proov.ui
+package com.proov.proov.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -173,8 +173,9 @@ private fun TabPill(
     }
 }
 
+/** 바텀 바의 `+` 버튼. 메뉴가 열렸을 때 dim 위에 같은 모양으로 다시 그리려고 internal로 연다. */
 @Composable
-private fun PlusButton(
+internal fun PlusButton(
     sky: Sky,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -196,7 +197,7 @@ private fun PlusButton(
     }
 }
 
-/** 색 없이 뒤 화면만 흐리게 비추는 투명한 알약 모양의 유리 표면이다. 굴절은 [ProovApp]에서 화면 컨테이너에 렌즈로 적용한다. */
+/** 색 없이 뒤 화면만 흐리게 비추는 투명한 알약 모양의 유리 표면이다. 굴절은 [com.proov.proov.ui.ProovApp]에서 화면 컨테이너에 렌즈로 적용한다. */
 @Composable
 private fun Modifier.glass(
     sky: Sky,

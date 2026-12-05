@@ -1,6 +1,7 @@
 package com.proov.proov.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
 import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.navigation.LocalBottomBarInset
 import com.proov.proov.core.navigation.toEntries
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.DialogState
@@ -36,7 +38,10 @@ import com.proov.proov.presentation.auth.signup.impl.signupEntry
 import com.proov.proov.presentation.crew.impl.crewEntry
 import com.proov.proov.presentation.home.impl.homeEntry
 import com.proov.proov.presentation.mypage.impl.mypageEntry
+import com.proov.proov.presentation.notification.impl.notificationEntry
 import com.proov.proov.presentation.splash.impl.splashEntry
+import com.proov.proov.ui.component.ProovBottomBar
+import com.proov.proov.ui.component.ProovPlusMenuOverlay
 import com.skydoves.cloudy.LiquidGlassGlow
 import com.skydoves.cloudy.liquidGlass
 import com.skydoves.cloudy.rememberSky
@@ -70,6 +75,12 @@ fun ProovApp(
     }
     var barBounds by remember { mutableStateOf<Rect?>(null) }
     var plusBounds by remember { mutableStateOf<Rect?>(null) }
+    var isPlusMenuVisible by remember { mutableStateOf(false) }
+
+    // 탭 루트를 벗어나 바텀 바가 사라지면 메뉴도 함께 닫는다
+    LaunchedEffect(currentTab) {
+        if (currentTab == null) isPlusMenuVisible = false
+    }
 
     val isOffline by appState.isOffline.collectAsStateWithLifecycle()
     val messageState = rememberGlobalMessageState()
@@ -79,48 +90,69 @@ fun ProovApp(
     CompositionLocalProvider(
         LocalGlobalUiEventTrigger provides globalUiEventHolder,
     ) {
-        Scaffold(
-            containerColor = Proov.colors.neutral.n50,
-            // 상단 status bar만 Scaffold가 맡고, 하단 nav bar는 바텀 바 또는 각 화면이 맡는다
-            contentWindowInsets = WindowInsets.statusBars,
-            snackbarHost = { GlobalMessageHost(messageState) },
-            bottomBar = {
-                if (currentTab != null) {
-                    ProovBottomBar(
-                        tabs = appState.tabs,
-                        currentTab = currentTab,
-                        sky = sky,
-                        onTabClick = appState::navigateToTab,
-                        // TODO: + 버튼 동작 정의
-                        onPlusClick = {},
-                        onBarBounds = { barBounds = it },
-                        onPlusBounds = { plusBounds = it },
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = Proov.colors.neutral.n50,
+                // 상단 status bar만 Scaffold가 맡고, 하단 nav bar는 바텀 바 또는 각 화면이 맡는다
+                contentWindowInsets = WindowInsets.statusBars,
+                snackbarHost = { GlobalMessageHost(messageState) },
+                bottomBar = {
+                    if (currentTab != null) {
+                        ProovBottomBar(
+                            tabs = appState.tabs,
+                            currentTab = currentTab,
+                            sky = sky,
+                            onTabClick = appState::navigateToTab,
+                            onPlusClick = { isPlusMenuVisible = true },
+                            onBarBounds = { barBounds = it },
+                            onPlusBounds = { plusBounds = it },
+                        )
+                    }
+                },
+            ) { innerPadding ->
+
+                // 바텀 바는 콘텐츠 위에 떠 있으므로 탭 화면이 스크롤 끝에 바 높이만큼 여백을 두게 한다
+                // entry의 content는 처음 만들 때 캐시되어 파라미터로는 바 측정 이후 값이 전달되지 않으므로 CompositionLocal로 내린다
+                CompositionLocalProvider(
+                    LocalBottomBarInset provides innerPadding.calculateBottomPadding(),
+                ) {
+                    NavDisplay(
+                        entries = appState.navigationState.toEntries(
+                            entryProvider {
+                                splashEntry(appState.navigator)
+                                loginEntry(appState.navigator)
+                                signupEntry(appState.navigator)
+
+                                homeEntry(appState.navigator)
+                                crewEntry(appState.navigator)
+                                mypageEntry(appState.navigator)
+
+                                notificationEntry(appState.navigator)
+                            },
+                        ),
+                        onBack = appState.navigator::goBack,
+                        // 렌즈 좌표는 화면 전체 기준이므로 여백은 렌즈 뒤에 적용한다
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .sky(sky)
+                            .background(Proov.colors.neutral.n50)
+                            .glassLens(bounds = barBounds, enabled = currentTab != null)
+                            .glassLens(bounds = plusBounds, enabled = currentTab != null)
+                            .padding(top = innerPadding.calculateTopPadding())
+                            .consumeWindowInsets(innerPadding),
                     )
                 }
-            },
-        ) { innerPadding ->
-            NavDisplay(
-                entries = appState.navigationState.toEntries(
-                    entryProvider {
-                        splashEntry(appState.navigator)
-                        loginEntry(appState.navigator)
-                        signupEntry(appState.navigator)
+            }
 
-                        homeEntry(appState.navigator)
-                        crewEntry(appState.navigator)
-                        mypageEntry(appState.navigator)
-                    },
-                ),
-                onBack = appState.navigator::goBack,
-                // 렌즈 좌표는 화면 전체 기준이므로 여백은 렌즈 뒤에 적용한다
-                modifier = Modifier
-                    .fillMaxSize()
-                    .sky(sky)
-                    .background(Proov.colors.neutral.n50)
-                    .glassLens(bounds = barBounds, enabled = currentTab != null)
-                    .glassLens(bounds = plusBounds, enabled = currentTab != null)
-                    .padding(top = innerPadding.calculateTopPadding())
-                    .consumeWindowInsets(innerPadding),
+            ProovPlusMenuOverlay(
+                visible = isPlusMenuVisible,
+                plusBounds = plusBounds,
+                sky = sky,
+                onDismiss = { isPlusMenuVisible = false },
+                onItemClick = {
+                    isPlusMenuVisible = false
+                    // TODO: 공약/모임 생성, 초대 코드 입장 화면 연결
+                },
             )
         }
 

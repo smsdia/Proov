@@ -52,6 +52,8 @@ kotlin {
             implementation(projects.presentation.crew.impl)
             implementation(projects.presentation.mypage.api)
             implementation(projects.presentation.mypage.impl)
+            implementation(projects.presentation.notification.api)
+            implementation(projects.presentation.notification.impl)
             implementation(projects.presentation.splash.impl)
             implementation(projects.presentation.auth.login.impl)
             implementation(projects.presentation.auth.signup.impl)
