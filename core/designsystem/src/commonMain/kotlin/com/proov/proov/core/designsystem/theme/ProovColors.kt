@@ -88,6 +88,6 @@ data class ProovSystemColors(
 @Immutable
 data class ProovAccentsColors(val blue: Color = Color(0xFF0088FF))
 
-/** Fills/Vibrant. 현재는 Tertiary만 정의되어 있다. */
+/** Fills/Vibrant의 Tertiary와, 화면 위를 덮는 반투명 [dim]. */
 @Immutable
-data class ProovFillsColors(val vibrantTertiary: Color = Color(0xFFEDEDED))
+data class ProovFillsColors(val vibrantTertiary: Color = Color(0xFFEDEDED), val dim: Color = Color(0x7A000000))

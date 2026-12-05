@@ -22,6 +22,8 @@ import com.proov.proov.core.designsystem.theme.ProovTheme
  * @param badgeText 배지에 표시할 문자열
  * @param textStyle 배지 텍스트 스타일
  * @param contentColor 배지 텍스트 색
+ * @param containerColor 배지 배경 색
+ * @param outlineColor 배지 텍스트 외곽선 색
  */
 @Composable
 fun ProovBadge(
@@ -29,11 +31,13 @@ fun ProovBadge(
     modifier: Modifier = Modifier,
     textStyle: TextStyle = Proov.typography.point.p32,
     contentColor: Color = Proov.colors.neutral.n900,
+    containerColor: Color = Proov.colors.primary.green400,
+    outlineColor: Color = Proov.colors.neutral.n900,
 ) {
     Box(
         modifier = modifier
             .background(
-                color = Proov.colors.primary.green400,
+                color = containerColor,
                 shape = ParallelogramShape,
             )
             .padding(horizontal = 3.dp),
@@ -43,6 +47,7 @@ fun ProovBadge(
             text = badgeText,
             style = textStyle,
             color = contentColor,
+            outlineColor = outlineColor,
         )
     }
 }
