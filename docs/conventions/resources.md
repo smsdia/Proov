@@ -20,6 +20,7 @@ Lowercase snake_case.
 | --- | --- | --- |
 | Icon | `ic_<name>` | `ic_arrow_left.xml` |
 | Illustration | `img_<name>` | `img_empty_pledge.png` |
+| Lottie animation | `lottie_<name>.json` in `files/` | `lottie_splash.json` |
 | Background | `bg_<name>` | `bg_card.png` |
 | String key | `<screen>_<purpose>` | `home_title`, `pledge_create_button` |
 | Shared string key | `common_<purpose>` | `common_confirm` |
