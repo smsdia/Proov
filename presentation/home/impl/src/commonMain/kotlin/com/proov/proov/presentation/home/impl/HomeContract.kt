@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.proov.proov.presentation.home.impl
 
 import androidx.compose.runtime.Immutable

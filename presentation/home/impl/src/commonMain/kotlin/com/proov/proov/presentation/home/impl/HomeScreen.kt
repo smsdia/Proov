@@ -36,7 +36,6 @@ import com.proov.proov.presentation.home.impl.model.promiseinfo.PromiseType
 import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialStep
 import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialUiModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.datetime.LocalDate
 
@@ -164,10 +163,7 @@ private fun HomeScreenPreview() {
                     HomeCrewFilter.BEFORE_VERIFICATION to 1,
                     HomeCrewFilter.COMPLETED to 1,
                 ),
-                crews = persistentListOf(
-                    HomeCrewUiModel(crewId = "1", title = "푸루루루부", subtitle = "개발하는 방"),
-                    HomeCrewUiModel(crewId = "2", title = "아침 러닝", subtitle = "매일 6시 기상", isCompleted = true),
-                ),
+                crews = HomeCrewUiModel.fakes(),
             ),
             onAction = {},
         )

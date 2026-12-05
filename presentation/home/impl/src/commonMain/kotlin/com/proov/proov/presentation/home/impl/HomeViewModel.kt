@@ -21,20 +21,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
-// TODO: 서버 연동 시 크루 목록을 서버 데이터로 교체
-private val TestCrews = listOf(
-    HomeCrewUiModel(crewId = "1", title = "푸루루루부", subtitle = "개발하는 방"),
-    HomeCrewUiModel(crewId = "2", title = "아침 러닝", subtitle = "매일 6시 기상", isCompleted = true),
-    HomeCrewUiModel(crewId = "3", title = "독서 모임", subtitle = "하루 30분 독서"),
-    HomeCrewUiModel(crewId = "4", title = "영어 스터디", subtitle = "주 3회 인증", isCompleted = true),
-    HomeCrewUiModel(crewId = "5", title = "알고리즘", subtitle = "하루 한 문제"),
-    HomeCrewUiModel(crewId = "6", title = "물 마시기", subtitle = "하루 2리터", isCompleted = true),
-)
-
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class HomeViewModel : ViewModel() {
+    private val testCrews = HomeCrewUiModel.fakes()
+
     // TODO: 서버 연동 시 모임, 공약, 인증 개수로 진행 단계를 계산하고 완료되면 null로 교체
     private var tutorialStep: HomeTutorialStep? = HomeTutorialStep.CREATE_CREW
 
@@ -73,9 +65,9 @@ class HomeViewModel : ViewModel() {
             calendar = HomeCalendarUiModel.from(today),
             selectedCrewFilter = filter,
             crewCounts = persistentMapOf(
-                HomeCrewFilter.ALL to TestCrews.size,
-                HomeCrewFilter.BEFORE_VERIFICATION to TestCrews.count { !it.isCompleted },
-                HomeCrewFilter.COMPLETED to TestCrews.count { it.isCompleted },
+                HomeCrewFilter.ALL to testCrews.size,
+                HomeCrewFilter.BEFORE_VERIFICATION to testCrews.count { !it.isCompleted },
+                HomeCrewFilter.COMPLETED to testCrews.count { it.isCompleted },
             ),
             crews = filterCrews(filter),
             tutorials = HomeTutorialUiModel.listFrom(tutorialStep),
@@ -85,8 +77,8 @@ class HomeViewModel : ViewModel() {
     private fun filterCrews(
         filter: HomeCrewFilter,
     ) = when (filter) {
-        HomeCrewFilter.ALL -> TestCrews
-        HomeCrewFilter.BEFORE_VERIFICATION -> TestCrews.filter { !it.isCompleted }
-        HomeCrewFilter.COMPLETED -> TestCrews.filter { it.isCompleted }
+        HomeCrewFilter.ALL -> testCrews
+        HomeCrewFilter.BEFORE_VERIFICATION -> testCrews.filter { !it.isCompleted }
+        HomeCrewFilter.COMPLETED -> testCrews.filter { it.isCompleted }
     }.toImmutableList()
 }
