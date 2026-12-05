@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
@@ -33,6 +34,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.designsystem.component.list.ProovListItem
 import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.skydoves.cloudy.Sky
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -146,5 +148,16 @@ private fun PlusMenu(
                 showDivider = index != PlusMenuItem.entries.lastIndex,
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PlusMenuPreview() {
+    ProovTheme {
+        PlusMenu(
+            onItemClick = {},
+            modifier = Modifier.padding(20.dp),
+        )
     }
 }

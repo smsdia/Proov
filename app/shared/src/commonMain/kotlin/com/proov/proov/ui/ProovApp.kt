@@ -29,6 +29,7 @@ import com.proov.proov.core.navigation.toEntries
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.DialogState
 import com.proov.proov.core.trigger.model.DialogType
+import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.core.trigger.ui.GlobalMessageHost
 import com.proov.proov.core.trigger.ui.rememberDialogStateHolder
 import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
@@ -47,6 +48,9 @@ import com.skydoves.cloudy.liquidGlass
 import com.skydoves.cloudy.rememberSky
 import com.skydoves.cloudy.sky
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
+import proov.app.shared.generated.resources.Res
+import proov.app.shared.generated.resources.main_exit_confirm
 
 // NavDisplay 기본 전환(크로스페이드)의 길이와 같다. 전환 스펙을 바꾸면 함께 바꾼다
 private const val NAV_TRANSITION_MILLIS = 700L
@@ -83,6 +87,7 @@ fun ProovApp(
     }
 
     val isOffline by appState.isOffline.collectAsStateWithLifecycle()
+    val exitConfirmMessage = stringResource(Res.string.main_exit_confirm)
     val messageState = rememberGlobalMessageState()
     val dialogStateHolder = rememberDialogStateHolder()
     val globalUiEventHolder = rememberGlobalUiEventHolder(messageState, dialogStateHolder)
@@ -143,6 +148,12 @@ fun ProovApp(
                     )
                 }
             }
+
+            // 플러스 메뉴가 열려 있으면 뒤로 가기는 메뉴를 닫는 데 쓰이므로 종료 확인은 끈다
+            ExitConfirmBackHandler(
+                enabled = appState.isAtExitRoot && !isPlusMenuVisible,
+                onShowMessage = { globalUiEventHolder.showSnackbar(SnackbarState.Info(exitConfirmMessage)) },
+            )
 
             ProovPlusMenuOverlay(
                 visible = isPlusMenuVisible,
