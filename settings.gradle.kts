@@ -48,6 +48,8 @@ include(
     ":presentation:home:impl",
     ":presentation:crew:api",
     ":presentation:crew:impl",
+    ":presentation:notification:api",
+    ":presentation:notification:impl",
     ":presentation:mypage:api",
     ":presentation:mypage:impl",
     ":presentation:splash:api",

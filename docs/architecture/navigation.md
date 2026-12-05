@@ -22,7 +22,7 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 | Module | Content |
 | --- | --- |
 | `api` | `NavKey` implementations and `Navigator` extension functions only |
-| `impl` | Screens, ViewModel, `xxxEntry(navigator)` extension |
+| `impl` | Screens, ViewModel, `xxxEntry(navigator)` extension. |
 
 - To go to another feature, call `navigator.navigate(key)` with a key from that feature's `api`. The extension that builds the key (`Navigator.navigateToXxx(id)`) lives in that `api`.
 

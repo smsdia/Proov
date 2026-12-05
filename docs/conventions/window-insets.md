@@ -16,7 +16,7 @@ Principles that hold on Android and iOS. The app is always edge-to-edge (`enable
 
 | Screen | Top | Bottom | Keyboard |
 | --- | --- | --- | --- |
-| Tab screen (tab bar visible) | status bar, handled by the Scaffold | Consumed by the bottom bar | `imePadding()` on the scroll container |
+| Tab screen (tab bar visible) | status bar, handled by the Scaffold | The bottom bar floats over the content. `ProovApp` provides the Scaffold's bottom inner padding as `LocalBottomBarInset` (`core:navigation`); the tab's `XxxRoute` reads it and the screen adds it to the end of its scroll container's `contentPadding`. Do not pass it through `xxxEntry`: Navigation 3 caches entry content, so a parameter keeps the value from before the bar was measured | `imePadding()` on the scroll container |
 | Other screen (no tab bar) | status bar, handled by the Scaffold | `navigationBarsPadding()` on the screen | `imePadding()` on the scroll container |
 | Screen with a fixed bottom button | status bar, handled by the Scaffold | `navigationBarsPadding()` on the button area | Button area uses `imePadding()`; the scroll area above it shrinks |
 

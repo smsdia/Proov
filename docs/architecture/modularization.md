@@ -7,7 +7,7 @@ Single source for the module list, naming, dependency rules, and adding modules.
 ```
 app/        androidApp, iosApp, shared
 core/       common, crypto, designsystem, localstorage, model, navigation, network, trigger
-presentation/<feature>/   api, impl   (home, crew, mypage, splash)
+presentation/<feature>/   api, impl   (home, crew, mypage, notification, splash)
 presentation/auth/<feature>/   api, impl   (login, signup; `auth` is only a folder, not a module)
 domain/<feature>          (created with the first feature that needs it)
 data/<feature>            (created with the first feature that needs it)

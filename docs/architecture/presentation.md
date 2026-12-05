@@ -39,6 +39,7 @@ Each screen has one `XxxContract.kt` that holds its top-level types: `XxxUiState
 ## UiState
 
 - A ViewModel exposes one `UiState` as `StateFlow`.
+- Name the private mutable flow `uiStateFlow`, not `_uiState`. `UiState` is `internal`, so the exposed `uiState` cannot be public, and ktlint's `backing-property-naming` allows the `_` prefix only when the matching property is public.
 - Dialog visibility is state: keep `isXxxDialogVisible` in `UiState`.
 - Lists in `UiState` use `ImmutableList` so the screen can skip recomposition (see [compose-performance](../conventions/compose-performance.md)).
 - Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`.

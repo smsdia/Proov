@@ -152,6 +152,7 @@
 | System/Danger/600 | `Proov.colors.system.danger600` |
 | Accents/Blue | `Proov.colors.accents.blue` |
 | Fills/Vibrant/Tertiary | `Proov.colors.fills.vibrantTertiary` |
+| Dim (`#000000` 48%) | `Proov.colors.fills.dim` |
 | Title/20 | `Proov.typography.title.t20` |
 | Body/16 | `Proov.typography.body.b16` |
 | Point/28 | `Proov.typography.point.p28` |
