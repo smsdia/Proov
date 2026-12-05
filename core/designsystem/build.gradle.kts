@@ -12,9 +12,15 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.common)
             // Res 클래스 생성과 Font(Res.font.xxx) 사용에 필요
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
         }
     }
+}
+
+compose.resources {
+    // 아이콘 같은 공용 리소스를 다른 모듈에서 Res.drawable.xxx로 쓰려면 필요
+    publicResClass = true
 }

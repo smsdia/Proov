@@ -38,7 +38,8 @@ kotlin {
             api(projects.core.navigation)
             api(libs.metrox.viewmodel)
             api(libs.coil)
-            // 그래프를 소유한 모듈이므로 기여 모듈을 모두 직접 의존해야 한다(Metro는 클래스패스에서 기여를 수집)
+
+            implementation(projects.core.common)
             implementation(projects.core.crypto)
             implementation(projects.core.designsystem)
             implementation(projects.core.localstorage)
@@ -47,8 +48,21 @@ kotlin {
             implementation(projects.core.trigger)
             implementation(projects.presentation.home.api)
             implementation(projects.presentation.home.impl)
+            implementation(projects.presentation.crew.api)
+            implementation(projects.presentation.crew.impl)
+            implementation(projects.presentation.mypage.api)
+            implementation(projects.presentation.mypage.impl)
+            implementation(projects.presentation.notification.api)
+            implementation(projects.presentation.notification.impl)
+            implementation(projects.presentation.splash.impl)
+            implementation(projects.presentation.auth.login.impl)
+            implementation(projects.presentation.auth.signup.impl)
+            implementation(projects.presentation.splash.api)
+            implementation(projects.presentation.auth.login.api)
+            implementation(projects.presentation.auth.signup.api)
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
+            implementation(libs.cloudy)
             implementation(libs.kermit)
             implementation(libs.bundles.compose.feature)
         }
@@ -56,8 +70,4 @@ kotlin {
             implementation(libs.kotlin.test)
         }
     }
-}
-
-dependencies {
-    androidRuntimeClasspath(libs.compose.uiTooling)
 }

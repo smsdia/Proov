@@ -18,15 +18,13 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 /**
  * 백스택을 탭 단위로 나눠 가지는 네비게이션 상태이다.
  *
- * @param startKey 앱의 시작 탭 키. 이 탭의 루트에서 뒤로 가면 앱이 종료된다.
- * @param topLevelStack 방문한 탭의 순서. 탭 키만 담는다.
- * @param subStacks 탭별 백스택. 첫 요소는 항상 그 탭의 루트 키이다.
+ * @param topLevelStack 방문한 최상위 키의 순서. 첫 요소가 [startKey]이다.
+ * @param subStacks 최상위 키별 백스택. 첫 요소는 항상 그 키 자신이다.
  */
-class NavigationState(
-    val startKey: NavKey,
-    val topLevelStack: NavBackStack<NavKey>,
-    val subStacks: Map<NavKey, NavBackStack<NavKey>>,
-) {
+class NavigationState(val topLevelStack: NavBackStack<NavKey>, val subStacks: Map<NavKey, NavBackStack<NavKey>>) {
+    /** 현재 시작점인 최상위 키. 이 키의 루트에서 뒤로 가면 앱이 종료되며, [Navigator.navigateAndClear]로 바뀐다. */
+    val startKey: NavKey get() = topLevelStack.first()
+
     val currentTopLevelKey: NavKey by derivedStateOf { topLevelStack.last() }
 
     val topLevelKeys: Set<NavKey> get() = subStacks.keys
@@ -52,8 +50,8 @@ fun rememberNavigationState(
     val topLevelStack = rememberNavBackStack(configuration, startKey)
     val subStacks = topLevelKeys.associateWith { key -> rememberNavBackStack(configuration, key) }
 
-    return remember(startKey, topLevelKeys, topLevelStack) {
-        NavigationState(startKey = startKey, topLevelStack = topLevelStack, subStacks = subStacks)
+    return remember(topLevelKeys, topLevelStack) {
+        NavigationState(topLevelStack = topLevelStack, subStacks = subStacks)
     }
 }
 

@@ -39,6 +39,7 @@ Each screen has one `XxxContract.kt` that holds its top-level types: `XxxUiState
 ## UiState
 
 - A ViewModel exposes one `UiState` as `StateFlow`.
+- Name the private mutable flow `uiStateFlow`, not `_uiState`. `UiState` is `internal`, so the exposed `uiState` cannot be public, and ktlint's `backing-property-naming` allows the `_` prefix only when the matching property is public.
 - Dialog visibility is state: keep `isXxxDialogVisible` in `UiState`.
 - Lists in `UiState` use `ImmutableList` so the screen can skip recomposition (see [compose-performance](../conventions/compose-performance.md)).
 - Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`.
@@ -60,3 +61,15 @@ Each screen has one `XxxContract.kt` that holds its top-level types: `XxxUiState
 - A ViewModel calls `Repository` interfaces or UseCases from `domain:<feature>`. It never uses `data:*`, Ktor, or storage directly.
 - Turn a failed `Result` into `UiState` or a side effect with `when` on `ProovException` ([error-handling](error-handling.md)).
 - User-visible text is not built in the ViewModel. Send a `StringResource` or an error type and let the UI resolve it ([resources](../conventions/resources.md)).
+
+## Fake data
+
+Placeholder data used before the server is connected lives in the UiModel's `companion object` as `fakes()`, not in the ViewModel. Previews, the ViewModel, and tests then share one source, and removing it at server integration is a single deletion.
+
+- Mark it with `// TODO: 서버 연동 시 … 제거` and a KDoc that says it is temporary.
+- If the data depends on the current time, take `now: Instant` as a parameter instead of calling `Clock.System.now()` inside, so previews and tests get deterministic values.
+- Keep it in `commonMain`, because previews live there. Do not put it in `commonTest`.
+
+| Don't | Do |
+| --- | --- |
+| `private val TestCrews = listOf(...)` at the top of `HomeViewModel.kt`, and a second hand-built copy in a `@Preview` | `HomeCrewUiModel.fakes()` used by the ViewModel and the preview |

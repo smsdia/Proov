@@ -43,11 +43,13 @@
 
 ### Neutral
 
-| Token | Hex |
-|---|---|
-| Neutral/0 | `#FFFFFF` |
-| Neutral/50 | `#FAFAF8` |
+| Token       | Hex       |
+|-------------|-----------|
+| Neutral/0   | `#FFFFFF` |
+| Neutral/50  | `#FAFAF8` |
+| Neutral/70  | `#F7F7F4` |
 | Neutral/100 | `#F2F2EF` |
+| Neutral/150 | `#ECECE8` |
 | Neutral/200 | `#E5E5E1` |
 | Neutral/300 | `#D0D0CB` |
 | Neutral/400 | `#A6A6A0` |
@@ -69,6 +71,18 @@
 | 400 | `#4FE661` | `#FF9F43` | `#FF6B61` |
 | 600 | `#24A33A` | `#D96800` | `#D92D20` |
 | 800 | `#1B6328` | `#7A3A00` | `#8A1C14` |
+
+### Accents
+
+| Token | Hex |
+|---|---|
+| Accents/Blue | `#0088FF` |
+
+### Fills
+
+| Token | Hex |
+|---|---|
+| Fills/Vibrant/Tertiary | `#EDEDED` |
 
 ### 확인 필요한 불일치
 
@@ -93,7 +107,7 @@
 
 ## 2. Typography
 
-- Font family: **Pretendard** (전 스타일 공통)
+- Font family: **Pretendard** (Point 스타일 제외 공통), **느좋체** (Point 스타일 전용)
 - Letter spacing: 전 스타일 **-2%** (em 기준 -0.02em)
 - 단위는 Figma px 기준. Android에서는 sp로 옮기면 된다.
 
@@ -113,7 +127,17 @@
 | Label/14 | 14 | SemiBold 600 | 20 | -2% |
 | Caption/12 | 12 | Medium 500 | 18 | -2% |
 
-참고: 디자인 파일 안에 "프루부체 만들어보기 (pretendard 너비 줄인 버전)"이라는 메모가 있다. 지금은 Pretendard 기준이고, 커스텀 폰트는 추후 계획으로 보인다.
+### Point (느좋체)
+
+짧은 타이틀과 강조 문구(온보딩 타이틀, 캠페인 헤드라인) 전용 포인트 폰트이다. 긴 본문과 상세 안내에는 Pretendard를 쓴다. 폰트는 Regular만 쓰며, 자간은 -2%로 같다.
+
+| Style | Size | Weight | Line height | Letter spacing |
+|---|---|---|---|---|
+| Point/40 | 40 | Regular | 52 | -2% |
+| Point/32 | 32 | Regular | 42 | -2% |
+| Point/28 | 28 | Regular | 36 | -2% |
+
+참고: 디자인 파일 안에 "프루부체 만들어보기 (pretendard 너비 줄인 버전)"이라는 메모가 있다. 이 메모와 느좋체의 관계는 확인되지 않았다.
 
 ---
 
@@ -126,11 +150,15 @@
 | Primary/Green/500 | `Proov.colors.primary.green500` |
 | Neutral/900 | `Proov.colors.neutral.n900` (숫자 시작을 피하려고 `n` 접두어) |
 | System/Danger/600 | `Proov.colors.system.danger600` |
+| Accents/Blue | `Proov.colors.accents.blue` |
+| Fills/Vibrant/Tertiary | `Proov.colors.fills.vibrantTertiary` |
+| Dim (`#000000` 48%) | `Proov.colors.fills.dim` |
 | Title/20 | `Proov.typography.title.t20` |
 | Body/16 | `Proov.typography.body.b16` |
+| Point/28 | `Proov.typography.point.p28` |
 
-- 타이포그래피 그룹 접두어: `d`(Display), `h`(Heading), `t`(Title), `b`(Body), `l`(Label), `c`(Caption)
-- `MaterialTheme`은 background, surface, onBackground, onSurface만 Neutral로 연결했다. `primary` 계열은 메인 컬러 확정 후 연결한다.
+- 타이포그래피 그룹 접두어: `d`(Display), `h`(Heading), `t`(Title), `b`(Body), `l`(Label), `c`(Caption), `p`(Point)
+- `MaterialTheme`은 background, surface, onBackground, onSurface만 Neutral로 연결했다. `primary` 계열은 연결하지 않는다. 색은 항상 `Proov.colors` 토큰으로 직접 고른다.
 - 다크 테마는 지원하지 않는다.
 
 ---

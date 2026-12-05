@@ -12,6 +12,8 @@ data class ProovColors(
     val primary: ProovPrimaryColors = ProovPrimaryColors(),
     val neutral: ProovNeutralColors = ProovNeutralColors(),
     val system: ProovSystemColors = ProovSystemColors(),
+    val accents: ProovAccentsColors = ProovAccentsColors(),
+    val fills: ProovFillsColors = ProovFillsColors(),
 )
 
 /** Primary/Green, Primary/Yellow. Yellow/600은 Figma에 정의되어 있지 않다. */
@@ -38,12 +40,14 @@ data class ProovPrimaryColors(
     val yellow800: Color = Color(0xFF704D14),
 )
 
-/** Neutral/0 ~ 950. 속성 이름은 숫자로 시작할 수 없어 `n` 접두어를 붙인다. */
+/** Neutral/0 ~ 950. 70과 150은 중간 단계이다. 속성 이름은 숫자로 시작할 수 없어 `n` 접두어를 붙인다. */
 @Immutable
 data class ProovNeutralColors(
     val n0: Color = Color(0xFFFFFFFF),
     val n50: Color = Color(0xFFFAFAF8),
+    val n70: Color = Color(0xFFF7F7F4),
     val n100: Color = Color(0xFFF2F2EF),
+    val n150: Color = Color(0xFFECECE8),
     val n200: Color = Color(0xFFE5E5E1),
     val n300: Color = Color(0xFFD0D0CB),
     val n400: Color = Color(0xFFA6A6A0),
@@ -79,3 +83,11 @@ data class ProovSystemColors(
     val danger600: Color = Color(0xFFD92D20),
     val danger800: Color = Color(0xFF8A1C14),
 )
+
+/** Accents/Blue. 단계 없이 단일 값이다. */
+@Immutable
+data class ProovAccentsColors(val blue: Color = Color(0xFF0088FF))
+
+/** Fills/Vibrant의 Tertiary와, 화면 위를 덮는 반투명 [dim]. */
+@Immutable
+data class ProovFillsColors(val vibrantTertiary: Color = Color(0xFFEDEDED), val dim: Color = Color(0x7A000000))

@@ -45,6 +45,9 @@ Colors, typography, and theme come from `ProovTheme`, `ProovColors`, `ProovTypog
 
 Text that must keep its meaning stays on one line in a fixed cell; use an auto-size or ellipsis rule instead of letting it wrap. Everything else may wrap. All user-visible text uses `stringResource` ([resources](resources.md)).
 
+- Button labels stay on one line (`maxLines = 1`, `softWrap = false`); the button grows to fit its label.
+- Put buttons that sit side by side in a `FlowRow`, not a `Row`, so a button moves to the next line when the width runs out. Screens are designed at 402dp but devices can be 360dp or narrower, and font scale makes labels wider. Do not scale padding by screen width or density, and do not shrink or ellipsize the label.
+
 ## Previews
 
 Every screen-level composable has a `@Preview` wrapped in `ProovTheme`, with representative state passed in (the screen takes `uiState`, so no ViewModel is needed).

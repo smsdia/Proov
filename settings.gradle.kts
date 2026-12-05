@@ -46,4 +46,16 @@ include(
 include(
     ":presentation:home:api",
     ":presentation:home:impl",
+    ":presentation:crew:api",
+    ":presentation:crew:impl",
+    ":presentation:notification:api",
+    ":presentation:notification:impl",
+    ":presentation:mypage:api",
+    ":presentation:mypage:impl",
+    ":presentation:splash:api",
+    ":presentation:splash:impl",
+    ":presentation:auth:login:api",
+    ":presentation:auth:login:impl",
+    ":presentation:auth:signup:api",
+    ":presentation:auth:signup:impl",
 )

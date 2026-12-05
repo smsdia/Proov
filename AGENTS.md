@@ -15,6 +15,7 @@ Proov (Prove + Move) is a Compose Multiplatform app for Android and iOS. Users t
 
 - Kotlin Multiplatform. Put shared UI and logic in `commonMain` first. Shared build settings live in `build-logic` convention plugins.
 - Follow the Kotlin official code style. `ktlint` enforces it.
+- Before using a library or platform API, confirm it is not deprecated (check the IDE/compiler warning and the replacement it names). Never add a new `@Suppress("DEPRECATION")` or `@OptIn` to silence it; use the replacement.
 - Add dependencies only with a stated reason and impact. Keep verified stable versions; do not bump just because a newer one exists.
 
 ## Commands

@@ -11,6 +11,8 @@ ktlint_code_style = intellij_idea
 max_line_length = 120
 ktlint_function_naming_ignore_when_annotated_with = Composable, Test
 ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 1
+# 가독성을 위해 줄바꿈한 호출부에 후행 쉼표를 강제하지 않는다. 선언부 규칙은 유지한다
+ktlint_standard_trailing-comma-on-call-site = disabled
 
 # 빌드가 생성한 소스(Compose 리소스 접근자 등)는 검사하지 않는다
 [**/build/**]

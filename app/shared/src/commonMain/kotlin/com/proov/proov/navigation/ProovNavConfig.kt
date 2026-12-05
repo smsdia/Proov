@@ -2,7 +2,13 @@ package com.proov.proov.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.proov.proov.presentation.auth.login.api.Login
+import com.proov.proov.presentation.auth.signup.api.Signup
+import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.home.api.Home
+import com.proov.proov.presentation.mypage.api.MyPage
+import com.proov.proov.presentation.notification.api.Notification
+import com.proov.proov.presentation.splash.api.Splash
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
@@ -14,7 +20,18 @@ import kotlinx.serialization.modules.subclass
 val ProovNavConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
+            // auth
+            subclass(Splash::class)
+            subclass(Login::class)
+            subclass(Signup::class)
+
+            // main
             subclass(Home::class)
+            subclass(Crew::class)
+            subclass(MyPage::class)
+
+            // sub
+            subclass(Notification::class)
         }
     }
 }
