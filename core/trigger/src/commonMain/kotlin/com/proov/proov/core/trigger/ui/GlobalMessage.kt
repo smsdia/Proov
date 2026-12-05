@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.proov.proov.core.designsystem.component.snackbar.ProovSnackbar
+import com.proov.proov.core.designsystem.component.snackbar.ProovSnackbarType
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.trigger.model.DialogTrigger
 import com.proov.proov.core.trigger.model.GlobalUiEventHolder
@@ -97,7 +99,9 @@ fun GlobalMessageHost(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.padding(bottom = (state.snackbar?.bottomPadding ?: 0).dp),
+        modifier = modifier
+            .padding(horizontal = 20.dp)
+            .padding(bottom = (state.snackbar?.bottomPadding ?: 0).dp),
     ) {
         toast?.let {
             Text(
@@ -109,6 +113,38 @@ fun GlobalMessageHost(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             )
         }
-        SnackbarHost(hostState = state.snackbarHostState)
+        SnackbarHost(hostState = state.snackbarHostState) { data ->
+            state.snackbar?.let { snackbar ->
+                ProovSnackbarContent(snackbar = snackbar, onDismiss = data::dismiss)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProovSnackbarContent(
+    snackbar: SnackbarState,
+    onDismiss: () -> Unit,
+) {
+    when (snackbar) {
+        is SnackbarState.Info -> ProovSnackbar(
+            message = snackbar.message,
+            type = ProovSnackbarType.Info,
+        )
+
+        is SnackbarState.Success -> ProovSnackbar(
+            message = snackbar.message,
+            type = ProovSnackbarType.Success,
+        )
+
+        is SnackbarState.Error -> ProovSnackbar(
+            message = snackbar.message,
+            type = ProovSnackbarType.Error,
+            actionLabel = snackbar.actionLabel,
+            onActionClick = {
+                snackbar.onAction()
+                onDismiss()
+            },
+        )
     }
 }

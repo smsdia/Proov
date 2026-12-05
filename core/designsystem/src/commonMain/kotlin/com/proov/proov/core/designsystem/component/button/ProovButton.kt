@@ -29,6 +29,9 @@ enum class ProovButtonAppearance {
 
     /** 흰 배경에 테두리가 있는 보조 버튼. */
     Outlined,
+
+    /** 어두운 면 위에 얹는, 테두리 없는 흰 배경 버튼. 스낵바처럼 어두운 배경 안에서 쓴다. */
+    Inverted,
 }
 
 /** [ProovButton]의 크기. 크기는 고정 값이 아니라 글자와 여백으로 정해진다. */
@@ -64,12 +67,13 @@ fun ProovButton(
         modifier = modifier
             .clip(shape)
             .then(
-                if (isFilled) {
-                    Modifier.background(Proov.colors.neutral.n900)
-                } else {
-                    Modifier
-                        .background(Proov.colors.neutral.n0)
-                        .border(BorderStroke(1.dp, Proov.colors.neutral.n300), shape)
+                when (appearance) {
+                    ProovButtonAppearance.Filled -> Modifier.background(Proov.colors.neutral.n900)
+                    ProovButtonAppearance.Outlined ->
+                        Modifier
+                            .background(Proov.colors.neutral.n0)
+                            .border(BorderStroke(1.dp, Proov.colors.neutral.n300), shape)
+                    ProovButtonAppearance.Inverted -> Modifier.background(Proov.colors.neutral.n0)
                 },
             )
             .clickable(onClick = onClick)
