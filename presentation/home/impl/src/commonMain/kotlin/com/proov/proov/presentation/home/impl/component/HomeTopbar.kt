@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,11 +15,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.Res
 import proov.core.designsystem.generated.resources.ic_notification_active
 import proov.core.designsystem.generated.resources.ic_notification_default
 import proov.core.designsystem.generated.resources.img_alternate_logo
+import proov.presentation.home.impl.generated.resources.home_notification_a11y
+import proov.presentation.home.impl.generated.resources.Res as HomeRes
 
 @Composable
 internal fun HomeTopbar(
@@ -38,14 +42,18 @@ internal fun HomeTopbar(
     ) {
         Image(
             imageVector = vectorResource(Res.drawable.img_alternate_logo),
-            contentDescription = null
+            contentDescription = null,
+            modifier = Modifier.size(
+                width = 80.dp,
+                height = 30.dp
+            )
         )
 
         Icon(
             imageVector = vectorResource(
                 if (isNotificationActive) Res.drawable.ic_notification_active else Res.drawable.ic_notification_default
             ),
-            contentDescription = null,
+            contentDescription = stringResource(HomeRes.string.home_notification_a11y),
             tint = Color.Unspecified,
             modifier = Modifier
                 .noRippleClickable(

@@ -12,6 +12,7 @@ kotlin {
             implementation(projects.core.common)
             implementation(libs.kotlinx.datetime)
             implementation(projects.presentation.home.api)
+            implementation(projects.presentation.notification.api)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

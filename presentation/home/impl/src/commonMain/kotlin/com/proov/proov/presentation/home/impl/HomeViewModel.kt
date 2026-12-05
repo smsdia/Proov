@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import com.proov.proov.presentation.home.impl.model.calendar.HomeCalendarUiModel
 import com.proov.proov.presentation.home.impl.model.crew.HomeCrewFilter
 import com.proov.proov.presentation.home.impl.model.crew.HomeCrewUiModel
+import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialAction
+import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialStep
+import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialUiModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -32,6 +35,9 @@ private val TestCrews = listOf(
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class HomeViewModel : ViewModel() {
+    // TODO: 서버 연동 시 모임, 공약, 인증 개수로 진행 단계를 계산하고 완료되면 null로 교체
+    private var tutorialStep: HomeTutorialStep? = HomeTutorialStep.CREATE_CREW
+
     private val uiStateFlow = MutableStateFlow(createUiState(HomeCrewFilter.ALL))
     internal val uiState: StateFlow<HomeUiState> = uiStateFlow.asStateFlow()
 
@@ -43,6 +49,18 @@ class HomeViewModel : ViewModel() {
                 selectedCrewFilter = filter,
                 crews = filterCrews(filter)
             )
+        }
+    }
+
+    // TODO: 서버 연동 시 실제 화면으로 이동하고, 단계 완료는 서버 데이터로 판단한다. 지금은 완료 UI 확인용으로 기본 버튼을 누르면 다음 단계로 넘어간다
+    internal fun onClickTutorialAction(
+        action: HomeTutorialAction,
+    ) {
+        if (!action.isPrimary) return
+
+        tutorialStep = tutorialStep?.next()
+        uiStateFlow.update {
+            it.copy(tutorials = HomeTutorialUiModel.listFrom(tutorialStep))
         }
     }
 
@@ -60,6 +78,7 @@ class HomeViewModel : ViewModel() {
                 HomeCrewFilter.COMPLETED to TestCrews.count { it.isCompleted },
             ),
             crews = filterCrews(filter),
+            tutorials = HomeTutorialUiModel.listFrom(tutorialStep),
         )
     }
 
