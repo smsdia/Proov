@@ -27,7 +27,6 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
-import proov.core.designsystem.generated.resources.img_logo
 import proov.presentation.splash.impl.generated.resources.Res
 import proov.presentation.splash.impl.generated.resources.img_mascot_background
 import proov.presentation.splash.impl.generated.resources.img_mascot_eyes
