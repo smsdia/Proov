@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signup_permission_topbar_title">접근 권한 허용</string>
+    <string name="signup_permission_title_line1">프루부를 시작하기 위해</string>
+    <string name="signup_permission_title_line2_prefix">다음</string>
+    <string name="signup_permission_title_badge">접근 권한 허용</string>
+    <string name="signup_permission_title_suffix">이 필요합니다.</string>
+    <string name="signup_permission_subtitle">허용하지 않아도 서비스를 이용할 수 있어요.</string>
+    <string name="signup_permission_notification_title">알림(선택)</string>
+    <string name="signup_permission_notification_description">인증 마감, 친구의 응원을 놓치지 않도록 프루부가 알려드려요.</string>
+    <string name="signup_permission_notice">모든 접근 권한은 Proov. 이용을 위해서만 사용되며,\n다른 사람에게 공유되거나 다른 목적으로 사용되지 않아요.</string>
+    <string name="signup_permission_confirm_action">확인했어요</string>
+</resources>

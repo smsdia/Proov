@@ -8,6 +8,7 @@ Rules for writing composables so that Compose skips work. Measurement procedure 
 - A narrow parameter list is the main reason to [split composables](compose.md#splitting).
 - Pass behavior as lambdas. Do not pass a ViewModel or a large object to a child.
 - Lists in `UiState` use `ImmutableList`. Elsewhere a plain `List` is the default.
+- A collection parameter of a `core:designsystem` composable uses `ImmutableList` / `ImmutableMap`, so the type itself guarantees it cannot change and callers need no measurement to trust it.
 
 | Don't | Do |
 | --- | --- |
