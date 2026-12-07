@@ -5,6 +5,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.proov.proov.presentation.auth.login.api.Login
 import com.proov.proov.presentation.auth.signup.api.Signup
 import com.proov.proov.presentation.crew.api.Crew
+import com.proov.proov.presentation.crew.api.CrewCreate
 import com.proov.proov.presentation.home.api.Home
 import com.proov.proov.presentation.mypage.api.MyPage
 import com.proov.proov.presentation.notification.api.Notification
@@ -31,6 +32,7 @@ val ProovNavConfig = SavedStateConfiguration {
             subclass(MyPage::class)
 
             // sub
+            subclass(CrewCreate::class)
             subclass(Notification::class)
         }
     }

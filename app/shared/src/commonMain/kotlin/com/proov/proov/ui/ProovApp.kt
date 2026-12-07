@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -36,7 +38,7 @@ import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
 import com.proov.proov.core.trigger.ui.rememberGlobalUiEventHolder
 import com.proov.proov.presentation.auth.login.impl.loginEntry
 import com.proov.proov.presentation.auth.signup.impl.signupEntry
-import com.proov.proov.presentation.crew.impl.crewEntry
+import com.proov.proov.presentation.crew.impl.crewEntries
 import com.proov.proov.presentation.home.impl.homeEntry
 import com.proov.proov.presentation.mypage.impl.mypageEntry
 import com.proov.proov.presentation.notification.impl.notificationEntry
@@ -129,7 +131,7 @@ fun ProovApp(
                                 signupEntry(appState.navigator)
 
                                 homeEntry(appState.navigator)
-                                crewEntry(appState.navigator)
+                                crewEntries(appState.navigator)
                                 mypageEntry(appState.navigator)
 
                                 notificationEntry(appState.navigator)
@@ -188,7 +190,6 @@ private fun ProovDialogSlot(
 
     ProovDialog(
         title = type.title,
-        content = type.content,
         confirmText = type.confirmText,
         dismissible = type.dismissible,
         onConfirm = {
@@ -200,7 +201,16 @@ private fun ProovDialogSlot(
             }
         },
         onDismissRequest = { if (!isOffline) onDismiss() },
-    )
+    ) {
+        type.content?.let {
+            Text(
+                text = it,
+                style = Proov.typography.body.b14,
+                color = Proov.colors.neutral.n500,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
 }
 
 /** 바텀 바 영역 위치에 약한 굴절 렌즈를 적용한다. 영역을 아직 모르거나 바가 숨겨져 있으면 적용하지 않는다. */
