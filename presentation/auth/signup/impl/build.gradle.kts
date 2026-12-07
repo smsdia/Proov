@@ -3,9 +3,20 @@ plugins {
 }
 
 kotlin {
+    android {
+        withHostTest {}
+    }
+
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.common)
             implementation(projects.presentation.auth.signup.api)
+            implementation(projects.presentation.crew.api)
+
+            implementation(libs.coil.compose)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

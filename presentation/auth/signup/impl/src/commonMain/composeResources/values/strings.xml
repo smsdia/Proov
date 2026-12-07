@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="signup_profile_topbar_title">프로필 설정</string>
+    <string name="signup_profile_title_line1">프루부에서 사용할\n</string>
+    <string name="signup_profile_title_badge">익명 프로필</string>
+    <string name="signup_profile_title_suffix">을 만들어요.</string>
+    <string name="signup_profile_subtitle">나의 실명과 계정 정보는 친구에게 보이지 않아요.</string>
+    <string name="signup_profile_image_change">프로필 변경</string>
+    <string name="signup_profile_image_a11y">프로필 이미지</string>
+    <string name="signup_profile_name_placeholder">성실한 하늘색 수달</string>
+    <string name="signup_profile_name_generated_hint">자동으로 생성된 닉네임이에요.\n그대로 사용하거나 원하는 닉네임으로 변경해 주세요.</string>
+    <string name="signup_profile_name_too_short_error">닉네임은 1자 이상이어야 해요</string>
+    <string name="signup_profile_name_too_long_error">닉네임은 15자까지 쓸 수 있어요</string>
+    <string name="signup_profile_name_duplicated_error">이미 사용 중인 닉네임이에요</string>
+    <string name="signup_profile_name_count">%1$d/15자</string>
+    <string name="signup_profile_next_action">다음으로</string>
     <string name="signup_permission_topbar_title">접근 권한 허용</string>
     <string name="signup_permission_title_line1">프루부를 시작하기 위해</string>
     <string name="signup_permission_title_line2_prefix">다음</string>

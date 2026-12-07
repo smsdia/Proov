@@ -39,8 +39,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_logo
+import proov.core.designsystem.generated.resources.img_mascot_background
 import proov.presentation.auth.login.impl.generated.resources.Res
-import proov.presentation.auth.login.impl.generated.resources.img_mascot_background
 import proov.presentation.auth.login.impl.generated.resources.login_apple_action
 import proov.presentation.auth.login.impl.generated.resources.login_kakao_action
 import proov.presentation.auth.login.impl.generated.resources.login_logo_a11y
@@ -104,7 +104,7 @@ private fun LoginScreen(
                 .requiredSize(width = (CANVAS_WIDTH * scale).dp, height = (CANVAS_HEIGHT * scale).dp),
         ) {
             Image(
-                painter = painterResource(Res.drawable.img_mascot_background),
+                painter = painterResource(DesignRes.drawable.img_mascot_background),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.FillBounds,
