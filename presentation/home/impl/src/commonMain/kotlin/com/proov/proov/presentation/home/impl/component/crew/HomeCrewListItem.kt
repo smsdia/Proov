@@ -18,15 +18,15 @@ import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.home.impl.model.crew.HomeCrewUiModel
 import org.jetbrains.compose.resources.vectorResource
 import proov.presentation.home.impl.generated.resources.Res
-import proov.presentation.home.impl.generated.resources.state_active
-import proov.presentation.home.impl.generated.resources.state_default
+import proov.presentation.home.impl.generated.resources.img_state_active
+import proov.presentation.home.impl.generated.resources.img_state_default
 
 @Composable
 internal fun HomeCrewListItem(
     homeCrewUiModel: HomeCrewUiModel,
     modifier: Modifier = Modifier,
 ) {
-    val stateImage = if (homeCrewUiModel.isCompleted) Res.drawable.state_active else Res.drawable.state_default
+    val stateImage = if (homeCrewUiModel.isCompleted) Res.drawable.img_state_active else Res.drawable.img_state_default
 
     Row(
         modifier = modifier
