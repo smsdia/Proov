@@ -1,0 +1,285 @@
+package com.proov.proov.presentation.crew.impl.create
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.proov.proov.core.designsystem.component.button.ProovButton
+import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
+import com.proov.proov.core.designsystem.component.button.ProovButtonSize
+import com.proov.proov.core.designsystem.component.text.ProovTitleText
+import com.proov.proov.core.designsystem.platform.rememberImagePicker
+import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.presentation.crew.impl.complete.CrewCompleteScreen
+import com.proov.proov.presentation.crew.impl.component.CrewTopbar
+import com.proov.proov.presentation.crew.impl.create.component.CrewCreateSection
+import com.proov.proov.presentation.crew.impl.create.component.CrewImageSection
+import com.proov.proov.presentation.crew.impl.create.component.CrewMemberSection
+import com.proov.proov.presentation.crew.impl.create.component.CrewNameSection
+import com.proov.proov.presentation.crew.impl.invite.CrewInviteCodeDialog
+import com.proov.proov.presentation.crew.impl.preview.CrewInvitePreviewScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
+import proov.core.designsystem.generated.resources.img_mascot_eyes
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_create_action
+import proov.presentation.crew.impl.generated.resources.crew_image_section_title
+import proov.presentation.crew.impl.generated.resources.crew_invite_link
+import proov.presentation.crew.impl.generated.resources.crew_member_section_title
+import proov.presentation.crew.impl.generated.resources.crew_name_section_title
+import proov.presentation.crew.impl.generated.resources.crew_subtitle
+import proov.presentation.crew.impl.generated.resources.crew_title_badge
+import proov.presentation.crew.impl.generated.resources.crew_title_line1
+import proov.presentation.crew.impl.generated.resources.crew_title_suffix
+import proov.core.designsystem.generated.resources.Res as CoreRes
+
+@Composable
+internal fun CrewCreateRoute(
+    navigateUp: () -> Unit,
+    navigateToHome: () -> Unit,
+    viewModel: CrewCreateViewModel = metroViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val createdCrew = uiState.createdCrew
+    val invitePreview = uiState.invitePreview
+    val imagePicker = rememberImagePicker(onPicked = viewModel::changeCrewImage)
+
+    // 생성이 끝난 뒤 뒤로 가면 같은 모임이 다시 만들어질 수 있는 폼으로 돌아가므로 홈으로 보내고, 미리보기에서는 생성 폼으로 돌아간다
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = createdCrew != null || invitePreview != null,
+        onBackCompleted = if (createdCrew != null) navigateToHome else viewModel::closeInvitePreview,
+    )
+
+    if (createdCrew != null) {
+        CrewCompleteScreen(
+            crewName = createdCrew.name,
+            crewImageUrl = createdCrew.imageUrl,
+            inviteCode = createdCrew.inviteCode,
+            navigateToHome = navigateToHome,
+        )
+        return
+    }
+
+    if (invitePreview != null) {
+        CrewInvitePreviewScreen(
+            preview = invitePreview,
+            onClickBack = viewModel::closeInvitePreview,
+            // TODO: 모임 상세 화면이 구현되면 해당 모임 화면으로 이동
+            onClickEnter = {},
+            onClickCreate = viewModel::closeInvitePreview,
+        )
+        return
+    }
+
+    CrewCreateScreen(
+        uiState = uiState,
+        navigateToHome = navigateToHome,
+        onClickBack = navigateUp,
+        onAction = { action ->
+            when (action) {
+                CrewCreateAction.ImageClick -> imagePicker.launch()
+                CrewCreateAction.MemberMinusClick -> viewModel.changeMemberCount(-1)
+                CrewCreateAction.MemberPlusClick -> viewModel.changeMemberCount(1)
+                CrewCreateAction.CreateClick -> viewModel.createCrew()
+                CrewCreateAction.InviteCodeLinkClick -> viewModel.showInviteCodeDialog()
+                CrewCreateAction.InviteCodeConfirmClick -> viewModel.openInvitePreview()
+                CrewCreateAction.InviteCodeDialogDismiss -> viewModel.dismissInviteCodeDialog()
+            }
+        },
+    )
+}
+
+@Composable
+private fun CrewCreateScreen(
+    uiState: CrewCreateUiState,
+    navigateToHome: () -> Unit,
+    onClickBack: () -> Unit,
+    onAction: (CrewCreateAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusManager = LocalFocusManager.current
+
+    if (uiState.isInviteCodeDialogVisible) {
+        CrewInviteCodeDialog(
+            code = uiState.inviteCode,
+            isError = uiState.isInviteCodeError,
+            isConfirmEnabled = uiState.isInviteCodeValid,
+            onConfirm = { onAction(CrewCreateAction.InviteCodeConfirmClick) },
+            onDismissRequest = { onAction(CrewCreateAction.InviteCodeDialogDismiss) },
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(color = Proov.colors.neutral.n70)
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CrewTopbar(
+            navigateToHome = navigateToHome,
+            onClickBack = onClickBack,
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(modifier = Modifier.padding(horizontal = 20.dp)) {
+                ProovTitleText(
+                    title = stringResource(Res.string.crew_title_line1),
+                    badgeText = stringResource(Res.string.crew_title_badge),
+                    suffix = stringResource(Res.string.crew_title_suffix),
+                    modifier = Modifier.weight(1f),
+                )
+
+                Image(
+                    imageVector = vectorResource(CoreRes.drawable.img_mascot_eyes),
+                    contentDescription = null,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = stringResource(Res.string.crew_subtitle),
+                style = Proov.typography.caption.c12,
+                color = Proov.colors.neutral.n500,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                CrewCreateSection(
+                    sectionTitleText = stringResource(Res.string.crew_image_section_title)
+                ) {
+                    CrewImageSection(
+                        imageUrl = uiState.crewImageUrl,
+                        onClickImage = { onAction(CrewCreateAction.ImageClick) },
+                    )
+                }
+
+                CrewCreateSection(
+                    sectionTitleText = stringResource(Res.string.crew_name_section_title)
+                ) {
+                    CrewNameSection(
+                        name = uiState.crewName,
+                        normalizedLength = uiState.normalizedCrewName.length,
+                        error = uiState.crewNameError,
+                    )
+                }
+
+                CrewCreateSection(
+                    sectionTitleText = stringResource(Res.string.crew_member_section_title)
+                ) {
+                    CrewMemberSection(
+                        crewMemberCount = uiState.crewMemberCount,
+                        onClickPlus = { onAction(CrewCreateAction.MemberPlusClick) },
+                        onClickMinus = { onAction(CrewCreateAction.MemberMinusClick) },
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .imePadding()
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ProovButton(
+                text = stringResource(Res.string.crew_create_action),
+                onClick = { onAction(CrewCreateAction.CreateClick) },
+                modifier = Modifier.fillMaxWidth(),
+                appearance = if (uiState.isCreateEnabled) {
+                    ProovButtonAppearance.Filled
+                } else {
+                    ProovButtonAppearance.Disabled
+                },
+                size = ProovButtonSize.Large,
+            )
+
+            Text(
+                text = stringResource(Res.string.crew_invite_link),
+                style = Proov.typography.body.b14,
+                color = Proov.colors.neutral.n500,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onAction(CrewCreateAction.InviteCodeLinkClick) },
+            )
+        }
+    }
+}
+
+@Composable
+@Preview(showBackground = true, widthDp = 360, heightDp = 800)
+private fun CrewCreateScreenPreview() {
+    ProovTheme {
+        CrewCreateScreen(
+            uiState = CrewCreateUiState(
+                crewName = TextFieldState(initialText = "30분 아침 독서 모임"),
+                crewMemberCount = 5,
+            ),
+            navigateToHome = {},
+            onClickBack = {},
+            onAction = {},
+        )
+    }
+}
+
+@Composable
+@Preview(showBackground = true, widthDp = 360, heightDp = 800)
+private fun CrewCreateScreenEmptyPreview() {
+    ProovTheme {
+        CrewCreateScreen(
+            uiState = CrewCreateUiState(),
+            navigateToHome = {},
+            onClickBack = {},
+            onAction = {},
+        )
+    }
+}
