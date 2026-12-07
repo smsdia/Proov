@@ -1,5 +1,6 @@
 package com.proov.proov.core.designsystem.component.topbar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import proov.core.designsystem.generated.resources.ic_left
 @Composable
 fun ProovTopbar(
     topBarTitle: String,
+    onClickBack: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit = {},
 ) {
@@ -37,7 +39,11 @@ fun ProovTopbar(
         Icon(
             imageVector = vectorResource(Res.drawable.ic_left),
             contentDescription = null,
-            tint = Proov.colors.neutral.n900
+            tint = Proov.colors.neutral.n900,
+            modifier = Modifier
+                .clickable(
+                    onClick = onClickBack
+                )
         )
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -59,7 +65,8 @@ fun ProovTopbar(
 private fun ProovTopbarPreview() {
     ProovTheme {
         ProovTopbar(
-            topBarTitle = "프로필 설정"
+            topBarTitle = "프로필 설정",
+            onClickBack = {}
         )
     }
 }

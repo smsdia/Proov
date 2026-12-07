@@ -4,12 +4,19 @@ plugins {
 }
 
 kotlin {
+    android {
+        withHostTest {}
+    }
+
     sourceSets {
         commonMain.dependencies {
             // implementation만 사용해 소비 모듈로 전이되지 않게 한다
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.compose.runtimeAnnotation)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

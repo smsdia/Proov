@@ -32,6 +32,9 @@ enum class ProovButtonAppearance {
 
     /** 어두운 면 위에 얹는, 테두리 없는 흰 배경 버튼. 스낵바처럼 어두운 배경 안에서 쓴다. */
     Inverted,
+
+    /** 회색 배경에 진한 회색 글자의 비활성 버튼. 눌러도 [ProovButton]의 `onClick`이 호출되지 않는다. */
+    Disabled,
 }
 
 /** [ProovButton]의 크기. 크기는 고정 값이 아니라 글자와 여백으로 정해진다. */
@@ -59,7 +62,6 @@ fun ProovButton(
     appearance: ProovButtonAppearance = ProovButtonAppearance.Filled,
     size: ProovButtonSize = ProovButtonSize.Small,
 ) {
-    val isFilled = appearance == ProovButtonAppearance.Filled
     val isLarge = size == ProovButtonSize.Large
     val shape = if (isLarge) LargeShape else SmallShape
 
@@ -74,9 +76,10 @@ fun ProovButton(
                             .background(Proov.colors.neutral.n0)
                             .border(BorderStroke(1.dp, Proov.colors.neutral.n300), shape)
                     ProovButtonAppearance.Inverted -> Modifier.background(Proov.colors.neutral.n0)
+                    ProovButtonAppearance.Disabled -> Modifier.background(Proov.colors.neutral.n300)
                 },
             )
-            .clickable(onClick = onClick)
+            .clickable(enabled = appearance != ProovButtonAppearance.Disabled, onClick = onClick)
             .padding(
                 horizontal = if (isLarge) 28.dp else 15.dp,
                 vertical = if (isLarge) 17.dp else 8.dp,
@@ -86,7 +89,11 @@ fun ProovButton(
         Text(
             text = text,
             style = if (isLarge) Proov.typography.label.l16 else Proov.typography.label.l14,
-            color = if (isFilled) Proov.colors.neutral.n0 else Proov.colors.neutral.n900,
+            color = when (appearance) {
+                ProovButtonAppearance.Filled -> Proov.colors.neutral.n0
+                ProovButtonAppearance.Disabled -> Proov.colors.neutral.n500
+                else -> Proov.colors.neutral.n900
+            },
             maxLines = 1,
             softWrap = false,
         )
@@ -106,6 +113,12 @@ private fun ProovButtonPreview() {
                 text = "초대 코드 입력",
                 onClick = {},
                 appearance = ProovButtonAppearance.Outlined,
+            )
+            ProovButton(
+                text = "다음으로",
+                onClick = {},
+                appearance = ProovButtonAppearance.Disabled,
+                size = ProovButtonSize.Large,
             )
         }
     }

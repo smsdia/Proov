@@ -19,6 +19,10 @@ kotlin {
             // ProovOutlinedText의 inlineContent를 ImmutableMap으로 받아 공개 시그니처에 노출되므로 api로 둔다
             api(libs.kotlinx.immutable)
         }
+        androidMain.dependencies {
+            // 시스템 사진 선택기(PickVisualMedia)를 컴포지션에서 쓰기 위해 필요
+            implementation(libs.androidx.activity.compose)
+        }
     }
 }
 
