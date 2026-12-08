@@ -39,8 +39,8 @@ import com.proov.proov.core.designsystem.platform.rememberImagePicker
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.complete.CrewCompleteScreen
-import com.proov.proov.presentation.crew.impl.component.CrewTopbar
 import com.proov.proov.presentation.crew.impl.create.component.CrewCreateSection
+import com.proov.proov.presentation.crew.impl.create.component.CrewCreateTopbar
 import com.proov.proov.presentation.crew.impl.create.component.CrewImageSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewMemberSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewNameSection
@@ -146,7 +146,7 @@ private fun CrewCreateScreen(
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CrewTopbar(
+        CrewCreateTopbar(
             navigateToHome = navigateToHome,
             onClickBack = onClickBack,
         )

@@ -30,6 +30,10 @@
     <string name="crew_invite_preview_status_full">정원이 가득 찬 모임이라 참여가 어려워요.\n비슷한 모임을 만들어볼까요?</string>
     <string name="crew_invite_preview_create_action">모임 만들기</string>
     <string name="crew_invite_preview_enter_action">입장하기</string>
+    <string name="crew_room_filter_in_progress">진행 중인 모임</string>
+    <string name="crew_room_filter_completed">종료된 모임</string>
+    <string name="crew_room_average_rate_label">모임 평균 달성률</string>
+    <string name="crew_room_average_rate_value">%1$d%</string>
     <string name="crew_member_decrease_a11y">최대 멤버 수 줄이기</string>
     <string name="crew_member_increase_a11y">최대 멤버 수 늘리기</string>
 </resources>

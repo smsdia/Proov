@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.proov.proov.core.designsystem.component.tab.ProovSegmentedTab
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.home.impl.model.crew.HomeCrewFilter
 import com.proov.proov.presentation.home.impl.model.crew.HomeCrewListType
@@ -18,6 +19,8 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
 
 private const val CREW_SKELETON_COUNT = 5
 private val EmptyVerticalPadding = 40.dp
@@ -32,10 +35,12 @@ internal fun LazyListScope.homeCrewSection(
     onClickCreatePledge: () -> Unit,
 ) {
     item(key = "crewFilter") {
-        HomeCrewTopbar(
-            selectedFilter = selectedFilter,
-            counts = counts,
-            onSelectFilter = onSelectFilter,
+        ProovSegmentedTab(
+            items = HomeCrewFilter.entries.toImmutableList(),
+            selected = selectedFilter,
+            onSelect = onSelectFilter,
+            label = { stringResource(it.label) },
+            count = { counts[it] ?: 0 },
         )
 
         Spacer(modifier = Modifier.height(2.dp))

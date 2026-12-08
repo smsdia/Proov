@@ -1,46 +1,45 @@
 package com.proov.proov.presentation.crew.impl.component
 
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
-import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.designsystem.component.tab.ProovSegmentedTab
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.presentation.crew.impl.model.CrewRoomFilter
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
-import proov.presentation.crew.impl.generated.resources.Res
-import proov.presentation.crew.impl.generated.resources.crew_topbar_later_action
-import proov.presentation.crew.impl.generated.resources.crew_topbar_title
 
+/** 모임 목록의 필터 탭. [counts]에 없는 필터는 0건으로 표시한다. */
 @Composable
 internal fun CrewTopbar(
-    navigateToHome: () -> Unit,
-    onClickBack: () -> Unit,
+    selectedFilter: CrewRoomFilter,
+    counts: ImmutableMap<CrewRoomFilter, Int>,
+    onSelectFilter: (CrewRoomFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ProovTopbar(
+    ProovSegmentedTab(
+        items = CrewRoomFilter.entries.toImmutableList(),
+        selected = selectedFilter,
+        onSelect = onSelectFilter,
+        label = { stringResource(it.label) },
+        count = { counts[it] ?: 0 },
         modifier = modifier,
-        topBarTitle = stringResource(Res.string.crew_topbar_title),
-        onClickBack = onClickBack,
-        content = {
-            Text(
-                text = stringResource(Res.string.crew_topbar_later_action),
-                style = Proov.typography.label.l14,
-                color = Proov.colors.neutral.n400,
-                modifier = Modifier.clickable(onClick = navigateToHome),
-            )
-        },
     )
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun CrewTopbarPreview() {
     ProovTheme {
         CrewTopbar(
-            navigateToHome = {},
-            onClickBack = {},
+            selectedFilter = CrewRoomFilter.COMPLETED,
+            counts = persistentMapOf(
+                CrewRoomFilter.IN_PROGRESS to 4,
+                CrewRoomFilter.COMPLETED to 1,
+            ),
+            onSelectFilter = {},
         )
     }
 }
