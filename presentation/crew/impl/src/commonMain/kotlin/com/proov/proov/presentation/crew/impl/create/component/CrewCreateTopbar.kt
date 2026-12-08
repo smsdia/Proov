@@ -10,8 +10,8 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
-import proov.presentation.crew.impl.generated.resources.crew_topbar_later_action
-import proov.presentation.crew.impl.generated.resources.crew_topbar_title
+import proov.presentation.crew.impl.generated.resources.crew_create_topbar_later_action
+import proov.presentation.crew.impl.generated.resources.crew_create_topbar_title
 
 @Composable
 internal fun CrewCreateTopbar(
@@ -21,11 +21,11 @@ internal fun CrewCreateTopbar(
 ) {
     ProovTopbar(
         modifier = modifier,
-        topBarTitle = stringResource(Res.string.crew_topbar_title),
+        topBarTitle = stringResource(Res.string.crew_create_topbar_title),
         onClickBack = onClickBack,
         content = {
             Text(
-                text = stringResource(Res.string.crew_topbar_later_action),
+                text = stringResource(Res.string.crew_create_topbar_later_action),
                 style = Proov.typography.label.l14,
                 color = Proov.colors.neutral.n400,
                 modifier = Modifier.clickable(onClick = navigateToHome),

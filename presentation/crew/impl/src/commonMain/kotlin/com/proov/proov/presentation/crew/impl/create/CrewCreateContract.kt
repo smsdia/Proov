@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:filename")
-
 package com.proov.proov.presentation.crew.impl.create
 
 import androidx.compose.foundation.text.input.TextFieldState
@@ -7,10 +5,10 @@ import androidx.compose.runtime.Stable
 import com.proov.proov.core.common.util.NameLengthError
 import com.proov.proov.core.common.util.normalizeName
 import com.proov.proov.core.common.util.validateNameLength
-import com.proov.proov.presentation.crew.impl.invite.extractInviteCode
-import com.proov.proov.presentation.crew.impl.invite.isValidInviteCode
-import com.proov.proov.presentation.crew.impl.model.CrewCreatedUiModel
-import com.proov.proov.presentation.crew.impl.model.CrewInvitePreviewUiModel
+import com.proov.proov.presentation.crew.impl.create.invite.extractInviteCode
+import com.proov.proov.presentation.crew.impl.create.invite.isValidInviteCode
+import com.proov.proov.presentation.crew.impl.create.model.CrewCreatedUiModel
+import com.proov.proov.presentation.crew.impl.create.model.CrewInvitePreviewUiModel
 
 internal const val CREW_MEMBER_MIN_COUNT = 1
 internal const val CREW_MEMBER_MAX_COUNT = 10
@@ -24,7 +22,7 @@ internal const val CREW_MEMBER_MAX_COUNT = 10
 @Stable
 internal data class CrewCreateUiState(
     val crewName: TextFieldState = TextFieldState(),
-    val crewImageUrl: String = "",
+    val crewImageUri: String = "",
     val crewMemberCount: Int = CREW_MEMBER_MIN_COUNT,
     val isInviteCodeDialogVisible: Boolean = false,
     val inviteCode: TextFieldState = TextFieldState(),

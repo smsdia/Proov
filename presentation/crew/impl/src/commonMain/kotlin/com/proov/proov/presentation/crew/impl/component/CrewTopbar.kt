@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.proov.proov.core.designsystem.component.tab.ProovSegmentedTab
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.proov.proov.presentation.crew.impl.model.CrewRoomFilter
+import com.proov.proov.presentation.crew.impl.model.CrewFilter
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
@@ -14,13 +14,13 @@ import org.jetbrains.compose.resources.stringResource
 /** 모임 목록의 필터 탭. [counts]에 없는 필터는 0건으로 표시한다. */
 @Composable
 internal fun CrewTopbar(
-    selectedFilter: CrewRoomFilter,
-    counts: ImmutableMap<CrewRoomFilter, Int>,
-    onSelectFilter: (CrewRoomFilter) -> Unit,
+    selectedFilter: CrewFilter,
+    counts: ImmutableMap<CrewFilter, Int>,
+    onSelectFilter: (CrewFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ProovSegmentedTab(
-        items = CrewRoomFilter.entries.toImmutableList(),
+        items = CrewFilter.entries.toImmutableList(),
         selected = selectedFilter,
         onSelect = onSelectFilter,
         label = { stringResource(it.label) },
@@ -34,10 +34,10 @@ internal fun CrewTopbar(
 private fun CrewTopbarPreview() {
     ProovTheme {
         CrewTopbar(
-            selectedFilter = CrewRoomFilter.COMPLETED,
+            selectedFilter = CrewFilter.COMPLETED,
             counts = persistentMapOf(
-                CrewRoomFilter.IN_PROGRESS to 4,
-                CrewRoomFilter.COMPLETED to 1,
+                CrewFilter.IN_PROGRESS to 4,
+                CrewFilter.COMPLETED to 1,
             ),
             onSelectFilter = {},
         )
