@@ -6,4 +6,5 @@
     <string name="main_plus_menu_create_pledge">공약 만들기</string>
     <string name="main_plus_menu_create_crew">모임 만들기</string>
     <string name="main_plus_menu_join_by_code">초대 코드로 입장</string>
+    <string name="main_exit_confirm">한 번 더 누르면 앱이 종료돼요</string>
 </resources>

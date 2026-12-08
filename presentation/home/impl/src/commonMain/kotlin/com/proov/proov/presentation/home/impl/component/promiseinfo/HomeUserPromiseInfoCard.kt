@@ -40,7 +40,7 @@ import proov.presentation.home.impl.generated.resources.home_promise_today_title
 import proov.presentation.home.impl.generated.resources.home_promise_week_progress
 import proov.presentation.home.impl.generated.resources.home_promise_week_subtitle
 import proov.presentation.home.impl.generated.resources.home_promise_week_title
-import proov.presentation.home.impl.generated.resources.mascot_default
+import proov.presentation.home.impl.generated.resources.img_mascot_default
 
 @Composable
 internal fun HomeUserPromiseInfoCard(
@@ -105,7 +105,7 @@ private fun HomeUserPromiseInfoTodayContent(
     // 카드 높이는 옆 카드가 정하므로 마스코트는 카드에 맞춰 채운다
     Box(modifier = modifier) {
         Image(
-            imageVector = vectorResource(Res.drawable.mascot_default),
+            imageVector = vectorResource(Res.drawable.img_mascot_default),
             contentDescription = null,
             modifier = Modifier.matchParentSize(),
             alignment = Alignment.BottomEnd,

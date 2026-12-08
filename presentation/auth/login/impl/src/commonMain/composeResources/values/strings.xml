@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_logo_a11y">Proov</string>
+    <string name="login_tagline">친구들아 우리 꾸준함을 길러보자!</string>
+    <string name="login_kakao_action">카카오로 시작하기</string>
+    <string name="login_apple_action">Apple로 시작하기</string>
+    <string name="login_terms_notice">로그인 시 아래 내용에 동의하는 것으로 간주됩니다.</string>
+    <string name="login_privacy_policy">개인정보처리방침</string>
+    <string name="login_terms_of_service">이용약관</string>
+</resources>

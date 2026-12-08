@@ -5,7 +5,7 @@ Principles that hold on Android and iOS. The app is always edge-to-edge (`enable
 ## Principles
 
 1. **Edge-to-edge by default.** Content draws behind system bars. Add inset padding only to elements that must not be covered.
-2. **Consume each inset once, at one place.** The Scaffold in `ProovApp` applies the status bar inset and marks it with `consumeWindowInsets`. The bottom bar applies the navigation bar inset, and the Scaffold marks it consumed on tab screens. A screen without a tab bar applies the navigation bar inset itself with `navigationBarsPadding()`. Children never apply an inset that is already consumed.
+2. **Consume each inset once, at one place.** The Scaffold inside `ProovTabShell` applies the status bar inset and marks it with `consumeWindowInsets`. The bottom bar applies the navigation bar inset, and the shell marks it consumed on tab screens only (a screen without a tab is treated as having no bar immediately, even while the bar slides down). A screen without a tab bar applies the navigation bar inset itself with `navigationBarsPadding()`. Children never apply an inset that is already consumed.
 3. **Lists and scroll areas.** Put the bottom inset in `contentPadding` at the end of the content. While scrolling, content shows behind the bar; at the end it is not covered.
 4. **Keyboard.** An input screen applies `imePadding()` to its scroll container so the focused field is never hidden, and scrolls to the field on focus.
 5. **Fixed bottom button.** It follows the keyboard and stays visible above it. Only the scroll area above the button shrinks; never pad the whole screen.
@@ -16,7 +16,7 @@ Principles that hold on Android and iOS. The app is always edge-to-edge (`enable
 
 | Screen | Top | Bottom | Keyboard |
 | --- | --- | --- | --- |
-| Tab screen (tab bar visible) | status bar, handled by the Scaffold | The bottom bar floats over the content. `ProovApp` provides the Scaffold's bottom inner padding as `LocalBottomBarInset` (`core:navigation`); the tab's `XxxRoute` reads it and the screen adds it to the end of its scroll container's `contentPadding`. Do not pass it through `xxxEntry`: Navigation 3 caches entry content, so a parameter keeps the value from before the bar was measured | `imePadding()` on the scroll container |
+| Tab screen (tab bar visible) | status bar, handled by the Scaffold | The bottom bar floats over the content. `ProovTabShell` provides the Scaffold's bottom inner padding (the bar height only; the Android `+` button is not included, content scrolls under it) as `LocalBottomBarInset` (`core:navigation`); the tab's `XxxRoute` reads it and the screen adds it to the end of its scroll container's `contentPadding`. Do not pass it through `xxxEntry`: Navigation 3 caches entry content, so a parameter keeps the value from before the bar was measured | `imePadding()` on the scroll container |
 | Other screen (no tab bar) | status bar, handled by the Scaffold | `navigationBarsPadding()` on the screen | `imePadding()` on the scroll container |
 | Screen with a fixed bottom button | status bar, handled by the Scaffold | `navigationBarsPadding()` on the button area | Button area uses `imePadding()`; the scroll area above it shrinks |
 

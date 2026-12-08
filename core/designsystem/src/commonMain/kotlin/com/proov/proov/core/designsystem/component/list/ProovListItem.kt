@@ -32,14 +32,14 @@ fun ProovListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(
-                vertical = 12.dp
+            .clickable(
+                onClick = onClickItem
             )
             .then(
                 if (showDivider) Modifier.bottomBorder(color = Proov.colors.neutral.n200) else Modifier
             )
-            .clickable(
-                onClick = onClickItem
+            .padding(
+                vertical = 12.dp
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

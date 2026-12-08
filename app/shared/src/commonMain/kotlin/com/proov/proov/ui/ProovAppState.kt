@@ -42,6 +42,10 @@ class ProovAppState(
     val currentTab: MainTab?
         get() = navigationState.currentKey.let { key -> MainTab.entries.find { it.route == key } }
 
+    /** 뒤로 가면 앱이 종료되는 화면인지. 시작 화면이어도 스플래시는 확인 없이 바로 종료한다. */
+    val isAtExitRoot: Boolean
+        get() = navigationState.currentKey.let { it == navigationState.startKey && it != Splash }
+
     /** 탭 전환은 바텀 바에서만 호출한다. 이미 선택된 탭이면 그 탭의 루트로 돌아간다. */
     fun navigateToTab(
         tab: MainTab,

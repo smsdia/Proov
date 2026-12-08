@@ -44,6 +44,8 @@ navigation3 = "1.2.0"
 # Image
 coil = "3.6.3"
 cloudy = "0.7.1"
+# Compose Multiplatform 1.12용. 1.13부터는 2.4.x
+compottie = "2.3.3"
 
 # Logging
 kermit = "2.2.0"
@@ -85,6 +87,9 @@ coil = { group = "io.coil-kt.coil3", name = "coil", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
 cloudy = { group = "com.github.skydoves", name = "cloudy", version.ref = "cloudy" }
+
+# Compottie (Lottie). expression이 없는 애니메이션만 쓰므로 lite를 쓴다
+compottie-lite = { group = "io.github.alexzhirkevich", name = "compottie-lite", version.ref = "compottie" }
 
 # Kermit
 kermit ={ group = "co.touchlab", name = "kermit", version.ref = "kermit" }

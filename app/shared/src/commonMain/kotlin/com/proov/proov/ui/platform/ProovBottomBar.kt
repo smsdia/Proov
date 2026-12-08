@@ -1,4 +1,4 @@
-package com.proov.proov.ui.component
+package com.proov.proov.ui.platform
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
