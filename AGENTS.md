@@ -30,7 +30,7 @@ The dev machine is Windows, so use `.\gradlew.bat`.
 
 ## Comments
 
-KDoc goes only on public API and is written in Korean as a noun phrase that explains how to use it. Use `//` only for short labels and `TODO`. Do not write comments that repeat the code.
+KDoc goes on public and internal API (private only when the usage is not obvious) and is written in Korean as a noun phrase that explains how to use it. Use `//` only for short labels and `TODO`. Do not write comments that repeat the code.
 
 ## Security
 

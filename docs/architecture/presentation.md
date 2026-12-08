@@ -10,6 +10,7 @@ Rules for screens in `presentation:<x>:impl`. Navigation is in [navigation](navi
 | `XxxScreen` | `private` | Receives `uiState` and lambdas. Never takes a ViewModel, so previews and tests need no ViewModel |
 
 - Every `XxxScreen` has a `@Preview` wrapped in `ProovTheme`.
+- Exception: a screen that an `XxxRoute` shows by switching on its own `UiState`, not by navigation, and that has no business logic or side effect of its own, may be `internal` and called directly from that route. It still receives only values and lambdas. Example: `CrewCompleteScreen` and `CrewInvitePreviewScreen` inside `CrewCreateRoute`.
 
 | Don't | Do |
 | --- | --- |
@@ -32,6 +33,8 @@ A user input that the screen sends to the ViewModel is an action. Direction matt
 
 Each screen has one `XxxContract.kt` that holds its top-level types: `XxxUiState`, `XxxSideEffect`, and `XxxAction` when the screen has one. Do not nest them in a wrapper object. If the file grows, split the file and keep the type names.
 
+When `XxxUiState` is the only type (no side effect, and actions are lambdas), keep the name `XxxContract.kt` and add `@file:Suppress("ktlint:standard:filename")`, because ktlint otherwise requires a single-class file to be named after the class.
+
 | Don't | Do |
 | --- | --- |
 | `object HomeContract { data class UiState(...); sealed interface SideEffect }` | `data class HomeUiState(...)` and `sealed interface HomeSideEffect` as separate top-level types in `HomeContract.kt` |
@@ -43,6 +46,7 @@ Each screen has one `XxxContract.kt` that holds its top-level types: `XxxUiState
 - Dialog visibility is state: keep `isXxxDialogVisible` in `UiState`.
 - Lists in `UiState` use `ImmutableList` so the screen can skip recomposition (see [compose-performance](../conventions/compose-performance.md)).
 - Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`.
+- Name an image source by where it comes from: `xxxUri` for a local resource the app reads itself (photo picker, file), `xxxUrl` for one the server provides. An image that is uploaded and then returned by the server becomes `xxxUrl` at that point.
 
 ## Side effects
 

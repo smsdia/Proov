@@ -18,7 +18,8 @@ Rules for writing composables so that Compose skips work. Measurement procedure 
 ## Stability
 
 - Strong skipping is on, so unstable parameters are compared by instance. Prefer immutable data classes (`val` properties, `ImmutableList`) so equality checks hit.
-- Use `@Stable` or `@Immutable` only when measurement (compiler reports, layout inspector recomposition counts) shows a real recomposition problem.
+- Mark `XxxUiState` and UI models (`XxxUiModel`) `@Immutable` by default. They are what a screen receives, so every recomposition compares them. Use `@Stable` instead when the class holds Compose state that changes in place, such as `TextFieldState` in `UiState`.
+- Any other class gets `@Stable` or `@Immutable` only when measurement (compiler reports, layout inspector recomposition counts) shows a real recomposition problem.
 
 ## Deferred state reads
 
