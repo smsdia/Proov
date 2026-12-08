@@ -31,6 +31,7 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 - Navigation decisions are made only inside `xxxEntry`. A screen (`XxxRoute`) only receives callbacks.
 - Features never touch the back stack directly; they use `Navigator`. Tab switching is called only from the bottom bar.
 - `ProovApp` in `app:shared` assembles `NavDisplay` and registers each feature's `xxxEntry` in `entryProvider`. The tab list (`MainTab`) and tab label resources also live in `app:shared` under `ui.navigation`.
+- The bottom bar UI differs by platform but the navigation logic does not. `ProovTabShell` (`ui.component`, common) owns the Scaffold, the `+` menu overlay, and the inset handling. Only the look is platform-specific, through `TabChrome` from `rememberTabChrome()` (`expect/actual`, all in `ui.platform`): iOS uses the Liquid Glass pill (`GlassTabChrome`), Android uses a flat bar with a floating button (`FlatTabChrome`). The shell only receives `currentTab` and callbacks, and the bar slides down whenever `currentTab` is null.
 - Register every new route in `ProovNavConfig` in `app:shared`. iOS has no reflection, so an unregistered route breaks back stack save and restore.
 - Dialogs and bottom sheets are not `NavKey`s; they are `UiState` (`isXxxDialogVisible`).
 - A `NavKey` carries an id or a small value only. Never put a list or a large object in it; the next screen loads data from the data layer.

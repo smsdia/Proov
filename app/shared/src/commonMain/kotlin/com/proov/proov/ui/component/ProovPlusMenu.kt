@@ -35,7 +35,6 @@ import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.designsystem.component.list.ProovListItem
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.skydoves.cloudy.Sky
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import proov.app.shared.generated.resources.Res
@@ -60,17 +59,19 @@ internal enum class PlusMenuItem(val label: StringResource) {
 }
 
 /**
- * 화면 전체를 dim으로 덮고, 그 위 [plusBounds] 자리에 `+` 버튼을 다시 그린 뒤 버튼 위에 메뉴를 띄운다.
+ * 화면 전체를 dim으로 덮고, 그 위 [plusBounds] 자리에 [plusButton]을 다시 그린 뒤 버튼 위에 메뉴를 띄운다.
  * [plusBounds]는 이 컴포저블과 같은 루트 좌표계여야 하며, 아직 모르면 아무것도 그리지 않는다.
  * dim, `+` 버튼, 뒤로 가기는 [onDismiss]로 닫는다.
+ *
+ * @param plusButton 원래 버튼과 같은 모양의 `+` 버튼. 전달받은 [Modifier]를 반드시 적용한다
  */
 @Composable
 internal fun ProovPlusMenuOverlay(
     visible: Boolean,
     plusBounds: Rect?,
-    sky: Sky,
     onDismiss: () -> Unit,
     onItemClick: (PlusMenuItem) -> Unit,
+    plusButton: @Composable (Modifier) -> Unit,
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
@@ -108,10 +109,8 @@ internal fun ProovPlusMenuOverlay(
                     ),
             )
 
-            PlusButton(
-                sky = sky,
-                onClick = onDismiss,
-                modifier = Modifier
+            plusButton(
+                Modifier
                     .align(Alignment.TopStart)
                     .offset { IntOffset(bounds.left.roundToInt(), bounds.top.roundToInt()) }
                     .size(
