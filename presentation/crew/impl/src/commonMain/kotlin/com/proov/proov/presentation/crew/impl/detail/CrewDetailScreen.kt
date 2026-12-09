@@ -114,7 +114,9 @@ private fun CrewDetailScreen(
                 items(items = uiState.promises, key = { it.promiseId }) { promise ->
                     CrewPromiseItem(
                         promise = promise,
-                        onClick = { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) },
+                        onClickPromise = { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) },
+                        onClickCertify = { /* TODO: 인증하기 기능 연결 */ },
+                        onClickCheer = { /* TODO: 응원하기 기능 연결 */ },
                     )
                 }
             }

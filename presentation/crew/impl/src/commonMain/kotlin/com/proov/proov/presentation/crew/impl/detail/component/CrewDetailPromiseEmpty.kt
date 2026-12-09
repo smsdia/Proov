@@ -21,21 +21,62 @@ import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import proov.core.designsystem.generated.resources.ic_user_outline
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_empty_action
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_empty_description
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_empty_title
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_friend_empty_action
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_friend_empty_description
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_friend_empty_title
 import proov.presentation.crew.impl.generated.resources.ic_empty
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private val IconSize = 44.dp
 private val IconShape = RoundedCornerShape(12.dp)
 
-/** 선택한 필터에 공약이 없을 때 보여 주는 안내. */
+/** 내 공약이 없을 때 보여 주는 안내. 공약 만들기로 이어진다. */
 @Composable
 internal fun CrewDetailPromiseEmpty(
     onClickCrewPromiseCreate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CrewDetailEmptyContent(
+        icon = Res.drawable.ic_empty,
+        title = stringResource(Res.string.crew_detail_promise_empty_title),
+        description = stringResource(Res.string.crew_detail_promise_empty_description),
+        actionText = stringResource(Res.string.crew_detail_promise_empty_action),
+        onClickAction = onClickCrewPromiseCreate,
+        modifier = modifier,
+    )
+}
+
+/** 함께하는 친구가 없을 때 보여 주는 안내. 친구 초대로 이어진다. */
+@Composable
+internal fun CrewDetailPromiseFriendEmpty(
+    onClickCrewPromiseFriendInvite: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CrewDetailEmptyContent(
+        icon = DesignRes.drawable.ic_user_outline,
+        title = stringResource(Res.string.crew_detail_promise_friend_empty_title),
+        description = stringResource(Res.string.crew_detail_promise_friend_empty_description),
+        actionText = stringResource(Res.string.crew_detail_promise_friend_empty_action),
+        onClickAction = onClickCrewPromiseFriendInvite,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CrewDetailEmptyContent(
+    icon: DrawableResource,
+    title: String,
+    description: String,
+    actionText: String,
+    onClickAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -50,7 +91,7 @@ internal fun CrewDetailPromiseEmpty(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = vectorResource(Res.drawable.ic_empty),
+                imageVector = vectorResource(icon),
                 contentDescription = null,
                 tint = Color.Unspecified,
             )
@@ -59,7 +100,7 @@ internal fun CrewDetailPromiseEmpty(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = stringResource(Res.string.crew_detail_promise_empty_title),
+            text = title,
             style = Proov.typography.title.t18,
             color = Proov.colors.neutral.n900,
         )
@@ -67,7 +108,7 @@ internal fun CrewDetailPromiseEmpty(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = stringResource(Res.string.crew_detail_promise_empty_description),
+            text = description,
             style = Proov.typography.body.b14,
             color = Proov.colors.neutral.n400,
         )
@@ -75,8 +116,8 @@ internal fun CrewDetailPromiseEmpty(
         Spacer(modifier = Modifier.height(20.dp))
 
         ProovButton(
-            text = stringResource(Res.string.crew_detail_promise_empty_action),
-            onClick = onClickCrewPromiseCreate,
+            text = actionText,
+            onClick = onClickAction,
             size = ProovButtonSize.Large,
         )
     }
@@ -86,8 +127,9 @@ internal fun CrewDetailPromiseEmpty(
 @Composable
 private fun CrewDetailPromiseEmptyPreview() {
     ProovTheme {
-        CrewDetailPromiseEmpty(
-            onClickCrewPromiseCreate = {},
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            CrewDetailPromiseEmpty(onClickCrewPromiseCreate = {})
+            CrewDetailPromiseFriendEmpty(onClickCrewPromiseFriendInvite = {})
+        }
     }
 }

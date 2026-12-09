@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -17,9 +19,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.badge.ProovBadge
+import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewMascotProgressbar
+import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -32,7 +36,9 @@ import proov.core.designsystem.generated.resources.Res as DesignRes
 @Composable
 internal fun CrewPromiseItem(
     promise: CrewPromiseUiModel,
-    onClick: () -> Unit,
+    onClickPromise: () -> Unit,
+    onClickCertify: () -> Unit,
+    onClickCheer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -41,7 +47,7 @@ internal fun CrewPromiseItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClickPromise)
             .background(color = Proov.colors.neutral.n0, shape = shape)
             .border(width = 1.dp, color = Proov.colors.neutral.n200, shape = shape)
             .padding(16.dp),
@@ -58,6 +64,24 @@ internal fun CrewPromiseItem(
             mascot = vectorResource(DesignRes.drawable.img_snail),
             fillColor = Proov.colors.primary.green400,
         )
+
+        Spacer(modifier = Modifier.height(3.dp))
+
+        if (promise.filter == CrewPromiseFilter.MINE) {
+            ProovButton(
+                text = "인증하기",
+                onClick = onClickCertify,
+                modifier = Modifier
+                    .align(Alignment.End),
+            )
+        } else {
+            ProovButton(
+                text = "이 친구에게 응원보내기",
+                onClick = onClickCheer,
+                modifier = Modifier
+                    .fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -102,7 +126,14 @@ private fun CrewPromiseHeader(
 private fun CrewPromiseItemPreview() {
     ProovTheme {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CrewPromiseUiModel.fakes().forEach { CrewPromiseItem(promise = it, onClick = {}) }
+            CrewPromiseUiModel.fakes().forEach {
+                CrewPromiseItem(
+                    promise = it,
+                    onClickPromise = {},
+                    onClickCertify = {},
+                    onClickCheer = {},
+                )
+            }
         }
     }
 }

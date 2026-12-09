@@ -56,6 +56,9 @@
     <string name="crew_create_complete_invite_code_share">초대 코드 공유</string>
     <string name="crew_detail_promise_empty_description">내 공약을 만들어 시작해 보세요</string>
     <string name="crew_detail_promise_empty_action">이 모임에 공약 만들기</string>
+    <string name="crew_detail_promise_friend_empty_title">아직 함께하는 친구가 없어요</string>
+    <string name="crew_detail_promise_friend_empty_description">친구를 초대하고 함께 공약을 지켜보세요!</string>
+    <string name="crew_detail_promise_friend_empty_action">친구 초대하기</string>
     <string name="crew_detail_share_a11y">모임 공유</string>
     <string name="crew_detail_more_a11y">더보기</string>
     <string name="crew_detail_today_history_photo_a11y">오늘의 인증 사진</string>
