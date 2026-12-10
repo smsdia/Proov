@@ -6,12 +6,15 @@ import com.proov.proov.core.navigation.Navigator
 import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.crew.api.CrewCreate
 import com.proov.proov.presentation.crew.api.CrewDetail
+import com.proov.proov.presentation.crew.api.CrewMember
 import com.proov.proov.presentation.crew.api.CrewPromiseDetail
 import com.proov.proov.presentation.crew.api.navigateToCrewDetail
+import com.proov.proov.presentation.crew.api.navigateToCrewMember
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseDetail
 import com.proov.proov.presentation.crew.impl.create.CrewCreateRoute
 import com.proov.proov.presentation.crew.impl.detail.CrewDetailRoute
-import com.proov.proov.presentation.crew.impl.detail.promise.CrewPromiseDetailRoute
+import com.proov.proov.presentation.crew.impl.detail.member.CrewMemberRoute
+import com.proov.proov.presentation.crew.impl.promise.detail.CrewPromiseDetailRoute
 import com.proov.proov.presentation.home.api.Home
 
 fun EntryProviderScope<NavKey>.crewEntries(
@@ -34,6 +37,16 @@ fun EntryProviderScope<NavKey>.crewEntries(
             crewId = key.crewId,
             navigateUp = navigator::goBack,
             navigateToPromiseDetail = navigator::navigateToCrewPromiseDetail,
+            navigateToMember = navigator::navigateToCrewMember,
+            // 상세 화면들이 쌓인 모임 탭을 루트까지 되돌려 모임 목록으로 돌아간다
+            navigateToCrewList = { navigator.navigate(Crew) },
+        )
+    }
+
+    entry<CrewMember> { key ->
+        CrewMemberRoute(
+            crewId = key.crewId,
+            navigateUp = navigator::goBack,
         )
     }
 

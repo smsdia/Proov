@@ -23,7 +23,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.bottomsheet.ProovBottomSheet
 import com.proov.proov.core.designsystem.component.button.ProovButton
-import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
@@ -94,13 +93,7 @@ internal fun CrewDetailCheerContent(
         ProovButton(
             text = stringResource(Res.string.crew_detail_cheer_send),
             onClick = onClickSend,
-            appearance = if (selectedCheerType ==
-                null
-            ) {
-                ProovButtonAppearance.Disabled
-            } else {
-                ProovButtonAppearance.Filled
-            },
+            enabled = selectedCheerType != null,
             modifier = Modifier.fillMaxWidth(),
             size = ProovButtonSize.Large
         )

@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.button.ProovButton
-import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
 import com.proov.proov.core.designsystem.theme.Proov
@@ -86,12 +85,8 @@ internal fun CrewInvitePreviewScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth(),
-            appearance = if (preview.status == CrewInviteStatus.Full) {
-                ProovButtonAppearance.Disabled
-            } else {
-                ProovButtonAppearance.Filled
-            },
             size = ProovButtonSize.Large,
+            enabled = preview.status != CrewInviteStatus.Full,
         )
     }
 }

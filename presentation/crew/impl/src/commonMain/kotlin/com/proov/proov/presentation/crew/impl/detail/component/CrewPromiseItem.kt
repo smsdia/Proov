@@ -37,7 +37,7 @@ import proov.core.designsystem.generated.resources.Res as DesignRes
 internal fun CrewPromiseItem(
     promise: CrewPromiseUiModel,
     onClickPromise: () -> Unit,
-    onClickCertify: () -> Unit,
+    onClickVerify: () -> Unit,
     onClickCheer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,7 +70,7 @@ internal fun CrewPromiseItem(
         if (promise.filter == CrewPromiseFilter.MINE) {
             ProovButton(
                 text = "인증하기",
-                onClick = onClickCertify,
+                onClick = onClickVerify,
                 modifier = Modifier
                     .align(Alignment.End),
             )
@@ -130,7 +130,7 @@ private fun CrewPromiseItemPreview() {
                 CrewPromiseItem(
                     promise = it,
                     onClickPromise = {},
-                    onClickCertify = {},
+                    onClickVerify = {},
                     onClickCheer = {},
                 )
             }

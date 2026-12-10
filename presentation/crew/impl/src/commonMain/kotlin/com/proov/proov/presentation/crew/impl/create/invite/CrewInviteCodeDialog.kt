@@ -9,9 +9,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.theme.Proov
@@ -42,19 +44,15 @@ internal fun CrewInviteCodeDialog(
 ) {
     ProovDialog(
         title = stringResource(Res.string.crew_create_invite_dialog_title),
-        confirmText = stringResource(Res.string.crew_create_invite_dialog_confirm),
-        onConfirm = onConfirm,
+        confirmAction = ProovConfirmAction(
+            text = stringResource(Res.string.crew_create_invite_dialog_confirm),
+            onClick = onConfirm,
+            enabled = isConfirmEnabled,
+        ),
         onDismissRequest = onDismissRequest,
         modifier = modifier,
-        confirmEnabled = isConfirmEnabled,
+        description = AnnotatedString(stringResource(Res.string.crew_create_invite_dialog_description)),
     ) {
-        Text(
-            text = stringResource(Res.string.crew_create_invite_dialog_description),
-            style = Proov.typography.body.b14,
-            color = Proov.colors.neutral.n500,
-            modifier = Modifier.padding(top = 2.dp),
-        )
-
         Spacer(modifier = Modifier.height(14.dp))
 
         ProovTextField(

@@ -70,8 +70,9 @@ internal fun CrewDetailPromiseFriendEmpty(
     )
 }
 
+/** 아이콘, 제목, 설명, 행동 버튼으로 이루어진 빈 상태. 모임 상세와 멤버 관리 화면이 함께 쓴다. */
 @Composable
-private fun CrewDetailEmptyContent(
+internal fun CrewDetailEmptyContent(
     icon: DrawableResource,
     title: String,
     description: String,

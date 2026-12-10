@@ -28,20 +28,26 @@ import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
+import com.proov.proov.presentation.crew.impl.component.CrewInviteCodeBottomSheet
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailCheerBottomSheet
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailPromiseEmpty
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailPromiseTab
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailShareMenuOverlay
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailTodayHistory
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailTopbar
+import com.proov.proov.presentation.crew.impl.detail.component.CrewEndDialog
+import com.proov.proov.presentation.crew.impl.detail.component.CrewLeaveBottomSheet
 import com.proov.proov.presentation.crew.impl.detail.component.CrewPromiseItem
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
+import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.getString
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_cheer_sent
 
 private val HorizontalPadding = 20.dp
 
@@ -50,6 +56,8 @@ internal fun CrewDetailRoute(
     crewId: String,
     navigateUp: () -> Unit,
     navigateToPromiseDetail: (String) -> Unit,
+    navigateToMember: (String) -> Unit,
+    navigateToCrewList: () -> Unit,
     viewModel: CrewDetailViewModel = assistedMetroViewModel<CrewDetailViewModel, CrewDetailViewModel.Factory> {
         create(crewId)
     },
@@ -59,8 +67,12 @@ internal fun CrewDetailRoute(
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
-            is CrewDetailSideEffect.ShowSuccessSnackbar ->
-                globalUiEventTrigger.showSnackbar(SnackbarState.Success(getString(sideEffect.message)))
+            is CrewDetailSideEffect.ShowCheerSentSnackbar -> {
+                val cheerLabel = getString(sideEffect.cheerType.label)
+                globalUiEventTrigger.showSnackbar(
+                    SnackbarState.Success(getString(Res.string.crew_detail_cheer_sent, cheerLabel)),
+                )
+            }
         }
     }
 
@@ -69,14 +81,31 @@ internal fun CrewDetailRoute(
         onAction = { action ->
             when (action) {
                 CrewDetailAction.BackClick -> navigateUp()
-                CrewDetailAction.ShareClick -> viewModel.openShareMenu()
+                CrewDetailAction.ShareClick -> viewModel.openInviteSheet()
+                CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
                 CrewDetailAction.ShareMenuDismiss -> viewModel.dismissShareMenu()
                 is CrewDetailAction.ShareMenuItemClick -> {
                     viewModel.dismissShareMenu()
-                    // TODO: 멤버 관리 이동, 모임 종료, 모임 나가기 기능 연결
+                    when (action.item) {
+                        CrewShareMenuItem.MEMBER_MANAGE -> navigateToMember(crewId)
+                        CrewShareMenuItem.END_CREW -> viewModel.openEndDialog()
+                        CrewShareMenuItem.LEAVE_CREW -> viewModel.openLeaveSheet()
+                    }
                 }
-                // TODO: 모임 더보기 메뉴 연결
-                CrewDetailAction.MoreClick -> Unit
+                CrewDetailAction.EndCrewDismiss -> viewModel.dismissEndDialog()
+                CrewDetailAction.EndCrewConfirm -> {
+                    // TODO: 서버 연동 시 모임 종료 API를 호출하고 성공했을 때 이동하도록 변경
+                    viewModel.dismissEndDialog()
+                    navigateToCrewList()
+                }
+                CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
+                CrewDetailAction.LeaveCheckToggle -> viewModel.toggleLeaveCheck()
+                CrewDetailAction.LeaveConfirm -> {
+                    // TODO: 서버 연동 시 모임 나가기 API를 호출하고 성공했을 때 이동하도록 변경
+                    viewModel.dismissLeaveSheet()
+                    navigateToCrewList()
+                }
+                CrewDetailAction.MoreClick -> viewModel.openShareMenu()
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
                 is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
                 // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
@@ -96,21 +125,50 @@ private fun CrewDetailScreen(
     onAction: (CrewDetailAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var shareIconBounds by remember { mutableStateOf<Rect?>(null) }
+    var moreIconBounds by remember { mutableStateOf<Rect?>(null) }
 
     Box(modifier = modifier.fillMaxSize()) {
         CrewDetailContent(
             uiState = uiState,
             onAction = onAction,
-            onShareIconPositioned = { shareIconBounds = it },
+            onMoreIconPositioned = { moreIconBounds = it },
         )
 
         CrewDetailShareMenuOverlay(
             visible = uiState.isShareMenuVisible,
-            anchorBounds = shareIconBounds,
+            anchorBounds = moreIconBounds,
+            items = uiState.shareMenuItems,
             memberCount = uiState.memberCount,
             onDismiss = { onAction(CrewDetailAction.ShareMenuDismiss) },
             onItemClick = { onAction(CrewDetailAction.ShareMenuItemClick(it)) },
+        )
+    }
+
+    if (uiState.isInviteSheetVisible) {
+        CrewInviteCodeBottomSheet(
+            crewName = uiState.crewName,
+            inviteCode = uiState.inviteCode,
+            onDismiss = { onAction(CrewDetailAction.InviteSheetDismiss) },
+            // TODO: 초대 코드 클립보드 복사 연결
+            onCopyClick = {},
+        )
+    }
+
+    if (uiState.isEndDialogVisible) {
+        CrewEndDialog(
+            onConfirm = { onAction(CrewDetailAction.EndCrewConfirm) },
+            onDismiss = { onAction(CrewDetailAction.EndCrewDismiss) },
+        )
+    }
+
+    if (uiState.isLeaveSheetVisible) {
+        CrewLeaveBottomSheet(
+            crewName = uiState.crewName,
+            summary = uiState.leaveSummary,
+            isChecked = uiState.isLeaveChecked,
+            onToggleCheck = { onAction(CrewDetailAction.LeaveCheckToggle) },
+            onConfirm = { onAction(CrewDetailAction.LeaveConfirm) },
+            onDismiss = { onAction(CrewDetailAction.LeaveSheetDismiss) },
         )
     }
 
@@ -129,7 +187,7 @@ private fun CrewDetailScreen(
 private fun CrewDetailContent(
     uiState: CrewDetailUiState,
     onAction: (CrewDetailAction) -> Unit,
-    onShareIconPositioned: (Rect) -> Unit,
+    onMoreIconPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -138,7 +196,7 @@ private fun CrewDetailContent(
             onClickBack = { onAction(CrewDetailAction.BackClick) },
             onClickShare = { onAction(CrewDetailAction.ShareClick) },
             onClickMore = { onAction(CrewDetailAction.MoreClick) },
-            onShareIconPositioned = onShareIconPositioned,
+            onMoreIconPositioned = onMoreIconPositioned,
         )
 
         // 오늘의 인증 내역과 탭은 스크롤되지 않는 고정 영역이다
@@ -179,7 +237,7 @@ private fun CrewDetailContent(
                     CrewPromiseItem(
                         promise = promise,
                         onClickPromise = { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) },
-                        onClickCertify = { /* TODO: 인증하기 기능 연결 */ },
+                        onClickVerify = { /* TODO: 인증하기 기능 연결 */ },
                         onClickCheer = { onAction(CrewDetailAction.CheerClick(promise.promiseId)) },
                     )
                 }

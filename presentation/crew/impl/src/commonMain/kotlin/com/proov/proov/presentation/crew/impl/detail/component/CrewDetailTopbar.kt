@@ -25,7 +25,7 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_more_a11y
 import proov.presentation.crew.impl.generated.resources.crew_detail_share_a11y
 import proov.core.designsystem.generated.resources.Res as CoreRes
 
-/** 모임 이름과 공유, 더보기 아이콘을 둔 상단바. 공유 아이콘의 루트 좌표 위치는 [onShareIconPositioned]로 알린다. */
+/** 모임 이름과 공유, 더보기 아이콘을 둔 상단바. 더보기 아이콘의 루트 좌표 위치는 [onMoreIconPositioned]로 알린다. */
 @Composable
 internal fun CrewDetailTopbar(
     crewName: String,
@@ -33,7 +33,7 @@ internal fun CrewDetailTopbar(
     onClickShare: () -> Unit,
     onClickMore: () -> Unit,
     modifier: Modifier = Modifier,
-    onShareIconPositioned: (Rect) -> Unit = {},
+    onMoreIconPositioned: (Rect) -> Unit = {},
 ) {
     ProovTopbar(
         topBarTitle = crewName,
@@ -50,7 +50,6 @@ internal fun CrewDetailTopbar(
                 contentDescription = stringResource(Res.string.crew_detail_share_a11y),
                 tint = Proov.colors.neutral.n800,
                 modifier = Modifier
-                    .onGloballyPositioned { onShareIconPositioned(it.boundsInRoot()) }
                     .clickable(
                         onClick = onClickShare
                     )
@@ -61,6 +60,7 @@ internal fun CrewDetailTopbar(
                 contentDescription = stringResource(Res.string.crew_detail_more_a11y),
                 tint = Proov.colors.neutral.n800,
                 modifier = Modifier
+                    .onGloballyPositioned { onMoreIconPositioned(it.boundsInRoot()) }
                     .clickable(
                         onClick = onClickMore
                     )

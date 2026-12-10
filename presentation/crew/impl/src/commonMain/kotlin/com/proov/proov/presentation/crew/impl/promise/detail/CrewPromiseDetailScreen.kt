@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.detail.promise
+package com.proov.proov.presentation.crew.impl.promise.detail
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

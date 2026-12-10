@@ -3,6 +3,7 @@ package com.proov.proov.presentation.crew.impl.detail
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
+import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -113,5 +114,61 @@ class CrewDetailViewModelTest {
 
         viewModel.dismissShareMenu()
         assertFalse(viewModel.uiState.value.isShareMenuVisible)
+    }
+
+    @Test
+    fun `초대 바텀시트를 열고 닫는다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openInviteSheet()
+        assertTrue(viewModel.uiState.value.isInviteSheetVisible)
+
+        viewModel.dismissInviteSheet()
+        assertFalse(viewModel.uiState.value.isInviteSheetVisible)
+    }
+
+    @Test
+    fun `모임장 화면의 더보기 메뉴에는 멤버 관리와 종료, 나가기가 보인다`() {
+        val state = CrewDetailViewModel(crewId = CREW_ID).uiState.value
+
+        assertEquals(CrewShareMenuItem.entries.toList(), state.shareMenuItems.toList())
+    }
+
+    @Test
+    fun `모임 종료하기 다이얼로그를 열고 닫는다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openEndDialog()
+        assertTrue(viewModel.uiState.value.isEndDialogVisible)
+
+        viewModel.dismissEndDialog()
+        assertFalse(viewModel.uiState.value.isEndDialogVisible)
+    }
+
+    @Test
+    fun `모임 나가기 바텀시트는 확인을 체크해야 하고 닫으면 체크가 풀린다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openLeaveSheet()
+        assertTrue(viewModel.uiState.value.isLeaveSheetVisible)
+        assertFalse(viewModel.uiState.value.isLeaveChecked)
+
+        viewModel.toggleLeaveCheck()
+        assertTrue(viewModel.uiState.value.isLeaveChecked)
+
+        viewModel.dismissLeaveSheet()
+        assertFalse(viewModel.uiState.value.isLeaveSheetVisible)
+        assertFalse(viewModel.uiState.value.isLeaveChecked)
+    }
+
+    @Test
+    fun `모임 나가기 바텀시트를 다시 열면 이전 체크가 남지 않는다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openLeaveSheet()
+        viewModel.toggleLeaveCheck()
+        viewModel.openLeaveSheet()
+
+        assertFalse(viewModel.uiState.value.isLeaveChecked)
     }
 }

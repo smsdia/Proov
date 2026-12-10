@@ -32,7 +32,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.proov.proov.core.designsystem.component.button.ProovButton
-import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
@@ -234,12 +233,8 @@ private fun CrewCreateScreen(
                 text = stringResource(Res.string.crew_create_action),
                 onClick = { onAction(CrewCreateAction.CreateClick) },
                 modifier = Modifier.fillMaxWidth(),
-                appearance = if (uiState.isCreateEnabled) {
-                    ProovButtonAppearance.Filled
-                } else {
-                    ProovButtonAppearance.Disabled
-                },
                 size = ProovButtonSize.Large,
+                enabled = uiState.isCreateEnabled,
             )
 
             Text(

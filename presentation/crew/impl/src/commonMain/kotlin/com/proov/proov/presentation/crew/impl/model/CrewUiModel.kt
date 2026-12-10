@@ -10,6 +10,7 @@ internal data class CrewUiModel(
     val crewId: String = "",
     val name: String = "",
     val info: String = "",
+    val inviteCode: String = "",
     val achievementRate: Int = 0,
     val memberCount: Int = 0,
     val isCompleted: Boolean = false,

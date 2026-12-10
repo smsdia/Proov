@@ -41,6 +41,8 @@ import com.proov.proov.core.designsystem.component.list.ProovListItem
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 
 private val MenuMinWidth = 170.dp
@@ -56,12 +58,13 @@ private val MenuTransformOrigin = TransformOrigin(1f, 0f)
 
 /**
  * 화면 전체를 dim으로 덮고 [anchorBounds] 바로 아래에 공유 메뉴를 띄운다.
- * [anchorBounds]는 루트 좌표계 기준이며, 아직 모르면 아무것도 그리지 않는다. dim과 뒤로 가기는 [onDismiss]로 닫는다.
+ * [anchorBounds]는 루트 좌표계 기준이며, 아직 모르면 아무것도 그리지 않는다. dim과 뒤로 가기는 [onDismiss]로 닫는다. 메뉴에는 [items]만 보여 준다.
  */
 @Composable
 internal fun CrewDetailShareMenuOverlay(
     visible: Boolean,
     anchorBounds: Rect?,
+    items: ImmutableList<CrewShareMenuItem>,
     memberCount: Int,
     onDismiss: () -> Unit,
     onItemClick: (CrewShareMenuItem) -> Unit,
@@ -96,6 +99,7 @@ internal fun CrewDetailShareMenuOverlay(
             val menuTopPadding = with(density) { (bounds.bottom - overlayOrigin.y).toDp() } + MenuGap
 
             CrewDetailShareMenu(
+                items = items,
                 memberCount = memberCount,
                 onItemClick = onItemClick,
                 modifier = Modifier
@@ -114,6 +118,7 @@ internal fun CrewDetailShareMenuOverlay(
 
 @Composable
 private fun CrewDetailShareMenu(
+    items: ImmutableList<CrewShareMenuItem>,
     memberCount: Int,
     onItemClick: (CrewShareMenuItem) -> Unit,
     modifier: Modifier = Modifier,
@@ -127,7 +132,7 @@ private fun CrewDetailShareMenu(
             .border(MenuBorderWidth, Proov.colors.neutral.n300, MenuShape)
             .padding(horizontal = MenuHorizontalPadding, vertical = MenuVerticalPadding),
     ) {
-        CrewShareMenuItem.entries.forEachIndexed { index, item ->
+        items.forEachIndexed { index, item ->
             ProovListItem(
                 itemText = when (item) {
                     CrewShareMenuItem.MEMBER_MANAGE -> stringResource(item.label, memberCount)
@@ -135,7 +140,7 @@ private fun CrewDetailShareMenu(
                 },
                 onClickItem = { onItemClick(item) },
                 textStyle = Proov.typography.label.l14,
-                showDivider = index != CrewShareMenuItem.entries.lastIndex,
+                showDivider = index != items.lastIndex,
             )
         }
     }
@@ -146,6 +151,7 @@ private fun CrewDetailShareMenu(
 private fun CrewDetailShareMenuPreview() {
     ProovTheme {
         CrewDetailShareMenu(
+            items = CrewShareMenuItem.entries.toImmutableList(),
             memberCount = 3,
             onItemClick = {},
             modifier = Modifier.padding(20.dp),

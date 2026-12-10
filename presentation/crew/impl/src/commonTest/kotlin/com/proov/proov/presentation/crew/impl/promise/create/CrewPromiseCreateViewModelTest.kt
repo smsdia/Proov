@@ -1,0 +1,66 @@
+package com.proov.proov.presentation.crew.impl.promise.create
+
+import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCreateStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CrewPromiseCreateViewModelTest {
+    @Test
+    fun `처음에는 모임이 선택되지 않고 다음으로 넘어갈 수 없다`() {
+        val state = CrewPromiseCreateViewModel().uiState.value
+
+        assertNull(state.select.selectedCrewId)
+        assertFalse(state.select.isNextEnabled)
+        assertTrue(state.select.crews.isNotEmpty())
+    }
+
+    @Test
+    fun `모임을 선택하지 않으면 다음 단계로 넘어가지 않는다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+
+        viewModel.moveToNextStep()
+
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+    }
+
+    @Test
+    fun `다른 모임을 선택하면 이전 선택이 해제되고 하나만 남는다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+        val (first, second) = viewModel.uiState.value.select.crews.map { it.crewId }
+
+        viewModel.selectCrew(first)
+        viewModel.selectCrew(second)
+
+        assertEquals(second, viewModel.uiState.value.select.selectedCrewId)
+    }
+
+    @Test
+    fun `모임을 선택하면 다음 단계로 넘어갔다가 이전 단계로 돌아와도 선택이 남는다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+        val crewId = viewModel.uiState.value.select.crews.first().crewId
+
+        viewModel.selectCrew(crewId)
+        viewModel.moveToNextStep()
+        assertEquals(CrewPromiseCreateStep.STEP2, viewModel.uiState.value.step)
+
+        viewModel.moveToPreviousStep()
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+        assertEquals(crewId, viewModel.uiState.value.select.selectedCrewId)
+    }
+
+    @Test
+    fun `첫 단계에서 이전으로, 마지막 단계에서 다음으로 가도 단계가 바뀌지 않는다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+
+        viewModel.moveToPreviousStep()
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+
+        viewModel.selectCrew(viewModel.uiState.value.select.crews.first().crewId)
+        viewModel.moveToNextStep()
+        viewModel.moveToNextStep()
+        assertEquals(CrewPromiseCreateStep.STEP2, viewModel.uiState.value.step)
+    }
+}
