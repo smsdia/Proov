@@ -41,3 +41,7 @@ Metro with `AppScope` only. Modules contribute bindings with `@ContributesTo` / 
 ## Errors
 
 Repositories return `kotlin.Result`; failures are `ProovException` subtypes defined in `domain`. Details are in [error-handling](architecture/error-handling.md).
+
+## Domain terms
+
+"인증" is `verification` in code (`verify` for the action, `verificationCount`, `onClickVerify`). Do not use `proof` or `certify`.
