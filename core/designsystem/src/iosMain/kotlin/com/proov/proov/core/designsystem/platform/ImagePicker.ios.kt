@@ -67,7 +67,7 @@ private class PickerDelegate(private val onPicked: (String) -> Unit) :
     }
 }
 
-private fun topViewController(): UIViewController? {
+internal fun topViewController(): UIViewController? {
     val window = UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()
         .firstNotNullOfOrNull { it.keyWindow }
