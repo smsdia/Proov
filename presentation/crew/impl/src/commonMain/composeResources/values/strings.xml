@@ -62,4 +62,15 @@
     <string name="crew_detail_share_a11y">모임 공유</string>
     <string name="crew_detail_more_a11y">더보기</string>
     <string name="crew_detail_today_history_photo_a11y">오늘의 인증 사진</string>
+    <string name="crew_detail_cheer_great">대단해</string>
+    <string name="crew_detail_cheer_congratulation">축하해</string>
+    <string name="crew_detail_cheer_almost">조금만 더</string>
+    <string name="crew_detail_cheer_fighting">파이팅</string>
+    <string name="crew_detail_cheer_title">친구에게 응원 보내기</string>
+    <string name="crew_detail_cheer_description">%1$s을/를 응원하세요.</string>
+    <string name="crew_detail_cheer_send">응원 보내기</string>
+    <string name="crew_detail_cheer_sent">응원을 보냈어요!</string>
+    <string name="crew_detail_share_menu_member">멤버 관리 %1$d</string>
+    <string name="crew_detail_share_menu_end">모임 종료하기</string>
+    <string name="crew_detail_share_menu_leave">모임 나가기</string>
 </resources>
