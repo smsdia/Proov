@@ -1,7 +1,5 @@
 package com.proov.proov.ui
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -9,13 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
-import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.navigation.toEntries
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.DialogState
@@ -125,25 +122,19 @@ private fun ProovDialogSlot(
 
     ProovDialog(
         title = type.title,
-        confirmText = type.confirmText,
-        dismissible = type.dismissible,
-        onConfirm = {
-            if (isOffline) {
-                onShowToast("네트워크가 아직 연결되지 않았어요")
-            } else {
-                dialogState.onConfirm()
-                onDismiss()
-            }
-        },
+        confirmAction = ProovConfirmAction(
+            text = type.confirmText,
+            onClick = {
+                if (isOffline) {
+                    onShowToast("네트워크가 아직 연결되지 않았어요")
+                } else {
+                    dialogState.onConfirm()
+                    onDismiss()
+                }
+            },
+        ),
         onDismissRequest = { if (!isOffline) onDismiss() },
-    ) {
-        type.content?.let {
-            Text(
-                text = it,
-                style = Proov.typography.body.b14,
-                color = Proov.colors.neutral.n500,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-    }
+        description = type.content?.let(::AnnotatedString),
+        dismissible = type.dismissible,
+    )
 }

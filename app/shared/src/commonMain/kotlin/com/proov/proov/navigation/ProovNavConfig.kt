@@ -7,6 +7,7 @@ import com.proov.proov.presentation.auth.signup.api.Signup
 import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.crew.api.CrewCreate
 import com.proov.proov.presentation.crew.api.CrewDetail
+import com.proov.proov.presentation.crew.api.CrewMember
 import com.proov.proov.presentation.crew.api.CrewPromiseDetail
 import com.proov.proov.presentation.home.api.Home
 import com.proov.proov.presentation.mypage.api.MyPage
@@ -36,6 +37,7 @@ val ProovNavConfig = SavedStateConfiguration {
             // sub
             subclass(CrewCreate::class)
             subclass(CrewDetail::class)
+            subclass(CrewMember::class)
             subclass(CrewPromiseDetail::class)
             subclass(Notification::class)
         }
