@@ -8,6 +8,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
@@ -22,6 +25,7 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_more_a11y
 import proov.presentation.crew.impl.generated.resources.crew_detail_share_a11y
 import proov.core.designsystem.generated.resources.Res as CoreRes
 
+/** 모임 이름과 공유, 더보기 아이콘을 둔 상단바. 공유 아이콘의 루트 좌표 위치는 [onShareIconPositioned]로 알린다. */
 @Composable
 internal fun CrewDetailTopbar(
     crewName: String,
@@ -29,6 +33,7 @@ internal fun CrewDetailTopbar(
     onClickShare: () -> Unit,
     onClickMore: () -> Unit,
     modifier: Modifier = Modifier,
+    onShareIconPositioned: (Rect) -> Unit = {},
 ) {
     ProovTopbar(
         topBarTitle = crewName,
@@ -45,6 +50,7 @@ internal fun CrewDetailTopbar(
                 contentDescription = stringResource(Res.string.crew_detail_share_a11y),
                 tint = Proov.colors.neutral.n800,
                 modifier = Modifier
+                    .onGloballyPositioned { onShareIconPositioned(it.boundsInRoot()) }
                     .clickable(
                         onClick = onClickShare
                     )

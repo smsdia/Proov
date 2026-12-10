@@ -1,11 +1,16 @@
 package com.proov.proov.presentation.crew.impl.detail
 
+import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
+import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val CREW_ID = "1"
+private val FRIEND_PROMISE_ID = CrewPromiseUiModel.fakes().first { it.filter == CrewPromiseFilter.FRIEND }.promiseId
 
 class CrewDetailViewModelTest {
     @Test
@@ -45,5 +50,68 @@ class CrewDetailViewModelTest {
             viewModel.selectFilter(filter)
             assertEquals(counts[filter], viewModel.uiState.value.promises.size)
         }
+    }
+
+    @Test
+    fun `응원 버튼을 누르면 고른 응원 없이 바텀시트를 연다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openCheerBottomSheet(promiseId = FRIEND_PROMISE_ID)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isCheerBottomSheetVisible)
+        assertEquals(FRIEND_PROMISE_ID, state.cheerTargetPromise?.promiseId)
+        assertNull(state.selectedCheerType)
+    }
+
+    @Test
+    fun `응원을 고르면 고른 응원으로 바뀐다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+        viewModel.openCheerBottomSheet(promiseId = FRIEND_PROMISE_ID)
+
+        viewModel.selectCheer(CrewCheerType.GREAT)
+        viewModel.selectCheer(CrewCheerType.FIGHTING)
+
+        assertEquals(CrewCheerType.FIGHTING, viewModel.uiState.value.selectedCheerType)
+    }
+
+    @Test
+    fun `바텀시트를 닫으면 고른 응원도 지운다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+        viewModel.openCheerBottomSheet(promiseId = FRIEND_PROMISE_ID)
+        viewModel.selectCheer(CrewCheerType.GREAT)
+
+        viewModel.dismissCheerBottomSheet()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isCheerBottomSheetVisible)
+        assertNull(state.selectedCheerType)
+    }
+
+    @Test
+    fun `없는 공약 id로는 응원 바텀시트를 열지 않는다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openCheerBottomSheet(promiseId = "unknown")
+
+        assertFalse(viewModel.uiState.value.isCheerBottomSheetVisible)
+    }
+
+    @Test
+    fun `모임의 참여 인원을 보여 준다`() {
+        val state = CrewDetailViewModel(crewId = CREW_ID).uiState.value
+
+        assertEquals(3, state.memberCount)
+    }
+
+    @Test
+    fun `공유 메뉴를 열고 닫는다`() {
+        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
+
+        viewModel.openShareMenu()
+        assertTrue(viewModel.uiState.value.isShareMenuVisible)
+
+        viewModel.dismissShareMenu()
+        assertFalse(viewModel.uiState.value.isShareMenuVisible)
     }
 }
