@@ -32,34 +32,33 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.proov.proov.core.designsystem.component.button.ProovButton
-import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.proov.proov.presentation.crew.impl.complete.CrewCompleteScreen
-import com.proov.proov.presentation.crew.impl.component.CrewTopbar
+import com.proov.proov.presentation.crew.impl.create.complete.CrewCompleteScreen
 import com.proov.proov.presentation.crew.impl.create.component.CrewCreateSection
+import com.proov.proov.presentation.crew.impl.create.component.CrewCreateTopbar
 import com.proov.proov.presentation.crew.impl.create.component.CrewImageSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewMemberSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewNameSection
-import com.proov.proov.presentation.crew.impl.invite.CrewInviteCodeDialog
-import com.proov.proov.presentation.crew.impl.preview.CrewInvitePreviewScreen
+import com.proov.proov.presentation.crew.impl.create.invite.CrewInviteCodeDialog
+import com.proov.proov.presentation.crew.impl.create.preview.CrewInvitePreviewScreen
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_eyes
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_create_action
-import proov.presentation.crew.impl.generated.resources.crew_image_section_title
-import proov.presentation.crew.impl.generated.resources.crew_invite_link
-import proov.presentation.crew.impl.generated.resources.crew_member_section_title
-import proov.presentation.crew.impl.generated.resources.crew_name_section_title
-import proov.presentation.crew.impl.generated.resources.crew_subtitle
-import proov.presentation.crew.impl.generated.resources.crew_title_badge
-import proov.presentation.crew.impl.generated.resources.crew_title_line1
-import proov.presentation.crew.impl.generated.resources.crew_title_suffix
+import proov.presentation.crew.impl.generated.resources.crew_create_image_section_title
+import proov.presentation.crew.impl.generated.resources.crew_create_invite_link
+import proov.presentation.crew.impl.generated.resources.crew_create_member_section_title
+import proov.presentation.crew.impl.generated.resources.crew_create_name_section_title
+import proov.presentation.crew.impl.generated.resources.crew_create_subtitle
+import proov.presentation.crew.impl.generated.resources.crew_create_title_badge
+import proov.presentation.crew.impl.generated.resources.crew_create_title_line1
+import proov.presentation.crew.impl.generated.resources.crew_create_title_suffix
 import proov.core.designsystem.generated.resources.Res as CoreRes
 
 @Composable
@@ -83,7 +82,7 @@ internal fun CrewCreateRoute(
     if (createdCrew != null) {
         CrewCompleteScreen(
             crewName = createdCrew.name,
-            crewImageUrl = createdCrew.imageUrl,
+            crewImageUri = createdCrew.imageUri,
             inviteCode = createdCrew.inviteCode,
             navigateToHome = navigateToHome,
         )
@@ -146,7 +145,7 @@ private fun CrewCreateScreen(
             .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CrewTopbar(
+        CrewCreateTopbar(
             navigateToHome = navigateToHome,
             onClickBack = onClickBack,
         )
@@ -161,9 +160,9 @@ private fun CrewCreateScreen(
 
             Row(modifier = Modifier.padding(horizontal = 20.dp)) {
                 ProovTitleText(
-                    title = stringResource(Res.string.crew_title_line1),
-                    badgeText = stringResource(Res.string.crew_title_badge),
-                    suffix = stringResource(Res.string.crew_title_suffix),
+                    title = stringResource(Res.string.crew_create_title_line1),
+                    badgeText = stringResource(Res.string.crew_create_title_badge),
+                    suffix = stringResource(Res.string.crew_create_title_suffix),
                     modifier = Modifier.weight(1f),
                 )
 
@@ -176,7 +175,7 @@ private fun CrewCreateScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = stringResource(Res.string.crew_subtitle),
+                text = stringResource(Res.string.crew_create_subtitle),
                 style = Proov.typography.caption.c12,
                 color = Proov.colors.neutral.n500,
                 modifier = Modifier
@@ -191,16 +190,16 @@ private fun CrewCreateScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_image_section_title)
+                    sectionTitleText = stringResource(Res.string.crew_create_image_section_title)
                 ) {
                     CrewImageSection(
-                        imageUrl = uiState.crewImageUrl,
+                        imageUri = uiState.crewImageUri,
                         onClickImage = { onAction(CrewCreateAction.ImageClick) },
                     )
                 }
 
                 CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_name_section_title)
+                    sectionTitleText = stringResource(Res.string.crew_create_name_section_title)
                 ) {
                     CrewNameSection(
                         name = uiState.crewName,
@@ -210,7 +209,7 @@ private fun CrewCreateScreen(
                 }
 
                 CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_member_section_title)
+                    sectionTitleText = stringResource(Res.string.crew_create_member_section_title)
                 ) {
                     CrewMemberSection(
                         crewMemberCount = uiState.crewMemberCount,
@@ -234,16 +233,12 @@ private fun CrewCreateScreen(
                 text = stringResource(Res.string.crew_create_action),
                 onClick = { onAction(CrewCreateAction.CreateClick) },
                 modifier = Modifier.fillMaxWidth(),
-                appearance = if (uiState.isCreateEnabled) {
-                    ProovButtonAppearance.Filled
-                } else {
-                    ProovButtonAppearance.Disabled
-                },
                 size = ProovButtonSize.Large,
+                enabled = uiState.isCreateEnabled,
             )
 
             Text(
-                text = stringResource(Res.string.crew_invite_link),
+                text = stringResource(Res.string.crew_create_invite_link),
                 style = Proov.typography.body.b14,
                 color = Proov.colors.neutral.n500,
                 textAlign = TextAlign.Center,

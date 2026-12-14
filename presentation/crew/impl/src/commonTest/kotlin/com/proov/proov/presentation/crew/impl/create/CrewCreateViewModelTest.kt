@@ -43,7 +43,7 @@ class CrewCreateViewModelTest {
         viewModel.uiState.value.crewName.setTextAndPlaceCursorAtEnd("독서 모임")
         viewModel.createCrew()
 
-        assertEquals("content://media/1", viewModel.uiState.value.createdCrew?.imageUrl)
+        assertEquals("content://media/1", viewModel.uiState.value.createdCrew?.imageUri)
     }
 
     @Test

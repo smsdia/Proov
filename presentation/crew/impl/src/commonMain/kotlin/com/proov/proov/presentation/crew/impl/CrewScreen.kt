@@ -1,22 +1,141 @@
 package com.proov.proov.presentation.crew.impl
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.navigation.LocalBottomBarInset
+import com.proov.proov.presentation.crew.impl.component.CrewCompletedItem
+import com.proov.proov.presentation.crew.impl.component.CrewInProgressItem
+import com.proov.proov.presentation.crew.impl.component.CrewTopbar
+import com.proov.proov.presentation.crew.impl.model.CrewFilter
+import com.proov.proov.presentation.crew.impl.model.CrewUiModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_completed_notice
+
+private val HorizontalPadding = 20.dp
 
 @Composable
-internal fun CrewRoute() {
-    CrewScreen()
+internal fun CrewRoute(
+    navigateToCrewDetail: (String) -> Unit,
+    viewModel: CrewViewModel = metroViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val bottomBarInset = LocalBottomBarInset.current
+
+    CrewScreen(
+        uiState = uiState,
+        bottomBarInset = bottomBarInset,
+        onFilterSelect = viewModel::selectFilter,
+        onCrewClick = navigateToCrewDetail,
+    )
 }
 
 @Composable
-private fun CrewScreen() {
+private fun CrewScreen(
+    uiState: CrewUiState,
+    onFilterSelect: (CrewFilter) -> Unit,
+    onCrewClick: (String) -> Unit,
+    bottomBarInset: Dp = 0.dp,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        CrewTopbar(
+            selectedFilter = uiState.selectedFilter,
+            counts = uiState.crewCounts,
+            onSelectFilter = onFilterSelect,
+            modifier = Modifier.padding(horizontal = HorizontalPadding),
+        )
+
+        if (uiState.selectedFilter == CrewFilter.COMPLETED) {
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = stringResource(Res.string.crew_completed_notice),
+                style = Proov.typography.caption.c12,
+                color = Proov.colors.neutral.n400,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(
+                start = HorizontalPadding,
+                end = HorizontalPadding,
+                top = if (uiState.selectedFilter == CrewFilter.COMPLETED) 12.dp else 10.dp,
+                bottom = bottomBarInset,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(items = uiState.crews, key = { it.crewId }) { crew ->
+                if (crew.isCompleted) {
+                    CrewCompletedItem(crew = crew, onClick = { onCrewClick(crew.crewId) })
+                } else {
+                    CrewInProgressItem(crew = crew, onClick = { onCrewClick(crew.crewId) })
+                }
+            }
+        }
+    }
 }
 
 @Composable
-@Preview
+@Preview(showBackground = true)
 private fun CrewScreenPreview() {
     ProovTheme {
-        CrewScreen()
+        CrewScreen(
+            uiState = CrewUiState(
+                crewCounts = persistentMapOf(
+                    CrewFilter.IN_PROGRESS to 3,
+                    CrewFilter.COMPLETED to 2,
+                ),
+                crews = CrewUiModel.fakes().filter { !it.isCompleted }.toImmutableList(),
+            ),
+            onFilterSelect = {},
+            onCrewClick = {},
+        )
+    }
+}
+
+@Composable
+@Preview(showBackground = true)
+private fun CrewScreenCompletedPreview() {
+    ProovTheme {
+        CrewScreen(
+            uiState = CrewUiState(
+                selectedFilter = CrewFilter.COMPLETED,
+                crewCounts = persistentMapOf(
+                    CrewFilter.IN_PROGRESS to 3,
+                    CrewFilter.COMPLETED to 2,
+                ),
+                crews = CrewUiModel.fakes().filter { it.isCompleted }.toImmutableList(),
+            ),
+            onFilterSelect = {},
+            onCrewClick = {},
+        )
     }
 }

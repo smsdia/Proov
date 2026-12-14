@@ -2,8 +2,8 @@ package com.proov.proov.presentation.crew.impl.create
 
 import androidx.compose.foundation.text.input.clearText
 import androidx.lifecycle.ViewModel
-import com.proov.proov.presentation.crew.impl.model.CrewCreatedUiModel
-import com.proov.proov.presentation.crew.impl.model.CrewInvitePreviewUiModel
+import com.proov.proov.presentation.crew.impl.create.model.CrewCreatedUiModel
+import com.proov.proov.presentation.crew.impl.create.model.CrewInvitePreviewUiModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -25,7 +25,7 @@ class CrewCreateViewModel : ViewModel() {
         uiStateFlow.update {
             if (!it.isCreateEnabled) return@update it
             // TODO: 서버 연동 시 모임 생성 API를 호출하고 응답으로 createdCrew를 채운다
-            it.copy(createdCrew = CrewCreatedUiModel.fake(name = it.normalizedCrewName, imageUrl = it.crewImageUrl))
+            it.copy(createdCrew = CrewCreatedUiModel.fake(name = it.normalizedCrewName, imageUri = it.crewImageUri))
         }
     }
 
@@ -53,9 +53,9 @@ class CrewCreateViewModel : ViewModel() {
     }
 
     internal fun changeCrewImage(
-        imageUrl: String,
+        imageUri: String,
     ) {
-        uiStateFlow.update { it.copy(crewImageUrl = imageUrl) }
+        uiStateFlow.update { it.copy(crewImageUri = imageUri) }
     }
 
     internal fun changeMemberCount(

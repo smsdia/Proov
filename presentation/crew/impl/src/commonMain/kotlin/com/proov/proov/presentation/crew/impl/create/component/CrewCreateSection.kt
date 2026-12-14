@@ -43,14 +43,16 @@ import proov.core.designsystem.generated.resources.ic_down
 import proov.core.designsystem.generated.resources.ic_up
 import proov.core.designsystem.generated.resources.img_mascot_image_picker
 import proov.presentation.crew.impl.generated.resources.Res
-import proov.presentation.crew.impl.generated.resources.crew_image_a11y
-import proov.presentation.crew.impl.generated.resources.crew_image_change
-import proov.presentation.crew.impl.generated.resources.crew_member_decrease_a11y
-import proov.presentation.crew.impl.generated.resources.crew_member_increase_a11y
-import proov.presentation.crew.impl.generated.resources.crew_name_count
-import proov.presentation.crew.impl.generated.resources.crew_name_placeholder
-import proov.presentation.crew.impl.generated.resources.crew_name_too_long_error
-import proov.presentation.crew.impl.generated.resources.crew_name_too_short_error
+import proov.presentation.crew.impl.generated.resources.crew_create_image_a11y
+import proov.presentation.crew.impl.generated.resources.crew_create_image_change
+import proov.presentation.crew.impl.generated.resources.crew_create_image_description
+import proov.presentation.crew.impl.generated.resources.crew_create_member_decrease_a11y
+import proov.presentation.crew.impl.generated.resources.crew_create_member_increase_a11y
+import proov.presentation.crew.impl.generated.resources.crew_create_member_max_description
+import proov.presentation.crew.impl.generated.resources.crew_create_name_count
+import proov.presentation.crew.impl.generated.resources.crew_create_name_placeholder
+import proov.presentation.crew.impl.generated.resources.crew_create_name_too_long_error
+import proov.presentation.crew.impl.generated.resources.crew_create_name_too_short_error
 import proov.core.designsystem.generated.resources.Res as CoreRes
 
 @Composable
@@ -75,7 +77,7 @@ internal fun CrewCreateSection(
 
 @Composable
 internal fun CrewImageSection(
-    imageUrl: String,
+    imageUri: String,
     onClickImage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -90,7 +92,7 @@ internal fun CrewImageSection(
                 .clip(RoundedCornerShape(40.dp))
                 .clickable(onClick = onClickImage),
         ) {
-            if (imageUrl.isEmpty()) {
+            if (imageUri.isEmpty()) {
                 Image(
                     imageVector = vectorResource(CoreRes.drawable.img_mascot_image_picker),
                     contentDescription = null,
@@ -99,15 +101,15 @@ internal fun CrewImageSection(
                 )
             } else {
                 AsyncImage(
-                    model = imageUrl,
-                    contentDescription = stringResource(Res.string.crew_image_a11y),
+                    model = imageUri,
+                    contentDescription = stringResource(Res.string.crew_create_image_a11y),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(100.dp),
                 )
             }
 
             Text(
-                text = stringResource(Res.string.crew_image_change),
+                text = stringResource(Res.string.crew_create_image_change),
                 color = Proov.colors.neutral.n0,
                 style = Proov.typography.caption.c12,
                 textAlign = TextAlign.Center,
@@ -122,8 +124,7 @@ internal fun CrewImageSection(
         }
 
         Text(
-            text = "모임을 대표하는 이미지를\n" +
-                "앨범이나 카메라에서 골라주세요.",
+            text = stringResource(Res.string.crew_create_image_description),
             style = Proov.typography.body.b14,
             color = Proov.colors.neutral.n500,
         )
@@ -142,7 +143,7 @@ internal fun CrewNameSection(
     ) {
         ProovTextField(
             state = name,
-            placeholder = stringResource(Res.string.crew_name_placeholder),
+            placeholder = stringResource(Res.string.crew_create_name_placeholder),
             isError = error != null,
             inputTransformation = NameInputTransformation,
             modifier = Modifier.fillMaxWidth(),
@@ -163,7 +164,7 @@ internal fun CrewNameSection(
             )
 
             Text(
-                text = stringResource(Res.string.crew_name_count, normalizedLength),
+                text = stringResource(Res.string.crew_create_name_count, normalizedLength),
                 style = Proov.typography.caption.c12,
                 color = if (error == null) Proov.colors.neutral.n300 else Proov.colors.system.danger800,
                 maxLines = 1,
@@ -204,7 +205,7 @@ internal fun CrewMemberSection(
 
             Icon(
                 imageVector = vectorResource(CoreRes.drawable.ic_down),
-                contentDescription = stringResource(Res.string.crew_member_decrease_a11y),
+                contentDescription = stringResource(Res.string.crew_create_member_decrease_a11y),
                 tint = if (canMinus) Proov.colors.neutral.n600 else Proov.colors.neutral.n300,
                 modifier = Modifier.clickable(enabled = canMinus, onClick = onClickMinus)
             )
@@ -217,7 +218,7 @@ internal fun CrewMemberSection(
 
             Icon(
                 imageVector = vectorResource(CoreRes.drawable.ic_up),
-                contentDescription = stringResource(Res.string.crew_member_increase_a11y),
+                contentDescription = stringResource(Res.string.crew_create_member_increase_a11y),
                 tint = if (canPlus) Proov.colors.neutral.n600 else Proov.colors.neutral.n300,
                 modifier = Modifier.clickable(enabled = canPlus, onClick = onClickPlus)
             )
@@ -226,7 +227,7 @@ internal fun CrewMemberSection(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "최대 10명까지 함께할 수 있어요.",
+            text = stringResource(Res.string.crew_create_member_max_description, CREW_MEMBER_MAX_COUNT),
             style = Proov.typography.body.b14,
             color = Proov.colors.neutral.n500,
         )
@@ -234,8 +235,8 @@ internal fun CrewMemberSection(
 }
 
 private fun NameLengthError.messageRes(): StringResource = when (this) {
-    NameLengthError.TOO_SHORT -> Res.string.crew_name_too_short_error
-    NameLengthError.TOO_LONG -> Res.string.crew_name_too_long_error
+    NameLengthError.TOO_SHORT -> Res.string.crew_create_name_too_short_error
+    NameLengthError.TOO_LONG -> Res.string.crew_create_name_too_long_error
 }
 
 @Preview(showBackground = true)
@@ -243,7 +244,7 @@ private fun NameLengthError.messageRes(): StringResource = when (this) {
 private fun CrewImageSectionPreview() {
     ProovTheme {
         CrewCreateSection(sectionTitleText = "모임 대표 이미지") {
-            CrewImageSection(imageUrl = "", onClickImage = {})
+            CrewImageSection(imageUri = "", onClickImage = {})
         }
     }
 }

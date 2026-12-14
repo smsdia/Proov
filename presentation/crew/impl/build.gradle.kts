@@ -10,11 +10,13 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
+            implementation(projects.core.trigger)
 
             implementation(projects.presentation.home.api)
             implementation(projects.presentation.crew.api)
 
             implementation(libs.coil.compose)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
