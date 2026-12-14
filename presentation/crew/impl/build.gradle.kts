@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.presentation.crew.api)
 
             implementation(libs.coil.compose)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
