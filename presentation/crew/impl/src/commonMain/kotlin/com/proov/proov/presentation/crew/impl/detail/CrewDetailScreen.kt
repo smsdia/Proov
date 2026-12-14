@@ -57,6 +57,7 @@ internal fun CrewDetailRoute(
     navigateUp: () -> Unit,
     navigateToPromiseDetail: (String) -> Unit,
     navigateToMember: (String) -> Unit,
+    navigateToPromiseCreate: () -> Unit,
     navigateToCrewList: () -> Unit,
     viewModel: CrewDetailViewModel = assistedMetroViewModel<CrewDetailViewModel, CrewDetailViewModel.Factory> {
         create(crewId)
@@ -109,7 +110,7 @@ internal fun CrewDetailRoute(
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
                 is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
                 // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
-                CrewDetailAction.CrewPromiseCreateClick -> Unit
+                CrewDetailAction.CrewPromiseCreateClick -> navigateToPromiseCreate()
                 is CrewDetailAction.CheerClick -> viewModel.openCheerBottomSheet(action.promiseId)
                 is CrewDetailAction.CheerSelect -> viewModel.selectCheer(action.cheerType)
                 CrewDetailAction.CheerBottomSheetDismiss -> viewModel.dismissCheerBottomSheet()
