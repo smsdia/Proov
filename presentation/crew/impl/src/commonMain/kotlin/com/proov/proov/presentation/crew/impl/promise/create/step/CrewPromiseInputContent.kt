@@ -42,51 +42,30 @@ import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_DAILY
 import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_WEEKLY_DAYS_MAX
 import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_WEEKLY_DAYS_MIN
 import com.proov.proov.presentation.crew.impl.promise.create.step.component.CrewPromiseStepper
-import kotlinx.datetime.DayOfWeek
+import com.proov.proov.presentation.crew.impl.promise.create.util.toReminderTimeText
+import com.proov.proov.presentation.crew.impl.promise.create.util.toShortDateText
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_crew_change
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_daily_prefix
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_daily_suffix
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_date
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_first_week_shifted
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_daily
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_section
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_weekly
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_weekly_daily
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_1_week
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_2_weeks
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_4_weeks
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_8_weeks
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_custom
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_range
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_section
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_too_short_daily_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_too_short_weekly_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_reminder_section
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_start
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_time
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_time_am
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_time_pm
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_count
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_placeholder
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_section
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_too_long_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_too_short_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_error
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_photo
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_section
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_text
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_fri
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_mon
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_sat
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_sun
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_thu
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_tue
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekday_wed
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekly_prefix
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekly_suffix
 
@@ -246,7 +225,7 @@ private fun FrequencySection(
         ) {
             CrewPromiseFrequency.entries.forEach { frequency ->
                 OptionChip(
-                    text = stringResource(frequency.labelRes()),
+                    text = stringResource(frequency.label),
                     isSelected = frequency == input.frequency,
                     onClick = { onFrequencyClick(frequency) },
                 )
@@ -317,7 +296,7 @@ private fun PeriodSection(
             // TODO: 직접 선택은 캘린더 바텀시트가 만들어지면 CUSTOM 카드까지 보여 준다
             CrewPromisePeriodOption.entries.filter { it.weeks != null }.forEach { option ->
                 OptionChip(
-                    text = stringResource(option.labelRes()),
+                    text = stringResource(option.label),
                     isSelected = option == input.periodOption,
                     onClick = { onOptionClick(option) },
                 )
@@ -327,8 +306,8 @@ private fun PeriodSection(
         ValueBox(
             text = stringResource(
                 Res.string.crew_promise_input_period_range,
-                period.start.formatted(),
-                period.end.formatted(),
+                period.start.toShortDateText(),
+                period.end.toShortDateText(),
                 period.days,
             ),
         )
@@ -367,7 +346,7 @@ private fun VerifySection(
         ) {
             CrewPromiseVerifyMethod.entries.forEach { method ->
                 OptionChip(
-                    text = stringResource(method.labelRes()),
+                    text = stringResource(method.label),
                     isSelected = method in input.verifyMethods,
                     onClick = { onMethodClick(method) },
                 )
@@ -402,7 +381,7 @@ private fun ReminderSection(
 
         // TODO: 시간 영역을 누르면 타임피커로 시간을 고를 수 있게 한다
         if (input.isReminderEnabled) {
-            ValueBox(text = input.reminderTime.formatted())
+            ValueBox(text = input.reminderTime.toReminderTimeText())
         }
     }
 }
@@ -438,54 +417,9 @@ private fun ValueBox(
     }
 }
 
-@Composable
-private fun LocalDate.formatted(): String = stringResource(
-    Res.string.crew_promise_input_date,
-    (month.ordinal + 1).toString().padStart(2, '0'),
-    day.toString().padStart(2, '0'),
-    stringResource(dayOfWeek.labelRes()),
-)
-
-@Composable
-private fun LocalTime.formatted(): String = stringResource(
-    Res.string.crew_promise_input_time,
-    stringResource(if (hour < 12) Res.string.crew_promise_input_time_am else Res.string.crew_promise_input_time_pm),
-    if (hour % 12 == 0) 12 else hour % 12,
-    minute.toString().padStart(2, '0'),
-)
-
 private fun NameLengthError.messageRes(): StringResource = when (this) {
     NameLengthError.TOO_SHORT -> Res.string.crew_promise_input_title_too_short_error
     NameLengthError.TOO_LONG -> Res.string.crew_promise_input_title_too_long_error
-}
-
-private fun CrewPromiseFrequency.labelRes(): StringResource = when (this) {
-    CrewPromiseFrequency.DAILY -> Res.string.crew_promise_input_frequency_daily
-    CrewPromiseFrequency.WEEKLY -> Res.string.crew_promise_input_frequency_weekly
-    CrewPromiseFrequency.WEEKLY_DAILY -> Res.string.crew_promise_input_frequency_weekly_daily
-}
-
-private fun CrewPromisePeriodOption.labelRes(): StringResource = when (this) {
-    CrewPromisePeriodOption.ONE_WEEK -> Res.string.crew_promise_input_period_1_week
-    CrewPromisePeriodOption.TWO_WEEKS -> Res.string.crew_promise_input_period_2_weeks
-    CrewPromisePeriodOption.FOUR_WEEKS -> Res.string.crew_promise_input_period_4_weeks
-    CrewPromisePeriodOption.EIGHT_WEEKS -> Res.string.crew_promise_input_period_8_weeks
-    CrewPromisePeriodOption.CUSTOM -> Res.string.crew_promise_input_period_custom
-}
-
-private fun CrewPromiseVerifyMethod.labelRes(): StringResource = when (this) {
-    CrewPromiseVerifyMethod.PHOTO -> Res.string.crew_promise_input_verify_photo
-    CrewPromiseVerifyMethod.TEXT -> Res.string.crew_promise_input_verify_text
-}
-
-private fun DayOfWeek.labelRes(): StringResource = when (this) {
-    DayOfWeek.MONDAY -> Res.string.crew_promise_input_weekday_mon
-    DayOfWeek.TUESDAY -> Res.string.crew_promise_input_weekday_tue
-    DayOfWeek.WEDNESDAY -> Res.string.crew_promise_input_weekday_wed
-    DayOfWeek.THURSDAY -> Res.string.crew_promise_input_weekday_thu
-    DayOfWeek.FRIDAY -> Res.string.crew_promise_input_weekday_fri
-    DayOfWeek.SATURDAY -> Res.string.crew_promise_input_weekday_sat
-    DayOfWeek.SUNDAY -> Res.string.crew_promise_input_weekday_sun
 }
 
 @Preview(showBackground = true)

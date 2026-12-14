@@ -7,13 +7,17 @@ import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.crew.api.CrewCreate
 import com.proov.proov.presentation.crew.api.CrewDetail
 import com.proov.proov.presentation.crew.api.CrewMember
+import com.proov.proov.presentation.crew.api.CrewPromiseCreate
 import com.proov.proov.presentation.crew.api.CrewPromiseDetail
+import com.proov.proov.presentation.crew.api.navigateToCrewCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewDetail
 import com.proov.proov.presentation.crew.api.navigateToCrewMember
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseDetail
 import com.proov.proov.presentation.crew.impl.create.CrewCreateRoute
 import com.proov.proov.presentation.crew.impl.detail.CrewDetailRoute
 import com.proov.proov.presentation.crew.impl.detail.member.CrewMemberRoute
+import com.proov.proov.presentation.crew.impl.promise.create.CrewPromiseCreateRoute
 import com.proov.proov.presentation.crew.impl.promise.detail.CrewPromiseDetailRoute
 import com.proov.proov.presentation.home.api.Home
 
@@ -38,6 +42,7 @@ fun EntryProviderScope<NavKey>.crewEntries(
             navigateUp = navigator::goBack,
             navigateToPromiseDetail = navigator::navigateToCrewPromiseDetail,
             navigateToMember = navigator::navigateToCrewMember,
+            navigateToPromiseCreate = navigator::navigateToCrewPromiseCreate,
             // 상세 화면들이 쌓인 모임 탭을 루트까지 되돌려 모임 목록으로 돌아간다
             navigateToCrewList = { navigator.navigate(Crew) },
         )
@@ -47,6 +52,15 @@ fun EntryProviderScope<NavKey>.crewEntries(
         CrewMemberRoute(
             crewId = key.crewId,
             navigateUp = navigator::goBack,
+        )
+    }
+
+    entry<CrewPromiseCreate> {
+        CrewPromiseCreateRoute(
+            navigateUp = navigator::goBack,
+            navigateToCrewCreate = navigator::navigateToCrewCreate,
+            // 완료 화면이 백스택에 남아 다시 돌아오지 않도록 모두 비우고 홈을 시작점으로 삼는다
+            navigateToHome = { navigator.navigateAndClear(Home) },
         )
     }
 

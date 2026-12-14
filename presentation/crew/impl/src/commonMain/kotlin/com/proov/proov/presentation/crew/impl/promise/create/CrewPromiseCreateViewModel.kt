@@ -14,9 +14,12 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
@@ -28,6 +31,9 @@ class CrewPromiseCreateViewModel : ViewModel() {
         CrewPromiseCreateUiState(select = CrewPromiseSelectUiModel(crews = CrewPromiseSelectCrewUiModel.fakes())),
     )
     internal val uiState: StateFlow<CrewPromiseCreateUiState> = uiStateFlow.asStateFlow()
+
+    private val sideEffectChannel = Channel<CrewPromiseCreateSideEffect>(Channel.BUFFERED)
+    internal val sideEffect: Flow<CrewPromiseCreateSideEffect> = sideEffectChannel.receiveAsFlow()
 
     /** 모임을 하나만 고르도록 선택한 모임을 [crewId]로 바꾼다. 이전에 고른 모임은 해제된다. */
     internal fun selectCrew(
@@ -100,11 +106,15 @@ class CrewPromiseCreateViewModel : ViewModel() {
     /**
      * 시작 버튼을 눌러 [today] 기준으로 기간을 확정한다.
      * 조건을 지키지 못했으면 [CrewPromiseInputUiModel.started]를 채우지 않는다.
+     * 확정 기간이 화면에 보이던 기간과 다르면 [CrewPromiseCreateSideEffect.ShowPeriodChangedSnackbar]를 보낸다.
      */
     internal fun startPromise(
         today: LocalDate,
     ) {
         updateInput { it.startPromise(today) }
+        if (uiStateFlow.value.input.started?.periodChanged == true) {
+            sideEffectChannel.trySend(CrewPromiseCreateSideEffect.ShowPeriodChangedSnackbar)
+        }
     }
 
     private fun updateInput(

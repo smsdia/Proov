@@ -11,6 +11,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import org.jetbrains.compose.resources.StringResource
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_daily
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_weekly
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_frequency_weekly_daily
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_1_week
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_2_weeks
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_4_weeks
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_8_weeks
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_custom
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_photo
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_text
 import kotlin.time.Clock
 
 internal const val PROMISE_DAILY_COUNT_MIN = 1
@@ -23,31 +35,31 @@ internal const val PROMISE_WEEKLY_DAYS_MIN = 1
 /** 주 n일의 n으로 둘 수 있는 최댓값. 7일을 고르면 매일 인증과 같으므로 [CrewPromiseFrequency.DAILY]로 바뀐다. */
 internal const val PROMISE_WEEKLY_DAYS_MAX = 6
 
-/** 인증 주기를 나누는 세 가지 방식. */
-internal enum class CrewPromiseFrequency {
+/** 인증 주기를 나누는 세 가지 방식. [label]은 선택 칩에 쓰는 이름이다. */
+internal enum class CrewPromiseFrequency(val label: StringResource) {
     /** 매일 하루에 n번 인증한다. */
-    DAILY,
+    DAILY(Res.string.crew_promise_input_frequency_daily),
 
     /** 일주일(월~일) 중 n일, 그날은 한 번 인증한다. */
-    WEEKLY,
+    WEEKLY(Res.string.crew_promise_input_frequency_weekly),
 
     /** 일주일(월~일) 중 n일, 그날마다 m번 인증한다. */
-    WEEKLY_DAILY,
+    WEEKLY_DAILY(Res.string.crew_promise_input_frequency_weekly_daily),
 }
 
 /** 공약 기간 카드. [weeks]가 `null`이면 사용자가 날짜를 직접 고르는 카드다. */
-internal enum class CrewPromisePeriodOption(val weeks: Int?) {
-    ONE_WEEK(1),
-    TWO_WEEKS(2),
-    FOUR_WEEKS(4),
-    EIGHT_WEEKS(8),
-    CUSTOM(null),
+internal enum class CrewPromisePeriodOption(val weeks: Int?, val label: StringResource) {
+    ONE_WEEK(1, Res.string.crew_promise_input_period_1_week),
+    TWO_WEEKS(2, Res.string.crew_promise_input_period_2_weeks),
+    FOUR_WEEKS(4, Res.string.crew_promise_input_period_4_weeks),
+    EIGHT_WEEKS(8, Res.string.crew_promise_input_period_8_weeks),
+    CUSTOM(null, Res.string.crew_promise_input_period_custom),
 }
 
 /** 공약 인증 방식. 하나 이상 골라야 한다. */
-internal enum class CrewPromiseVerifyMethod {
-    PHOTO,
-    TEXT,
+internal enum class CrewPromiseVerifyMethod(val label: StringResource) {
+    PHOTO(Res.string.crew_promise_input_verify_photo),
+    TEXT(Res.string.crew_promise_input_verify_text),
 }
 
 /** 오늘 날짜를 기기의 시간대 기준으로 구한다. 시간이 없는 [LocalDate]이므로 서버와 날짜 자체로 주고받는다. */

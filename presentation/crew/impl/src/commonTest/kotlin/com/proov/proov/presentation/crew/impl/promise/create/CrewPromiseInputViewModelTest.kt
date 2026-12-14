@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -71,5 +72,38 @@ class CrewPromiseInputViewModelTest {
         assertEquals(CrewPromiseFrequency.WEEKLY_DAILY, input.frequency)
         assertNull(input.started)
         assertFalse(input.isStartEnabled)
+    }
+
+    @Test
+    fun `시작 전에는 완료 요약이 없고 시작하면 확정 기간과 선택지 순서대로 정렬한 인증 방식으로 요약한다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+        val crew = viewModel.uiState.value.select.crews.first()
+        viewModel.selectCrew(crew.crewId)
+        viewModel.refreshToday(monday)
+        viewModel.uiState.value.input.title.edit { append("  매일 코딩  ") }
+        viewModel.toggleVerifyMethod(CrewPromiseVerifyMethod.TEXT)
+        viewModel.toggleVerifyMethod(CrewPromiseVerifyMethod.PHOTO)
+        viewModel.toggleVerifyMethod(CrewPromiseVerifyMethod.PHOTO)
+        assertNull(viewModel.uiState.value.completed)
+
+        viewModel.startPromise(monday)
+
+        val completed = assertNotNull(viewModel.uiState.value.completed)
+        assertEquals("매일 코딩", completed.title)
+        assertEquals(crew.name, completed.crewName)
+        assertEquals(viewModel.uiState.value.input.started?.period, completed.period)
+        assertEquals(listOf(CrewPromiseVerifyMethod.PHOTO, CrewPromiseVerifyMethod.TEXT), completed.verifyMethods)
+    }
+
+    @Test
+    fun `알림을 끄고 시작하면 완료 요약의 알림 시간이 비어 있다`() {
+        val viewModel = CrewPromiseCreateViewModel()
+        viewModel.refreshToday(monday)
+        viewModel.uiState.value.input.title.edit { append("매일 코딩") }
+        viewModel.toggleReminder(false)
+
+        viewModel.startPromise(monday)
+
+        assertNull(assertNotNull(viewModel.uiState.value.completed).reminderTime)
     }
 }
