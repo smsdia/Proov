@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -15,6 +17,7 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.promise.create.component.CrewPromiseCreateTopbar
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCreateStep
+import com.proov.proov.presentation.crew.impl.promise.create.model.currentLocalDate
 import com.proov.proov.presentation.crew.impl.promise.create.step.CrewPromiseInputContent
 import com.proov.proov.presentation.crew.impl.promise.create.step.CrewPromiseSelectContent
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -26,6 +29,11 @@ internal fun CrewPromiseCreateRoute(
     viewModel: CrewPromiseCreateViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // 화면을 켜 둔 채 자정이 지났을 수 있어 앱으로 돌아올 때마다 오늘 날짜로 기간을 다시 계산한다
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshToday(currentLocalDate())
+    }
 
     // 첫 단계가 아니면 뒤로가기가 이전 단계로 돌아가고, 첫 단계에서는 화면을 나간다
     NavigationBackHandler(
@@ -43,6 +51,15 @@ internal fun CrewPromiseCreateRoute(
                 is CrewPromiseCreateAction.CrewClick -> viewModel.selectCrew(action.crewId)
                 CrewPromiseCreateAction.NewCrewClick -> navigateToCrewCreate()
                 CrewPromiseCreateAction.NextClick -> viewModel.moveToNextStep()
+                CrewPromiseCreateAction.CrewChangeClick -> viewModel.moveToPreviousStep()
+                is CrewPromiseCreateAction.FrequencyClick -> viewModel.selectFrequency(action.frequency)
+                is CrewPromiseCreateAction.WeeklyDaysChange -> viewModel.changeWeeklyDays(action.days)
+                is CrewPromiseCreateAction.DailyCountChange -> viewModel.changeDailyCount(action.count)
+                is CrewPromiseCreateAction.PeriodOptionClick -> viewModel.selectPeriodOption(action.option)
+                is CrewPromiseCreateAction.VerifyMethodClick -> viewModel.toggleVerifyMethod(action.method)
+                is CrewPromiseCreateAction.ReminderToggle -> viewModel.toggleReminder(action.enabled)
+                // TODO: 확정된 값(input.started)을 받아 5.3 공약 생성 완료 화면으로 이동
+                CrewPromiseCreateAction.StartClick -> viewModel.startPromise(currentLocalDate())
             }
         },
     )
@@ -71,7 +88,18 @@ private fun CrewPromiseCreateScreen(
                 onNewCrewClick = { onAction(CrewPromiseCreateAction.NewCrewClick) },
                 onNextClick = { onAction(CrewPromiseCreateAction.NextClick) },
             )
-            CrewPromiseCreateStep.STEP2 -> CrewPromiseInputContent(input = uiState.input)
+            CrewPromiseCreateStep.STEP2 -> CrewPromiseInputContent(
+                crew = uiState.selectedCrew,
+                input = uiState.input,
+                onCrewChangeClick = { onAction(CrewPromiseCreateAction.CrewChangeClick) },
+                onFrequencyClick = { onAction(CrewPromiseCreateAction.FrequencyClick(it)) },
+                onWeeklyDaysChange = { onAction(CrewPromiseCreateAction.WeeklyDaysChange(it)) },
+                onDailyCountChange = { onAction(CrewPromiseCreateAction.DailyCountChange(it)) },
+                onPeriodOptionClick = { onAction(CrewPromiseCreateAction.PeriodOptionClick(it)) },
+                onVerifyMethodClick = { onAction(CrewPromiseCreateAction.VerifyMethodClick(it)) },
+                onReminderToggle = { onAction(CrewPromiseCreateAction.ReminderToggle(it)) },
+                onStartClick = { onAction(CrewPromiseCreateAction.StartClick) },
+            )
         }
     }
 }
