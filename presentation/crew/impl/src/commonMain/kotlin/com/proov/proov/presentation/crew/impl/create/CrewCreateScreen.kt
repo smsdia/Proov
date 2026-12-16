@@ -59,7 +59,7 @@ import proov.presentation.crew.impl.generated.resources.crew_create_subtitle
 import proov.presentation.crew.impl.generated.resources.crew_create_title_badge
 import proov.presentation.crew.impl.generated.resources.crew_create_title_line1
 import proov.presentation.crew.impl.generated.resources.crew_create_title_suffix
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewCreateRoute(
@@ -167,7 +167,7 @@ private fun CrewCreateScreen(
                 )
 
                 Image(
-                    imageVector = vectorResource(CoreRes.drawable.img_mascot_eyes),
+                    imageVector = vectorResource(DesignRes.drawable.img_mascot_eyes),
                     contentDescription = null,
                 )
             }

@@ -53,7 +53,7 @@ import proov.presentation.crew.impl.generated.resources.crew_create_name_count
 import proov.presentation.crew.impl.generated.resources.crew_create_name_placeholder
 import proov.presentation.crew.impl.generated.resources.crew_create_name_too_long_error
 import proov.presentation.crew.impl.generated.resources.crew_create_name_too_short_error
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewCreateSection(
@@ -94,7 +94,7 @@ internal fun CrewImageSection(
         ) {
             if (imageUri.isEmpty()) {
                 Image(
-                    imageVector = vectorResource(CoreRes.drawable.img_mascot_image_picker),
+                    imageVector = vectorResource(DesignRes.drawable.img_mascot_image_picker),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.size(100.dp),
@@ -204,7 +204,7 @@ internal fun CrewMemberSection(
             val canPlus = crewMemberCount < CREW_MEMBER_MAX_COUNT
 
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_down),
+                imageVector = vectorResource(DesignRes.drawable.ic_down),
                 contentDescription = stringResource(Res.string.crew_create_member_decrease_a11y),
                 tint = if (canMinus) Proov.colors.neutral.n600 else Proov.colors.neutral.n300,
                 modifier = Modifier.clickable(enabled = canMinus, onClick = onClickMinus)
@@ -217,7 +217,7 @@ internal fun CrewMemberSection(
             )
 
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_up),
+                imageVector = vectorResource(DesignRes.drawable.ic_up),
                 contentDescription = stringResource(Res.string.crew_create_member_increase_a11y),
                 tint = if (canPlus) Proov.colors.neutral.n600 else Proov.colors.neutral.n300,
                 modifier = Modifier.clickable(enabled = canPlus, onClick = onClickPlus)

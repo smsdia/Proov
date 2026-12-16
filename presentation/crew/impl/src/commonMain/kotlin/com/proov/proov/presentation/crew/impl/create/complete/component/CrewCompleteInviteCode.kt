@@ -24,7 +24,7 @@ import proov.core.designsystem.generated.resources.ic_share
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_invite_code_label
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_invite_code_share
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewCompleteInviteCode(
@@ -60,7 +60,7 @@ internal fun CrewCompleteInviteCode(
             horizontalArrangement = Arrangement.Center
         ) {
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_share),
+                imageVector = vectorResource(DesignRes.drawable.ic_share),
                 contentDescription = null,
                 tint = Proov.colors.neutral.n300,
             )
