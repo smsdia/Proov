@@ -15,7 +15,7 @@ internal data class CrewPromiseUiModel(
     val title: String = "",
     val info: String = "",
     val achievementRate: Int = 0,
-    val filter: CrewPromiseFilter = CrewPromiseFilter.MINE,
+    val filter: CrewDetailPromiseFilter = CrewDetailPromiseFilter.MINE,
 ) {
     companion object {
         // TODO: 서버 연동 시 공약 목록을 서버 데이터로 교체하고 제거
@@ -38,14 +38,14 @@ internal data class CrewPromiseUiModel(
                 title = "하루 한 문제 풀기",
                 info = "매일 인증",
                 achievementRate = 80,
-                filter = CrewPromiseFilter.FRIEND,
+                filter = CrewDetailPromiseFilter.FRIEND,
             ),
             CrewPromiseUiModel(
                 promiseId = "4",
                 title = "물 2리터 마시기",
                 info = "매일 인증",
                 achievementRate = 45,
-                filter = CrewPromiseFilter.FRIEND,
+                filter = CrewDetailPromiseFilter.FRIEND,
             ),
         )
     }

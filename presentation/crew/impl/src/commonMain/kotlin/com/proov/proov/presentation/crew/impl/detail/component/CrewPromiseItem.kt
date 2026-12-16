@@ -23,11 +23,11 @@ import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewMascotProgressbar
-import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
+import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import proov.core.designsystem.generated.resources.img_snail
+import proov.core.designsystem.generated.resources.img_snail_progress
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_achievement_rate_value
 import proov.core.designsystem.generated.resources.Res as DesignRes
@@ -61,13 +61,13 @@ internal fun CrewPromiseItem(
 
         CrewMascotProgressbar(
             achievementRate = promise.achievementRate,
-            mascot = vectorResource(DesignRes.drawable.img_snail),
+            mascot = vectorResource(DesignRes.drawable.img_snail_progress),
             fillColor = Proov.colors.primary.green400,
         )
 
         Spacer(modifier = Modifier.height(3.dp))
 
-        if (promise.filter == CrewPromiseFilter.MINE) {
+        if (promise.filter == CrewDetailPromiseFilter.MINE) {
             ProovButton(
                 text = "인증하기",
                 onClick = onClickVerify,

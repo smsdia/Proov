@@ -38,14 +38,6 @@ class CrewMemberViewModel(@Assisted private val crewId: String) : ViewModel() {
     private val sideEffectChannel = Channel<CrewMemberSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<CrewMemberSideEffect> = sideEffectChannel.receiveAsFlow()
 
-    internal fun openInviteSheet() {
-        uiStateFlow.update { it.copy(isInviteSheetVisible = true) }
-    }
-
-    internal fun dismissInviteSheet() {
-        uiStateFlow.update { it.copy(isInviteSheetVisible = false) }
-    }
-
     /** 모임장만 내보내기를 열 수 있다. 없는 멤버이거나 모임장이 아니면 무시한다. */
     internal fun openKickDialog(
         memberId: String,

@@ -3,8 +3,8 @@ package com.proov.proov.presentation.crew.impl.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
+import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewLeaveSummaryUiModel
-import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiModel
@@ -37,14 +37,14 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
     // TODO: 서버 연동 시 로그인 사용자와 모임장을 비교해 구하고 제거
     private val isViewerLeader = true
 
-    private val uiStateFlow = MutableStateFlow(createUiState(CrewPromiseFilter.MINE))
+    private val uiStateFlow = MutableStateFlow(createUiState(CrewDetailPromiseFilter.MINE))
     internal val uiState: StateFlow<CrewDetailUiState> = uiStateFlow.asStateFlow()
 
     private val sideEffectChannel = Channel<CrewDetailSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<CrewDetailSideEffect> = sideEffectChannel.receiveAsFlow()
 
     internal fun selectFilter(
-        filter: CrewPromiseFilter,
+        filter: CrewDetailPromiseFilter,
     ) {
         uiStateFlow.update { it.copy(selectedFilter = filter, promises = filterPromises(filter)) }
     }
@@ -79,45 +79,8 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
         }
     }
 
-    internal fun openInviteSheet() {
-        uiStateFlow.update { it.copy(isInviteSheetVisible = true) }
-    }
-
-    internal fun dismissInviteSheet() {
-        uiStateFlow.update { it.copy(isInviteSheetVisible = false) }
-    }
-
-    internal fun openEndDialog() {
-        uiStateFlow.update { it.copy(isEndDialogVisible = true) }
-    }
-
-    internal fun dismissEndDialog() {
-        uiStateFlow.update { it.copy(isEndDialogVisible = false) }
-    }
-
-    /** 나가기 바텀시트를 열 때마다 확인 체크를 해제해 이전 선택이 남지 않게 한다. */
-    internal fun openLeaveSheet() {
-        uiStateFlow.update { it.copy(isLeaveSheetVisible = true, isLeaveChecked = false) }
-    }
-
-    internal fun dismissLeaveSheet() {
-        uiStateFlow.update { it.copy(isLeaveSheetVisible = false, isLeaveChecked = false) }
-    }
-
-    internal fun toggleLeaveCheck() {
-        uiStateFlow.update { it.copy(isLeaveChecked = !it.isLeaveChecked) }
-    }
-
-    internal fun openShareMenu() {
-        uiStateFlow.update { it.copy(isShareMenuVisible = true) }
-    }
-
-    internal fun dismissShareMenu() {
-        uiStateFlow.update { it.copy(isShareMenuVisible = false) }
-    }
-
     private fun createUiState(
-        filter: CrewPromiseFilter,
+        filter: CrewDetailPromiseFilter,
     ) = CrewDetailUiState(
         crewName = crew?.name.orEmpty(),
         memberCount = crew?.memberCount ?: 0,
@@ -128,14 +91,14 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
         todayHistories = CrewTodayHistoryUiModel.fakes(),
         selectedFilter = filter,
         promiseCounts = persistentMapOf(
-            CrewPromiseFilter.MINE to promises.count { it.filter == CrewPromiseFilter.MINE },
-            CrewPromiseFilter.FRIEND to promises.count { it.filter == CrewPromiseFilter.FRIEND },
+            CrewDetailPromiseFilter.MINE to promises.count { it.filter == CrewDetailPromiseFilter.MINE },
+            CrewDetailPromiseFilter.FRIEND to promises.count { it.filter == CrewDetailPromiseFilter.FRIEND },
         ),
         promises = filterPromises(filter),
     )
 
     private fun filterPromises(
-        filter: CrewPromiseFilter,
+        filter: CrewDetailPromiseFilter,
     ) = promises.filter { it.filter == filter }.toImmutableList()
 
     @AssistedFactory

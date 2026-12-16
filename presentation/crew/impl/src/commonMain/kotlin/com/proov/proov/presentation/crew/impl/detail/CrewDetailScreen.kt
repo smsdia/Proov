@@ -16,9 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,7 +35,7 @@ import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailTopbar
 import com.proov.proov.presentation.crew.impl.detail.component.CrewEndDialog
 import com.proov.proov.presentation.crew.impl.detail.component.CrewLeaveBottomSheet
 import com.proov.proov.presentation.crew.impl.detail.component.CrewPromiseItem
-import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
+import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiModel
@@ -82,31 +79,15 @@ internal fun CrewDetailRoute(
         onAction = { action ->
             when (action) {
                 CrewDetailAction.BackClick -> navigateUp()
-                CrewDetailAction.ShareClick -> viewModel.openInviteSheet()
-                CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
-                CrewDetailAction.ShareMenuDismiss -> viewModel.dismissShareMenu()
-                is CrewDetailAction.ShareMenuItemClick -> {
-                    viewModel.dismissShareMenu()
-                    when (action.item) {
-                        CrewShareMenuItem.MEMBER_MANAGE -> navigateToMember(crewId)
-                        CrewShareMenuItem.END_CREW -> viewModel.openEndDialog()
-                        CrewShareMenuItem.LEAVE_CREW -> viewModel.openLeaveSheet()
-                    }
-                }
-                CrewDetailAction.EndCrewDismiss -> viewModel.dismissEndDialog()
+                CrewDetailAction.MemberManageClick -> navigateToMember(crewId)
                 CrewDetailAction.EndCrewConfirm -> {
                     // TODO: 서버 연동 시 모임 종료 API를 호출하고 성공했을 때 이동하도록 변경
-                    viewModel.dismissEndDialog()
                     navigateToCrewList()
                 }
-                CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
-                CrewDetailAction.LeaveCheckToggle -> viewModel.toggleLeaveCheck()
                 CrewDetailAction.LeaveConfirm -> {
                     // TODO: 서버 연동 시 모임 나가기 API를 호출하고 성공했을 때 이동하도록 변경
-                    viewModel.dismissLeaveSheet()
                     navigateToCrewList()
                 }
-                CrewDetailAction.MoreClick -> viewModel.openShareMenu()
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
                 is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
                 // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
@@ -125,51 +106,65 @@ private fun CrewDetailScreen(
     uiState: CrewDetailUiState,
     onAction: (CrewDetailAction) -> Unit,
     modifier: Modifier = Modifier,
+    screenState: CrewDetailScreenState = rememberCrewDetailScreenState(),
 ) {
-    var moreIconBounds by remember { mutableStateOf<Rect?>(null) }
-
     Box(modifier = modifier.fillMaxSize()) {
         CrewDetailContent(
             uiState = uiState,
             onAction = onAction,
-            onMoreIconPositioned = { moreIconBounds = it },
+            onShareClick = screenState::openInviteSheet,
+            onMoreClick = screenState::openShareMenu,
+            onMoreIconPositioned = screenState::updateMoreIconBounds,
         )
 
         CrewDetailShareMenuOverlay(
-            visible = uiState.isShareMenuVisible,
-            anchorBounds = moreIconBounds,
+            visible = screenState.isShareMenuVisible,
+            anchorBounds = screenState.moreIconBounds,
             items = uiState.shareMenuItems,
             memberCount = uiState.memberCount,
-            onDismiss = { onAction(CrewDetailAction.ShareMenuDismiss) },
-            onItemClick = { onAction(CrewDetailAction.ShareMenuItemClick(it)) },
+            onDismiss = screenState::closeShareMenu,
+            onItemClick = { item ->
+                screenState.closeShareMenu()
+                when (item) {
+                    CrewShareMenuItem.MEMBER_MANAGE -> onAction(CrewDetailAction.MemberManageClick)
+                    CrewShareMenuItem.END_CREW -> screenState.openEndDialog()
+                    CrewShareMenuItem.LEAVE_CREW -> screenState.openLeaveSheet()
+                }
+            },
         )
     }
 
-    if (uiState.isInviteSheetVisible) {
+    if (screenState.isInviteSheetVisible) {
         CrewInviteCodeBottomSheet(
             crewName = uiState.crewName,
             inviteCode = uiState.inviteCode,
-            onDismiss = { onAction(CrewDetailAction.InviteSheetDismiss) },
+            onDismiss = screenState::closeInviteSheet,
             // TODO: 초대 코드 클립보드 복사 연결
             onCopyClick = {},
         )
     }
 
-    if (uiState.isEndDialogVisible) {
+    if (screenState.isEndDialogVisible) {
         CrewEndDialog(
-            onConfirm = { onAction(CrewDetailAction.EndCrewConfirm) },
-            onDismiss = { onAction(CrewDetailAction.EndCrewDismiss) },
+            onConfirm = {
+                screenState.closeEndDialog()
+                onAction(CrewDetailAction.EndCrewConfirm)
+            },
+            onDismiss = screenState::closeEndDialog,
         )
     }
 
-    if (uiState.isLeaveSheetVisible) {
+    if (screenState.isLeaveSheetVisible) {
         CrewLeaveBottomSheet(
             crewName = uiState.crewName,
             summary = uiState.leaveSummary,
-            isChecked = uiState.isLeaveChecked,
-            onToggleCheck = { onAction(CrewDetailAction.LeaveCheckToggle) },
-            onConfirm = { onAction(CrewDetailAction.LeaveConfirm) },
-            onDismiss = { onAction(CrewDetailAction.LeaveSheetDismiss) },
+            isChecked = screenState.isLeaveChecked,
+            onToggleCheck = screenState::toggleLeaveCheck,
+            onConfirm = {
+                screenState.closeLeaveSheet()
+                onAction(CrewDetailAction.LeaveConfirm)
+            },
+            onDismiss = screenState::closeLeaveSheet,
         )
     }
 
@@ -188,6 +183,8 @@ private fun CrewDetailScreen(
 private fun CrewDetailContent(
     uiState: CrewDetailUiState,
     onAction: (CrewDetailAction) -> Unit,
+    onShareClick: () -> Unit,
+    onMoreClick: () -> Unit,
     onMoreIconPositioned: (Rect) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -195,8 +192,8 @@ private fun CrewDetailContent(
         CrewDetailTopbar(
             crewName = uiState.crewName,
             onClickBack = { onAction(CrewDetailAction.BackClick) },
-            onClickShare = { onAction(CrewDetailAction.ShareClick) },
-            onClickMore = { onAction(CrewDetailAction.MoreClick) },
+            onClickShare = onShareClick,
+            onClickMore = onMoreClick,
             onMoreIconPositioned = onMoreIconPositioned,
         )
 
@@ -256,10 +253,12 @@ private fun CrewDetailScreenPreview() {
                 crewName = "푸루루루부",
                 todayHistories = CrewTodayHistoryUiModel.fakes(),
                 promiseCounts = persistentMapOf(
-                    CrewPromiseFilter.MINE to 2,
-                    CrewPromiseFilter.FRIEND to 2,
+                    CrewDetailPromiseFilter.MINE to 2,
+                    CrewDetailPromiseFilter.FRIEND to 2,
                 ),
-                promises = CrewPromiseUiModel.fakes().filter { it.filter == CrewPromiseFilter.MINE }.toImmutableList(),
+                promises = CrewPromiseUiModel.fakes().filter {
+                    it.filter == CrewDetailPromiseFilter.MINE
+                }.toImmutableList(),
             ),
             onAction = {},
         )
@@ -275,8 +274,8 @@ private fun CrewDetailScreenEmptyPreview() {
                 crewName = "푸루루루부",
                 todayHistories = CrewTodayHistoryUiModel.fakes(),
                 promiseCounts = persistentMapOf(
-                    CrewPromiseFilter.MINE to 0,
-                    CrewPromiseFilter.FRIEND to 2,
+                    CrewDetailPromiseFilter.MINE to 0,
+                    CrewDetailPromiseFilter.FRIEND to 2,
                 ),
             ),
             onAction = {},

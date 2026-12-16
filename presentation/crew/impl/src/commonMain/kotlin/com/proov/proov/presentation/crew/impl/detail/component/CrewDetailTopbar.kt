@@ -23,7 +23,7 @@ import proov.core.designsystem.generated.resources.ic_share
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_more_a11y
 import proov.presentation.crew.impl.generated.resources.crew_detail_share_a11y
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 /** 모임 이름과 공유, 더보기 아이콘을 둔 상단바. 더보기 아이콘의 루트 좌표 위치는 [onMoreIconPositioned]로 알린다. */
 @Composable
@@ -46,7 +46,7 @@ internal fun CrewDetailTopbar(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_share),
+                imageVector = vectorResource(DesignRes.drawable.ic_share),
                 contentDescription = stringResource(Res.string.crew_detail_share_a11y),
                 tint = Proov.colors.neutral.n800,
                 modifier = Modifier
@@ -56,7 +56,7 @@ internal fun CrewDetailTopbar(
             )
 
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_more),
+                imageVector = vectorResource(DesignRes.drawable.ic_more),
                 contentDescription = stringResource(Res.string.crew_detail_more_a11y),
                 tint = Proov.colors.neutral.n800,
                 modifier = Modifier
