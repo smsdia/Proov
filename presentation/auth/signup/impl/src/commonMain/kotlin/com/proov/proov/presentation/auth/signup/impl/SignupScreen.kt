@@ -65,7 +65,7 @@ import proov.presentation.auth.signup.impl.generated.resources.signup_profile_ti
 import proov.presentation.auth.signup.impl.generated.resources.signup_profile_title_line1
 import proov.presentation.auth.signup.impl.generated.resources.signup_profile_title_suffix
 import proov.presentation.auth.signup.impl.generated.resources.signup_profile_topbar_title
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun SignupRoute(
@@ -128,7 +128,7 @@ private fun SignupScreen(
                 )
 
                 Image(
-                    painter = painterResource(CoreRes.drawable.img_mascot_eyes),
+                    painter = painterResource(DesignRes.drawable.img_mascot_eyes),
                     contentDescription = null,
                 )
             }
@@ -154,7 +154,7 @@ private fun SignupScreen(
             ) {
                 if (uiState.imageUrl.isEmpty()) {
                     Image(
-                        imageVector = vectorResource(CoreRes.drawable.img_mascot_image_picker),
+                        imageVector = vectorResource(DesignRes.drawable.img_mascot_image_picker),
                         contentDescription = null,
                         contentScale = ContentScale.Fit
                     )

@@ -18,7 +18,7 @@ import proov.core.designsystem.generated.resources.ic_down
 import proov.presentation.home.impl.generated.resources.Res
 import proov.presentation.home.impl.generated.resources.home_calendar_week_a11y
 import proov.presentation.home.impl.generated.resources.home_calendar_week_title
-import proov.core.designsystem.generated.resources.Res as DesignSystemRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun HomeCalendarHeader(
@@ -38,7 +38,7 @@ internal fun HomeCalendarHeader(
             color = Proov.colors.neutral.n900,
         )
         Icon(
-            imageVector = vectorResource(DesignSystemRes.drawable.ic_down),
+            imageVector = vectorResource(DesignRes.drawable.ic_down),
             contentDescription = stringResource(Res.string.home_calendar_week_a11y),
             tint = Proov.colors.neutral.n600,
         )
