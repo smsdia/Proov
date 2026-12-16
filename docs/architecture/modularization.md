@@ -22,7 +22,7 @@ data/<feature>            (created with the first feature that needs it)
 | `app:androidApp` | Android entry point (`MainActivity`) and Android-only settings |
 | `app:iosApp` | iOS entry point. SwiftUI code lives only here. The Xcode build calls `:app:shared:embedAndSignAppleFrameworkForXcode` |
 | `app:shared` | iOS Framework umbrella and the composition point. `commonMain` holds `ui` (`ProovRoot`, `ProovApp`, `ProovAppState`, `MainViewModel`, `MainTab`, `ProovNavConfig`) and `di` (`AppGraph`, ViewModel factory, image loader binding). Platform graphs (`AndroidAppGraph`, `IosAppGraph`) and the iOS entry (`MainViewController`) live in the platform source sets |
-| `presentation:<x>:api` | `NavKey` types and `Navigator` extension functions only. No UI, resources, domain, or data code |
+| `presentation:<x>:api` | `NavKey` types, `Navigator` extension functions, and the `<Feature>NavSerializersModule` that registers them only. No UI, resources, domain, or data code |
 | `presentation:<x>:impl` | Screens, `UiState`, ViewModel, `xxxEntry` extensions on `EntryProviderScope` |
 | `core:common` | Shared extensions (`extension`) and utilities (`util`, including `suspendRunCatching` and `NameValidation`, the shared nickname and crew-name input rule: normalize spaces, 1 to 15 characters, no emoji). Depends only on Compose and Lifecycle KMP artifacts, declared `implementation`. No platform APIs, no other `core:*` |
 | `core:model` | Models shared by presentation, domain, and data |
