@@ -186,6 +186,7 @@
     <string name="crew_promise_input_reminder_time_title">인증 알림 시간</string>
     <string name="crew_promise_reminder_notification_title">인증 알림 받기</string>
     <string name="crew_promise_reminder_notification_description">이 공약에 대한 알림을 받을 수 있어요</string>
+    <string name="crew_promise_reminder_permission_notice">휴대폰 알림이 꺼져 있으면 오지 않아요.\n알림 권한은 켜져 있어요.</string>
     <string name="crew_promise_history_group_count">지금까지 %1$d건을 인증했어요.</string>
     <string name="crew_promise_edit_remaining">이 공약은 %1$d회 더 고칠 수 있어요</string>
     <string name="crew_promise_edit_notice">공약 1개당 수정은 3회까지 가능해요.\n제목과 인증 주기, 기간, 인증 방식을 모두 바꿀 수 있어요.</string>

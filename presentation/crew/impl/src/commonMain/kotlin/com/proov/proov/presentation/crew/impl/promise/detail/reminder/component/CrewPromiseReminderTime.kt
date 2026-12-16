@@ -5,7 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -67,7 +69,8 @@ private fun CrewPromiseReminderTimeSelector(
             .noRippleClickable(
                 onClick = onClickTime
             )
-            .padding(vertical = 15.dp, horizontal = 20.dp),
+            .padding(vertical = 7.dp)
+            .padding(start = 20.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -76,6 +79,8 @@ private fun CrewPromiseReminderTimeSelector(
             style = Proov.typography.body.b14,
             color = Proov.colors.neutral.n900
         )
+
+        Spacer(modifier = Modifier.width(10.dp))
 
         Icon(
             imageVector = vectorResource(DesignRes.drawable.ic_clock),
@@ -89,6 +94,6 @@ private fun CrewPromiseReminderTimeSelector(
 @Composable
 private fun CrewPromiseReminderTimePreview() {
     ProovTheme {
-        CrewPromiseReminderTime(time = "오전 9:00", onClickTime = {})
+        CrewPromiseReminderTime(time = "오전 09:00", onClickTime = {})
     }
 }
