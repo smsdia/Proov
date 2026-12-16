@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.ic_check
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_member_count
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private val CardShape = RoundedCornerShape(12.dp)
 
@@ -50,7 +50,7 @@ internal fun CrewPromiseSelectCrewItem(
         trailing = if (isSelected) {
             {
                 Icon(
-                    imageVector = vectorResource(CoreRes.drawable.ic_check),
+                    imageVector = vectorResource(DesignRes.drawable.ic_check),
                     contentDescription = null,
                     tint = neutral.n0,
                     modifier = Modifier.size(32.dp),

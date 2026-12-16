@@ -21,13 +21,16 @@ import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.crew.impl.promise.create.complete.CrewPromiseCreateCompleteScreen
 import com.proov.proov.presentation.crew.impl.promise.create.component.CrewPromiseCreateTopbar
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCreateStep
-import com.proov.proov.presentation.crew.impl.promise.create.model.currentLocalDate
-import com.proov.proov.presentation.crew.impl.promise.create.step.CrewPromiseInputContent
 import com.proov.proov.presentation.crew.impl.promise.create.step.CrewPromiseSelectContent
+import com.proov.proov.presentation.crew.impl.promise.create.step.component.CrewPromiseCrewRow
+import com.proov.proov.presentation.crew.impl.promise.input.CrewPromiseInputContent
+import com.proov.proov.presentation.crew.impl.promise.input.model.currentLocalDate
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_changed
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_start
 
 @Composable
 internal fun CrewPromiseCreateRoute(
@@ -86,6 +89,7 @@ internal fun CrewPromiseCreateRoute(
                 is CrewPromiseCreateAction.PeriodOptionClick -> viewModel.selectPeriodOption(action.option)
                 is CrewPromiseCreateAction.VerifyMethodClick -> viewModel.toggleVerifyMethod(action.method)
                 is CrewPromiseCreateAction.ReminderToggle -> viewModel.toggleReminder(action.enabled)
+                is CrewPromiseCreateAction.ReminderTimeChange -> viewModel.changeReminderTime(action.time)
                 CrewPromiseCreateAction.StartClick -> viewModel.startPromise(currentLocalDate())
             }
         },
@@ -116,16 +120,24 @@ private fun CrewPromiseCreateScreen(
                 onNextClick = { onAction(CrewPromiseCreateAction.NextClick) },
             )
             CrewPromiseCreateStep.STEP2 -> CrewPromiseInputContent(
-                crew = uiState.selectedCrew,
                 input = uiState.input,
-                onCrewChangeClick = { onAction(CrewPromiseCreateAction.CrewChangeClick) },
+                buttonText = stringResource(Res.string.crew_promise_input_start),
                 onFrequencyClick = { onAction(CrewPromiseCreateAction.FrequencyClick(it)) },
                 onWeeklyDaysChange = { onAction(CrewPromiseCreateAction.WeeklyDaysChange(it)) },
                 onDailyCountChange = { onAction(CrewPromiseCreateAction.DailyCountChange(it)) },
                 onPeriodOptionClick = { onAction(CrewPromiseCreateAction.PeriodOptionClick(it)) },
                 onVerifyMethodClick = { onAction(CrewPromiseCreateAction.VerifyMethodClick(it)) },
                 onReminderToggle = { onAction(CrewPromiseCreateAction.ReminderToggle(it)) },
+                onReminderTimeChange = { onAction(CrewPromiseCreateAction.ReminderTimeChange(it)) },
                 onStartClick = { onAction(CrewPromiseCreateAction.StartClick) },
+                header = {
+                    uiState.selectedCrew?.let { crew ->
+                        CrewPromiseCrewRow(
+                            crew = crew,
+                            onChangeClick = { onAction(CrewPromiseCreateAction.CrewChangeClick) },
+                        )
+                    }
+                },
             )
         }
     }

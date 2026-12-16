@@ -9,16 +9,25 @@ import com.proov.proov.presentation.crew.api.CrewDetail
 import com.proov.proov.presentation.crew.api.CrewMember
 import com.proov.proov.presentation.crew.api.CrewPromiseCreate
 import com.proov.proov.presentation.crew.api.CrewPromiseDetail
+import com.proov.proov.presentation.crew.api.CrewPromiseEdit
+import com.proov.proov.presentation.crew.api.CrewPromiseHistory
+import com.proov.proov.presentation.crew.api.CrewPromiseReminder
 import com.proov.proov.presentation.crew.api.navigateToCrewCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewDetail
 import com.proov.proov.presentation.crew.api.navigateToCrewMember
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseDetail
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseEdit
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseHistory
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseReminder
 import com.proov.proov.presentation.crew.impl.create.CrewCreateRoute
 import com.proov.proov.presentation.crew.impl.detail.CrewDetailRoute
 import com.proov.proov.presentation.crew.impl.detail.member.CrewMemberRoute
 import com.proov.proov.presentation.crew.impl.promise.create.CrewPromiseCreateRoute
 import com.proov.proov.presentation.crew.impl.promise.detail.CrewPromiseDetailRoute
+import com.proov.proov.presentation.crew.impl.promise.detail.edit.CrewPromiseEditRoute
+import com.proov.proov.presentation.crew.impl.promise.detail.history.CrewPromiseHistoryRoute
+import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderRoute
 import com.proov.proov.presentation.home.api.Home
 
 fun EntryProviderScope<NavKey>.crewEntries(
@@ -64,7 +73,25 @@ fun EntryProviderScope<NavKey>.crewEntries(
         )
     }
 
-    entry<CrewPromiseDetail> {
-        CrewPromiseDetailRoute(navigateUp = navigator::goBack)
+    entry<CrewPromiseDetail> { key ->
+        CrewPromiseDetailRoute(
+            promiseId = key.promiseId,
+            navigateUp = navigator::goBack,
+            navigateToHistory = navigator::navigateToCrewPromiseHistory,
+            navigateToReminder = navigator::navigateToCrewPromiseReminder,
+            navigateToEdit = navigator::navigateToCrewPromiseEdit,
+        )
+    }
+
+    entry<CrewPromiseHistory> {
+        CrewPromiseHistoryRoute(navigateUp = navigator::goBack)
+    }
+
+    entry<CrewPromiseReminder> {
+        CrewPromiseReminderRoute(navigateUp = navigator::goBack)
+    }
+
+    entry<CrewPromiseEdit> {
+        CrewPromiseEditRoute(navigateUp = navigator::goBack)
     }
 }

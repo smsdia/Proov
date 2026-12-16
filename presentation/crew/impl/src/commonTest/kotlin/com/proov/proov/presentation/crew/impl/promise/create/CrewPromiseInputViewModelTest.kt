@@ -1,8 +1,8 @@
 package com.proov.proov.presentation.crew.impl.promise.create
 
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseFrequency
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriodOption
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodOption
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

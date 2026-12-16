@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.promise.create.step.component
+package com.proov.proov.presentation.crew.impl.promise.input.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +26,7 @@ import proov.core.designsystem.generated.resources.ic_up
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_stepper_decrease_a11y
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_stepper_increase_a11y
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private val StepperShape = RoundedCornerShape(12.dp)
 
@@ -52,7 +52,7 @@ internal fun CrewPromiseStepper(
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         StepperArrow(
-            icon = vectorResource(CoreRes.drawable.ic_down),
+            icon = vectorResource(DesignRes.drawable.ic_down),
             contentDescription = stringResource(Res.string.crew_promise_input_stepper_decrease_a11y),
             enabled = value > min,
             onClick = { onValueChange(value - 1) },
@@ -65,7 +65,7 @@ internal fun CrewPromiseStepper(
         )
 
         StepperArrow(
-            icon = vectorResource(CoreRes.drawable.ic_up),
+            icon = vectorResource(DesignRes.drawable.ic_up),
             contentDescription = stringResource(Res.string.crew_promise_input_stepper_increase_a11y),
             enabled = value < max,
             onClick = { onValueChange(value + 1) },

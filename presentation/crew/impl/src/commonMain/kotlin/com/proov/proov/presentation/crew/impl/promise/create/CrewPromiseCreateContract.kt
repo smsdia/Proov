@@ -3,13 +3,14 @@ package com.proov.proov.presentation.crew.impl.promise.create
 import androidx.compose.runtime.Stable
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCompleteUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCreateStep
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseFrequency
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseInputUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriodOption
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectCrewUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseInputUiModel
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodOption
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.LocalTime
 
 /**
  * 단계마다 쓰는 값은 각 단계 모델이 가지고, 단계를 오가도 값이 남도록 항상 함께 보관한다.
@@ -71,6 +72,8 @@ internal sealed interface CrewPromiseCreateAction {
     data class VerifyMethodClick(val method: CrewPromiseVerifyMethod) : CrewPromiseCreateAction
 
     data class ReminderToggle(val enabled: Boolean) : CrewPromiseCreateAction
+
+    data class ReminderTimeChange(val time: LocalTime) : CrewPromiseCreateAction
 
     data object StartClick : CrewPromiseCreateAction
 }

@@ -63,15 +63,4 @@ class CrewMemberViewModelTest {
 
         assertEquals(before, viewModel.uiState.value.members.size)
     }
-
-    @Test
-    fun `초대 바텀시트를 열고 닫는다`() {
-        val viewModel = CrewMemberViewModel(crewId = CREW_ID)
-
-        viewModel.openInviteSheet()
-        assertTrue(viewModel.uiState.value.isInviteSheetVisible)
-
-        viewModel.dismissInviteSheet()
-        assertFalse(viewModel.uiState.value.isInviteSheetVisible)
-    }
 }

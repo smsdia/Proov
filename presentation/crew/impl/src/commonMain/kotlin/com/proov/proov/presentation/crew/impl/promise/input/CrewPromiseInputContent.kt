@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.promise.create.step
+package com.proov.proov.presentation.crew.impl.promise.input
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,12 +17,18 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.common.util.NameInputTransformation
 import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.designsystem.component.bottomsheet.ProovTimePickerBottomSheet
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
@@ -30,25 +36,23 @@ import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.component.toggle.ProovSwitch
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.proov.proov.presentation.crew.impl.component.CrewInfoItem
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseFrequency
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseInputUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriodError
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriodOption
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectCrewUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseVerifyMethod
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_DAILY_COUNT_MAX
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_DAILY_COUNT_MIN
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_WEEKLY_DAYS_MAX
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_WEEKLY_DAYS_MIN
-import com.proov.proov.presentation.crew.impl.promise.create.step.component.CrewPromiseStepper
-import com.proov.proov.presentation.crew.impl.promise.create.util.toReminderTimeText
-import com.proov.proov.presentation.crew.impl.promise.create.util.toShortDateText
+import com.proov.proov.presentation.crew.impl.promise.input.component.CrewPromiseStepper
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseInputUiModel
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodError
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodOption
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_DAILY_COUNT_MAX
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_DAILY_COUNT_MIN
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_WEEKLY_DAYS_MAX
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_WEEKLY_DAYS_MIN
+import com.proov.proov.presentation.crew.impl.promise.input.util.toReminderTimeText
+import com.proov.proov.presentation.crew.impl.promise.input.util.toShortDateText
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_crew_change
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_daily_prefix
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_daily_suffix
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_first_week_shifted
@@ -58,7 +62,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_input_perio
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_too_short_daily_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_period_too_short_weekly_error
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_reminder_section
-import proov.presentation.crew.impl.generated.resources.crew_promise_input_start
+import proov.presentation.crew.impl.generated.resources.crew_promise_input_reminder_time_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_count
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_placeholder
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_title_section
@@ -68,6 +72,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_input_verif
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_verify_section
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekly_prefix
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_weekly_suffix
+import proov.presentation.crew.impl.generated.resources.crew_promise_reminder_time_confirm
 
 private val HorizontalPadding = 20.dp
 private val FieldShape = RoundedCornerShape(12.dp)
@@ -75,21 +80,25 @@ private val FieldShape = RoundedCornerShape(12.dp)
 /**
  * 공약 내용을 정하는 STEP2 본문. 입력이 모두 조건을 지키면 [onStartClick] 버튼이 켜진다.
  *
- * @param crew STEP1에서 고른 모임. 상단에 보여 주고 [onCrewChangeClick]으로 다시 고르게 한다.
+ * @param header 입력 영역 맨 위에 놓을 내용. 생성은 고른 모임, 수정은 수정 안내를 넣는다.
+ * @param buttonText 하단 버튼의 문구.
+ * @param onReminderToggle 알림 스위치를 바꿀 때 부른다. `null`이면 인증 알림 섹션을 그리지 않는다.
+ * @param onReminderTimeChange 알림 시간 영역을 눌러 시간을 고르면 부른다. `null`이면 시간을 바꿀 수 없다.
  */
 @Composable
 internal fun CrewPromiseInputContent(
-    crew: CrewPromiseSelectCrewUiModel?,
     input: CrewPromiseInputUiModel,
-    onCrewChangeClick: () -> Unit,
+    buttonText: String,
     onFrequencyClick: (CrewPromiseFrequency) -> Unit,
     onWeeklyDaysChange: (Int) -> Unit,
     onDailyCountChange: (Int) -> Unit,
     onPeriodOptionClick: (CrewPromisePeriodOption) -> Unit,
     onVerifyMethodClick: (CrewPromiseVerifyMethod) -> Unit,
-    onReminderToggle: (Boolean) -> Unit,
+    onReminderToggle: ((Boolean) -> Unit)?,
     onStartClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onReminderTimeChange: ((LocalTime) -> Unit)? = null,
+    header: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier.imePadding()) {
         Column(
@@ -100,9 +109,7 @@ internal fun CrewPromiseInputContent(
                 .padding(top = 10.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            if (crew != null) {
-                CrewRow(crew = crew, onChangeClick = onCrewChangeClick)
-            }
+            header()
 
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TitleSection(
@@ -118,12 +125,14 @@ internal fun CrewPromiseInputContent(
                 )
                 PeriodSection(input = input, onOptionClick = onPeriodOptionClick)
                 VerifySection(input = input, onMethodClick = onVerifyMethodClick)
-                ReminderSection(input = input, onToggle = onReminderToggle)
+                if (onReminderToggle != null) {
+                    ReminderSection(input = input, onToggle = onReminderToggle, onTimeChange = onReminderTimeChange)
+                }
             }
         }
 
         ProovButton(
-            text = stringResource(Res.string.crew_promise_input_start),
+            text = buttonText,
             onClick = onStartClick,
             modifier = Modifier
                 .navigationBarsPadding()
@@ -133,29 +142,6 @@ internal fun CrewPromiseInputContent(
             enabled = input.isStartEnabled,
         )
     }
-}
-
-@Composable
-private fun CrewRow(
-    crew: CrewPromiseSelectCrewUiModel,
-    onChangeClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    CrewInfoItem(
-        imageUrl = crew.imageUrl,
-        name = crew.name,
-        description = null,
-        modifier = modifier
-            .background(Proov.colors.neutral.n0, FieldShape)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        trailing = {
-            ProovButton(
-                text = stringResource(Res.string.crew_promise_input_crew_change),
-                onClick = onChangeClick,
-                appearance = ProovButtonAppearance.Tonal,
-            )
-        },
-    )
 }
 
 @Composable
@@ -367,8 +353,25 @@ private fun VerifySection(
 private fun ReminderSection(
     input: CrewPromiseInputUiModel,
     onToggle: (Boolean) -> Unit,
+    onTimeChange: ((LocalTime) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    var showTimePicker by remember { mutableStateOf(false) }
+
+    if (showTimePicker && onTimeChange != null) {
+        ProovTimePickerBottomSheet(
+            hour = input.reminderTime.hour,
+            minute = input.reminderTime.minute,
+            title = stringResource(Res.string.crew_promise_input_reminder_time_title),
+            confirmText = stringResource(Res.string.crew_promise_reminder_time_confirm),
+            onConfirm = { hour, minute ->
+                onTimeChange(LocalTime(hour = hour, minute = minute))
+                showTimePicker = false
+            },
+            onDismiss = { showTimePicker = false },
+        )
+    }
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -379,9 +382,11 @@ private fun ReminderSection(
             ProovSwitch(checked = input.isReminderEnabled, onCheckedChange = onToggle)
         }
 
-        // TODO: 시간 영역을 누르면 타임피커로 시간을 고를 수 있게 한다
         if (input.isReminderEnabled) {
-            ValueBox(text = input.reminderTime.toReminderTimeText())
+            ValueBox(
+                text = input.reminderTime.toReminderTimeText(),
+                onClick = onTimeChange?.let { { showTimePicker = true } },
+            )
         }
     }
 }
@@ -405,12 +410,14 @@ private fun OptionChip(
 private fun ValueBox(
     text: String,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(Proov.colors.neutral.n0, FieldShape)
             .border(1.dp, Proov.colors.neutral.n150, FieldShape)
+            .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Text(text = text, style = Proov.typography.body.b16, color = Proov.colors.neutral.n400)
@@ -427,9 +434,8 @@ private fun NameLengthError.messageRes(): StringResource = when (this) {
 private fun CrewPromiseInputContentPreview() {
     ProovTheme {
         CrewPromiseInputContent(
-            crew = CrewPromiseSelectCrewUiModel.fakes().first(),
             input = CrewPromiseInputUiModel(today = LocalDate(2026, 11, 9), title = TextFieldState("가나디랑 산책하기")),
-            onCrewChangeClick = {},
+            buttonText = "공약 시작하기",
             onFrequencyClick = {},
             onWeeklyDaysChange = {},
             onDailyCountChange = {},
