@@ -28,6 +28,15 @@ Lowercase snake_case.
 
 Prefer vector icons. Use raster images only for illustrations and photos. Today the app is Korean only, so keep the default `values/strings.xml`; add qualifier folders such as `values-en` when a language is added.
 
+## Res alias
+
+A module that reads another module's resources imports its own `Res` plainly and aliases the `core:designsystem` one as `DesignRes`. Do not use other alias names such as `CoreRes`, `DesignSystemRes`, or `HomeRes`. Inside `core:designsystem` itself, use `Res` without an alias.
+
+```kotlin
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.core.designsystem.generated.resources.Res as DesignRes
+```
+
 ## Text
 
 Scope: user-visible text only. Logs, keys, test data, and preview samples are exempt.
