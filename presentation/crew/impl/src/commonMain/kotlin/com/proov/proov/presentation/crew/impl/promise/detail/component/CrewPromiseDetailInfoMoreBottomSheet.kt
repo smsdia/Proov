@@ -117,7 +117,7 @@ private fun CrewPromiseDetailInfoMoreContent(
                         CrewPromiseDetailMoreMenu.REMINDER -> reminderText
                         CrewPromiseDetailMoreMenu.EDIT,
                         CrewPromiseDetailMoreMenu.DELETE,
-                            -> null
+                        -> null
                     },
                     onClickMenu = onClickMenu,
                 )
