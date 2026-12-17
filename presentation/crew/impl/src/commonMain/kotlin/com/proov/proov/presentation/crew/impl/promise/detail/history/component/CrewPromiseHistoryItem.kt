@@ -153,7 +153,7 @@ private fun CrewPromiseHistoryGroupItem(
 
         Spacer(modifier = Modifier.height(3.dp))
 
-        Row (horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             cheers.forEach { (cheerType, cheerValue) ->
                 CrewPromiseHistoryGroupItemCheerCard(
                     cheerType = cheerType,
@@ -169,42 +169,42 @@ private fun CrewPromiseHistoryGroupItem(
 private fun CrewPromiseHistoryGroupItemCheerCard(
     cheerType: CrewCheerType,
     cheerValue: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-   Row (
-       modifier = modifier,
-       verticalAlignment = Alignment.CenterVertically,
-       horizontalArrangement = Arrangement.spacedBy(6.dp)
-   ) {
-       Box(
-           modifier = Modifier
-               .size(24.dp)
-               .background(
-                   color = Proov.colors.neutral.n50,
-                   shape = RoundedCornerShape(7.dp)
-               )
-               .border(
-                   width = 0.5.dp,
-                   color = Proov.colors.neutral.n100,
-                   shape = RoundedCornerShape(7.dp)
-               ),
-           contentAlignment = Alignment.Center
-       ) {
-           Icon(
-               imageVector = vectorResource(cheerType.icon),
-               contentDescription = null,
-               tint = Proov.colors.neutral.n700
-           )
-       }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .background(
+                    color = Proov.colors.neutral.n50,
+                    shape = RoundedCornerShape(7.dp)
+                )
+                .border(
+                    width = 0.5.dp,
+                    color = Proov.colors.neutral.n100,
+                    shape = RoundedCornerShape(7.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = vectorResource(cheerType.icon),
+                contentDescription = null,
+                tint = Proov.colors.neutral.n700
+            )
+        }
 
-       Text(
-           text = cheerValue.toString(),
-           style = Proov.typography.caption.c12,
-           color = Proov.colors.neutral.n500,
-           maxLines = 1,
-           overflow = TextOverflow.Ellipsis
-       )
-   }
+        Text(
+            text = cheerValue.toString(),
+            style = Proov.typography.caption.c12,
+            color = Proov.colors.neutral.n500,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @Preview
