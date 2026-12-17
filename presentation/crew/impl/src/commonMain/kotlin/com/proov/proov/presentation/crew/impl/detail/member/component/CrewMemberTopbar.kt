@@ -12,7 +12,7 @@ import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.ic_user_plus
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_member_title
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewMemberTopbar(
@@ -26,7 +26,7 @@ internal fun CrewMemberTopbar(
         modifier = modifier,
         content = {
             Icon(
-                imageVector = vectorResource(CoreRes.drawable.ic_user_plus),
+                imageVector = vectorResource(DesignRes.drawable.ic_user_plus),
                 contentDescription = null,
                 modifier = Modifier
                     .noRippleClickable(onClick = onClickInvite)

@@ -43,9 +43,9 @@ When `XxxUiState` is the only type (no side effect, and actions are lambdas), ke
 
 - A ViewModel exposes one `UiState` as `StateFlow`.
 - Name the private mutable flow `uiStateFlow`, not `_uiState`. `UiState` is `internal`, so the exposed `uiState` cannot be public, and ktlint's `backing-property-naming` allows the `_` prefix only when the matching property is public.
-- Dialog visibility is state: keep `isXxxDialogVisible` in `UiState`.
+- Dialog and sheet visibility follows the boundary in [ScreenState](#screenstate-ui-only-state). Keep it in `UiState` only when the ViewModel opens or closes it.
 - Lists in `UiState` use `ImmutableList` so the screen can skip recomposition (see [compose-performance](../conventions/compose-performance.md)).
-- Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`.
+- Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`. UI-only input that must survive it (mainly form fields) follows the saving rule in [ScreenState](#screenstate-ui-only-state).
 - Name an image source by where it comes from: `xxxUri` for a local resource the app reads itself (photo picker, file), `xxxUrl` for one the server provides. An image that is uploaded and then returned by the server becomes `xxxUrl` at that point.
 
 ## Side effects
@@ -58,7 +58,22 @@ When `XxxUiState` is the only type (no side effect, and actions are lambdas), ke
 - Default: use `remember` / `rememberSaveable` in `Route` or `Screen` for one or two variables without logic.
 - Create `XxxScreenState` with `rememberXxxScreenState()` when three or more UI-only variables belong together, or when UI logic (scroll, focus, `derivedStateOf`) makes the composable hard to read.
 - Mark the class `@Stable` and keep values in Compose `State`. Whether the annotation is required is decided by measurement ([compose-performance](../conventions/compose-performance.md)).
-- Do not name it `UiStateHolder`; it would be confused with `UiState`.
+- Name it `XxxScreenState`, the `XxxState` form that Compose itself uses (`LazyListState`, `ScaffoldState`) with `Screen` to separate it from `XxxUiState`. Do not name it `XxxUiState` or `UiStateHolder`; both are confused with `UiState`.
+- Expose values as `var x by mutableStateOf(...)` with `private set`, and change them only through functions (`openInviteSheet()`, `closeInviteSheet()`), so the screen cannot write them directly.
+
+Where a state lives:
+
+| Place | Rule | Example |
+| --- | --- | --- |
+| `ScreenState` | The user only taps to open or close it, and the ViewModel has no reason to change it | Invite sheet, end dialog, leave sheet, more menu, leave confirm checkbox |
+| `UiState` | It opens from an async result, it carries business data when it opens, or the ViewModel must test it | Cheer sheet (`cheerTargetPromise`, `selectedCheerType`) |
+
+Surviving rotation: `remember` loses the value when the activity is recreated. Dialog and menu visibility may be lost. Input the user has typed (form fields) must not be lost.
+
+- Keep the input in a `@Serializable` value and hold it with `rememberSerializable { mutableStateOf(...) }` (`androidx.compose.runtime.saveable`). It needs no `Saver`; the serializer is found from the type.
+- Use `rememberSaveable` only for a primitive or a type with no `@Serializable`.
+- The module needs the `proov.kmp.serialization` convention plugin.
+- Put only small values in it. Large data goes to the ViewModel or storage.
 
 ## ViewModel
 

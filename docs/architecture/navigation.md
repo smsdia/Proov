@@ -21,7 +21,7 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 
 | Module | Content |
 | --- | --- |
-| `api` | `NavKey` implementations and `Navigator` extension functions only |
+| `api` | `NavKey` implementations, `Navigator` extension functions, and the module's `<Feature>NavSerializersModule` only |
 | `impl` | Screens, ViewModel, `xxxEntry(navigator)` extension. |
 
 - To go to another feature, call `navigator.navigate(key)` with a key from that feature's `api`. The extension that builds the key (`Navigator.navigateToXxx(id)`) lives in that `api`.
@@ -32,7 +32,11 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 - Features never touch the back stack directly; they use `Navigator`. Tab switching is called only from the bottom bar.
 - `ProovApp` in `app:shared` assembles `NavDisplay` and registers each feature's `xxxEntry` in `entryProvider`. The tab list (`MainTab`) and tab label resources also live in `app:shared` under `ui.navigation`.
 - The bottom bar UI differs by platform but the navigation logic does not. `ProovTabShell` (`ui.component`, common) owns the Scaffold, the `+` menu overlay, and the inset handling. Only the look is platform-specific, through `TabChrome` from `rememberTabChrome()` (`expect/actual`, all in `ui.platform`): iOS uses the Liquid Glass pill (`GlassTabChrome`), Android uses a flat bar with a floating button (`FlatTabChrome`). The shell only receives `currentTab` and callbacks, and the bar slides down whenever `currentTab` is null.
-- Register every new route in `ProovNavConfig` in `app:shared`. iOS has no reflection, so an unregistered route breaks back stack save and restore.
+- Register every route in the `<Feature>NavSerializersModule` of its own `api` module, in the same change that adds the key. iOS has no reflection, so an unregistered route breaks back stack save and restore.
+  - One module per `api` module, named `<Feature>NavSerializersModule` after the feature (`CrewNavSerializersModule`, `LoginNavSerializersModule`), in a file of the same name at the root of the `api` package. It is a public top-level `val` built with `polymorphic(NavKey::class) { subclass(...) }`.
+  - `ProovNavConfig` in `app:shared` only `include`s these modules and lists no route. A new `api` module adds one `include` line there.
+  - Register a route only in its own module. The same class in two modules is a review failure even though the build does not report it.
+  - The module holds serialization registration only. Keep UI, DI, resources, and `impl` types out of it so the `api` module stays light.
 - Dialogs and bottom sheets are not `NavKey`s; they are `UiState` (`isXxxDialogVisible`).
 - A `NavKey` carries an id or a small value only. Never put a list or a large object in it; the next screen loads data from the data layer.
 - The `entryDecorators` order is `rememberSaveableStateHolderNavEntryDecorator`, then `rememberViewModelStoreNavEntryDecorator`; `NavigationState.toEntries` guarantees it. A screen's `ViewModel` is cleared when its back stack entry is removed.

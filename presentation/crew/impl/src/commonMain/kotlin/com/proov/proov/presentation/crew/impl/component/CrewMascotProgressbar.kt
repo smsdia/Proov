@@ -69,7 +69,6 @@ internal fun CrewMascotProgressbar(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Image(
             imageVector = mascot,

@@ -57,6 +57,7 @@ private class PickerDelegate(private val onPicked: (String) -> Unit) :
         }
     }
 
+    @OptIn(ExperimentalForeignApi::class)
     private fun copyToTemporary(
         source: NSURL,
     ): String? {

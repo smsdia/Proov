@@ -17,12 +17,12 @@ import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import proov.core.designsystem.generated.resources.Res
 import proov.core.designsystem.generated.resources.ic_notification_active
 import proov.core.designsystem.generated.resources.ic_notification_default
 import proov.core.designsystem.generated.resources.img_alternate_logo
+import proov.presentation.home.impl.generated.resources.Res
 import proov.presentation.home.impl.generated.resources.home_notification_a11y
-import proov.presentation.home.impl.generated.resources.Res as HomeRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun HomeTopbar(
@@ -41,7 +41,7 @@ internal fun HomeTopbar(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Image(
-            imageVector = vectorResource(Res.drawable.img_alternate_logo),
+            imageVector = vectorResource(DesignRes.drawable.img_alternate_logo),
             contentDescription = null,
             modifier = Modifier.size(
                 width = 80.dp,
@@ -51,9 +51,13 @@ internal fun HomeTopbar(
 
         Icon(
             imageVector = vectorResource(
-                if (isNotificationActive) Res.drawable.ic_notification_active else Res.drawable.ic_notification_default
+                if (isNotificationActive) {
+                    DesignRes.drawable.ic_notification_active
+                } else {
+                    DesignRes.drawable.ic_notification_default
+                }
             ),
-            contentDescription = stringResource(HomeRes.string.home_notification_a11y),
+            contentDescription = stringResource(Res.string.home_notification_a11y),
             tint = Color.Unspecified,
             modifier = Modifier
                 .noRippleClickable(

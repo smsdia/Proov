@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.promise.create.model
+package com.proov.proov.presentation.crew.impl.promise.input.model
 
 import androidx.compose.foundation.text.input.TextFieldState
 import com.proov.proov.core.common.util.NameLengthError

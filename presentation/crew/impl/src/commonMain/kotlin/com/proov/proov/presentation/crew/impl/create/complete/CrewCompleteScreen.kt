@@ -36,7 +36,7 @@ import proov.presentation.crew.impl.generated.resources.crew_create_complete_fir
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_home_action
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_title_suffix
 import proov.presentation.crew.impl.generated.resources.crew_create_image_a11y
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewCompleteScreen(
@@ -51,7 +51,7 @@ internal fun CrewCompleteScreen(
         contentAlignment = Alignment.Center
     ) {
         Image(
-            imageVector = vectorResource(CoreRes.drawable.img_mascot_background),
+            imageVector = vectorResource(DesignRes.drawable.img_mascot_background),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit

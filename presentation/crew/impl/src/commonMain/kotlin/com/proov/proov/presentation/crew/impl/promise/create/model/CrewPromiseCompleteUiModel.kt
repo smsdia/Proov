@@ -1,6 +1,9 @@
 package com.proov.proov.presentation.crew.impl.promise.create.model
 
 import androidx.compose.runtime.Immutable
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriod
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.datetime.LocalTime
 

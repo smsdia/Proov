@@ -29,6 +29,18 @@ Splitting improves readability and encapsulation, and a narrow parameter list le
 | --- | --- |
 | One `HomeScreen` of 400 lines with header, list, and card inline | `HomeScreen` composes `HomeHeader`, `PledgeList`, and `PledgeCard`, each with its own narrow parameters |
 
+## Overlays
+
+A bottom sheet, dialog, or popup menu is an overlay. Call it **after** the screen's main layout (below the root `Column`/`Box`), gated by its visibility state, so the body reads top to bottom: layout first, overlays last. Do not put overlays above the main layout.
+
+- Visibility comes from `XxxScreenState` or `UiState` ([presentation](../architecture/presentation.md#screenstate-ui-only-state)); open and close through its functions, and pass them as method references (`screenState::closeDeleteSheet`).
+- When one overlay opens another (a menu that opens a confirm sheet), close the first and open the second in the same callback.
+- Reference: `CrewPromiseDetailScreen` (`CrewPromiseDetailDeleteBottomSheet` and `CrewPromiseDetailInfoMoreBottomSheet` below the main `Column`).
+
+| Don't | Do |
+| --- | --- |
+| `if (isDeleteSheetVisible) { DeleteBottomSheet(...) }` above the root `Column` | The same `if` block after the root `Column` closes |
+
 ## Parameters
 
 Order: required parameters, `modifier: Modifier = Modifier`, optional parameters, `content`. Do not document `modifier` in `@param`.

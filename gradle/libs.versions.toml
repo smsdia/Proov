@@ -33,6 +33,7 @@ ktor = "3.6.1"
 kotlinx-serialization = "1.12.0"
 kotlinxImmutable = "0.5.2"
 kotlinx-datetime = "0.8.0"
+wheelPicker = "0.0.1"
 kotlinx-coroutines = "1.11.0"
 
 # DI
@@ -73,6 +74,9 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 # Kotlinx Immutable Collections
 kotlinx-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxImmutable" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
+
+# Wheel picker (Android 전용 aar)
+wheelpicker = { group = "io.github.sonms", name = "wheelpicker", version.ref = "wheelPicker" }
 
 # Metro
 metrox-viewmodel = { group = "dev.zacsweers.metro", name = "metrox-viewmodel", version.ref = "metro" }

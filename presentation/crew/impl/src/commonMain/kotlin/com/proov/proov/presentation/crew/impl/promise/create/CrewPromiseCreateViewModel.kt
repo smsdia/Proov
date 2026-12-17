@@ -1,14 +1,14 @@
 package com.proov.proov.presentation.crew.impl.promise.create
 
 import androidx.lifecycle.ViewModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseFrequency
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseInputUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriodOption
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectCrewUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseVerifyMethod
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_DAILY_COUNT_MAX
-import com.proov.proov.presentation.crew.impl.promise.create.model.PROMISE_DAILY_COUNT_MIN
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseInputUiModel
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodOption
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_DAILY_COUNT_MAX
+import com.proov.proov.presentation.crew.impl.promise.input.model.PROMISE_DAILY_COUNT_MIN
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 @Inject
 @ViewModelKey
@@ -101,6 +102,12 @@ class CrewPromiseCreateViewModel : ViewModel() {
         enabled: Boolean,
     ) {
         updateInput { it.copy(isReminderEnabled = enabled) }
+    }
+
+    internal fun changeReminderTime(
+        time: LocalTime,
+    ) {
+        updateInput { it.copy(reminderTime = time) }
     }
 
     /**

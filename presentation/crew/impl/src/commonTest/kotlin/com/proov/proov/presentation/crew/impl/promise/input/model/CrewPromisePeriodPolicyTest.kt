@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.promise.create.model
+package com.proov.proov.presentation.crew.impl.promise.input.model
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate

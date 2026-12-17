@@ -15,6 +15,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -76,8 +79,6 @@ internal fun CrewMemberRoute(
         onAction = { action ->
             when (action) {
                 CrewMemberAction.BackClick -> navigateUp()
-                CrewMemberAction.InviteClick -> viewModel.openInviteSheet()
-                CrewMemberAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
                 is CrewMemberAction.KickClick -> viewModel.openKickDialog(action.memberId)
                 CrewMemberAction.KickDismiss -> viewModel.dismissKickDialog()
                 CrewMemberAction.KickConfirm -> viewModel.kickMember()
@@ -91,25 +92,28 @@ private fun CrewMemberScreen(
     uiState: CrewMemberUiState,
     onAction: (CrewMemberAction) -> Unit,
 ) {
+    var isInviteSheetVisible by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
         CrewMemberTopbar(
             onClickBack = { onAction(CrewMemberAction.BackClick) },
-            onClickInvite = { onAction(CrewMemberAction.InviteClick) },
+            onClickInvite = { isInviteSheetVisible = true },
         )
 
         CrewMemberContent(
             uiState = uiState,
             onAction = onAction,
+            onInviteClick = { isInviteSheetVisible = true },
         )
     }
 
-    if (uiState.isInviteSheetVisible) {
+    if (isInviteSheetVisible) {
         CrewInviteCodeBottomSheet(
             crewName = uiState.crewName,
             inviteCode = uiState.inviteCode,
-            onDismiss = { onAction(CrewMemberAction.InviteSheetDismiss) },
+            onDismiss = { isInviteSheetVisible = false },
             // TODO: 초대 코드 클립보드 복사 연결
             onCopyClick = {},
         )
@@ -128,6 +132,7 @@ private fun CrewMemberScreen(
 private fun CrewMemberContent(
     uiState: CrewMemberUiState,
     onAction: (CrewMemberAction) -> Unit,
+    onInviteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -173,7 +178,7 @@ private fun CrewMemberContent(
             item {
                 Spacer(modifier = Modifier.height(51.dp))
 
-                CrewMemberEmpty(onClickInvite = { onAction(CrewMemberAction.InviteClick) })
+                CrewMemberEmpty(onClickInvite = onInviteClick)
             }
         } else {
             items(items = uiState.members, key = { it.memberId }) { member ->

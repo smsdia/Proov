@@ -1,7 +1,7 @@
 package com.proov.proov.presentation.crew.impl.detail
 
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
-import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseFilter
+import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import kotlin.test.Test
@@ -11,7 +11,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val CREW_ID = "1"
-private val FRIEND_PROMISE_ID = CrewPromiseUiModel.fakes().first { it.filter == CrewPromiseFilter.FRIEND }.promiseId
+private val FRIEND_PROMISE_ID = CrewPromiseUiModel.fakes().first {
+    it.filter == CrewDetailPromiseFilter.FRIEND
+}.promiseId
 
 class CrewDetailViewModelTest {
     @Test
@@ -25,21 +27,21 @@ class CrewDetailViewModelTest {
     fun `처음에는 나의 공약만 보여 준다`() {
         val state = CrewDetailViewModel(crewId = CREW_ID).uiState.value
 
-        assertEquals(CrewPromiseFilter.MINE, state.selectedFilter)
+        assertEquals(CrewDetailPromiseFilter.MINE, state.selectedFilter)
         assertTrue(state.promises.isNotEmpty())
-        assertTrue(state.promises.all { it.filter == CrewPromiseFilter.MINE })
+        assertTrue(state.promises.all { it.filter == CrewDetailPromiseFilter.MINE })
     }
 
     @Test
     fun `친구의 공약 필터를 고르면 친구 공약만 보여 준다`() {
         val viewModel = CrewDetailViewModel(crewId = CREW_ID)
 
-        viewModel.selectFilter(CrewPromiseFilter.FRIEND)
+        viewModel.selectFilter(CrewDetailPromiseFilter.FRIEND)
 
         val state = viewModel.uiState.value
-        assertEquals(CrewPromiseFilter.FRIEND, state.selectedFilter)
+        assertEquals(CrewDetailPromiseFilter.FRIEND, state.selectedFilter)
         assertTrue(state.promises.isNotEmpty())
-        assertTrue(state.promises.all { it.filter == CrewPromiseFilter.FRIEND })
+        assertTrue(state.promises.all { it.filter == CrewDetailPromiseFilter.FRIEND })
     }
 
     @Test
@@ -47,7 +49,7 @@ class CrewDetailViewModelTest {
         val viewModel = CrewDetailViewModel(crewId = CREW_ID)
         val counts = viewModel.uiState.value.promiseCounts
 
-        CrewPromiseFilter.entries.forEach { filter ->
+        CrewDetailPromiseFilter.entries.forEach { filter ->
             viewModel.selectFilter(filter)
             assertEquals(counts[filter], viewModel.uiState.value.promises.size)
         }
@@ -106,69 +108,9 @@ class CrewDetailViewModelTest {
     }
 
     @Test
-    fun `공유 메뉴를 열고 닫는다`() {
-        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
-
-        viewModel.openShareMenu()
-        assertTrue(viewModel.uiState.value.isShareMenuVisible)
-
-        viewModel.dismissShareMenu()
-        assertFalse(viewModel.uiState.value.isShareMenuVisible)
-    }
-
-    @Test
-    fun `초대 바텀시트를 열고 닫는다`() {
-        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
-
-        viewModel.openInviteSheet()
-        assertTrue(viewModel.uiState.value.isInviteSheetVisible)
-
-        viewModel.dismissInviteSheet()
-        assertFalse(viewModel.uiState.value.isInviteSheetVisible)
-    }
-
-    @Test
     fun `모임장 화면의 더보기 메뉴에는 멤버 관리와 종료, 나가기가 보인다`() {
         val state = CrewDetailViewModel(crewId = CREW_ID).uiState.value
 
         assertEquals(CrewShareMenuItem.entries.toList(), state.shareMenuItems.toList())
-    }
-
-    @Test
-    fun `모임 종료하기 다이얼로그를 열고 닫는다`() {
-        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
-
-        viewModel.openEndDialog()
-        assertTrue(viewModel.uiState.value.isEndDialogVisible)
-
-        viewModel.dismissEndDialog()
-        assertFalse(viewModel.uiState.value.isEndDialogVisible)
-    }
-
-    @Test
-    fun `모임 나가기 바텀시트는 확인을 체크해야 하고 닫으면 체크가 풀린다`() {
-        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
-
-        viewModel.openLeaveSheet()
-        assertTrue(viewModel.uiState.value.isLeaveSheetVisible)
-        assertFalse(viewModel.uiState.value.isLeaveChecked)
-
-        viewModel.toggleLeaveCheck()
-        assertTrue(viewModel.uiState.value.isLeaveChecked)
-
-        viewModel.dismissLeaveSheet()
-        assertFalse(viewModel.uiState.value.isLeaveSheetVisible)
-        assertFalse(viewModel.uiState.value.isLeaveChecked)
-    }
-
-    @Test
-    fun `모임 나가기 바텀시트를 다시 열면 이전 체크가 남지 않는다`() {
-        val viewModel = CrewDetailViewModel(crewId = CREW_ID)
-
-        viewModel.openLeaveSheet()
-        viewModel.toggleLeaveCheck()
-        viewModel.openLeaveSheet()
-
-        assertFalse(viewModel.uiState.value.isLeaveChecked)
     }
 }

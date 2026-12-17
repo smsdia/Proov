@@ -22,6 +22,8 @@ kotlin {
         androidMain.dependencies {
             // 시스템 사진 선택기(PickVisualMedia)를 컴포지션에서 쓰기 위해 필요
             implementation(libs.androidx.activity.compose)
+            // TimeWheelPicker의 Android 구현(휠 피커)에 필요. iOS는 시스템 UIDatePicker를 쓴다
+            implementation(libs.wheelpicker)
         }
     }
 }

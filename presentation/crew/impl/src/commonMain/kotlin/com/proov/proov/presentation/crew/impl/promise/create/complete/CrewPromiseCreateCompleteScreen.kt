@@ -34,11 +34,13 @@ import com.proov.proov.core.designsystem.component.text.ProovOutlinedText
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCompleteUiModel
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseFrequency
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromisePeriod
-import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseVerifyMethod
-import com.proov.proov.presentation.crew.impl.promise.create.util.toMonthDayText
-import com.proov.proov.presentation.crew.impl.promise.create.util.toReminderTimeText
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriod
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseFrequencyText
+import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromisePeriodText
+import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseReminderText
+import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseVerifyMethodText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -47,21 +49,15 @@ import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_background
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_description
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_daily
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_label
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_weekly
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_weekly_daily
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_home_action
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_days
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_label
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_range
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_reminder_label
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_reminder_off
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_verify_label
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_verify_now_action
-import proov.presentation.crew.impl.generated.resources.crew_promise_complete_verify_separator
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private val InfoCardShape = RoundedCornerShape(16.dp)
 
@@ -78,7 +74,7 @@ internal fun CrewPromiseCreateCompleteScreen(
             .background(Proov.colors.neutral.n70),
     ) {
         Image(
-            imageVector = vectorResource(CoreRes.drawable.img_mascot_background),
+            imageVector = vectorResource(DesignRes.drawable.img_mascot_background),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit,
@@ -188,26 +184,21 @@ private fun PromiseCreateCompleteInfo(
         ) {
             PromiseCreateCompleteInfoItem(
                 label = stringResource(Res.string.crew_promise_complete_frequency_label),
-                value = completed.frequencyText(),
+                value = crewPromiseFrequencyText(completed.frequency, completed.weeklyDays, completed.dailyCount),
             )
             PromiseCreateCompleteInfoItem(
                 label = stringResource(Res.string.crew_promise_complete_period_label),
-                value = stringResource(
-                    Res.string.crew_promise_complete_period_range,
-                    completed.period.start.toMonthDayText(),
-                    completed.period.end.toMonthDayText(),
-                ),
+                value = crewPromisePeriodText(completed.period),
                 subValue = stringResource(Res.string.crew_promise_complete_period_days, completed.period.days),
             )
             PromiseCreateCompleteInfoItem(
                 label = stringResource(Res.string.crew_promise_complete_verify_label),
-                value = completed.verifyMethodText(),
+                value = crewPromiseVerifyMethodText(completed.verifyMethods),
             )
             PromiseCreateCompleteInfoItem(
                 label = stringResource(Res.string.crew_promise_complete_reminder_label),
                 // TODO: 알림을 끈 경우의 표기는 기획 확정 후 교체
-                value = completed.reminderTime?.toReminderTimeText()
-                    ?: stringResource(Res.string.crew_promise_complete_reminder_off),
+                value = crewPromiseReminderText(completed.reminderTime),
                 showDivider = false,
             )
         }
@@ -262,20 +253,6 @@ private fun PromiseCreateCompleteInfoItem(
             }
         }
     }
-}
-
-@Composable
-private fun CrewPromiseCompleteUiModel.frequencyText(): String = when (frequency) {
-    CrewPromiseFrequency.DAILY -> stringResource(Res.string.crew_promise_complete_frequency_daily, dailyCount)
-    CrewPromiseFrequency.WEEKLY -> stringResource(Res.string.crew_promise_complete_frequency_weekly, weeklyDays)
-    CrewPromiseFrequency.WEEKLY_DAILY ->
-        stringResource(Res.string.crew_promise_complete_frequency_weekly_daily, weeklyDays, dailyCount)
-}
-
-@Composable
-private fun CrewPromiseCompleteUiModel.verifyMethodText(): String {
-    val separator = stringResource(Res.string.crew_promise_complete_verify_separator)
-    return verifyMethods.map { stringResource(it.label) }.joinToString(separator)
 }
 
 @Preview

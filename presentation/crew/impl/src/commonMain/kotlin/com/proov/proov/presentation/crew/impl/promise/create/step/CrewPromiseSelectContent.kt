@@ -22,6 +22,7 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.presentation.crew.impl.component.CrewEmpty
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectCrewUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.step.component.CrewPromiseSelectCrewItem
@@ -29,13 +30,14 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.ic_plus
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_promise_select_empty_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_new_crew
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_next
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_subtitle
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_title_badge
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_title_line1
 import proov.presentation.crew.impl.generated.resources.crew_promise_select_title_suffix
-import proov.core.designsystem.generated.resources.Res as CoreRes
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private val HorizontalPadding = 20.dp
 
@@ -58,12 +60,21 @@ internal fun CrewPromiseSelectContent(
                 CrewPromiseSelectHeader(modifier = Modifier.padding(top = 10.dp, bottom = 16.dp))
             }
 
-            items(items = select.crews, key = { it.crewId }) { crew ->
-                CrewPromiseSelectCrewItem(
-                    crew = crew,
-                    isSelected = crew.crewId == select.selectedCrewId,
-                    onClick = { onCrewClick(crew.crewId) },
-                )
+            if (select.crews.isEmpty()) {
+                item {
+                    CrewEmpty(
+                        title = stringResource(Res.string.crew_promise_select_empty_title),
+                        modifier = Modifier.padding(vertical = 60.dp),
+                    )
+                }
+            } else {
+                items(items = select.crews, key = { it.crewId }) { crew ->
+                    CrewPromiseSelectCrewItem(
+                        crew = crew,
+                        isSelected = crew.crewId == select.selectedCrewId,
+                        onClick = { onCrewClick(crew.crewId) },
+                    )
+                }
             }
 
             item {
@@ -120,7 +131,7 @@ private fun CrewPromiseNewCrewRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = vectorResource(CoreRes.drawable.ic_plus),
+            imageVector = vectorResource(DesignRes.drawable.ic_plus),
             contentDescription = null,
             tint = Proov.colors.neutral.n500,
         )
@@ -154,6 +165,19 @@ private fun CrewPromiseSelectContentSelectedPreview() {
             select = CrewPromiseSelectCrewUiModel.fakes().let {
                 CrewPromiseSelectUiModel(crews = it, selectedCrewId = it[1].crewId)
             },
+            onCrewClick = {},
+            onNewCrewClick = {},
+            onNextClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CrewPromiseSelectContentEmptyPreview() {
+    ProovTheme {
+        CrewPromiseSelectContent(
+            select = CrewPromiseSelectUiModel(),
             onCrewClick = {},
             onNewCrewClick = {},
             onNextClick = {},

@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.crew.impl.promise.create.util
+package com.proov.proov.presentation.crew.impl.promise.input.util
 
 import androidx.compose.runtime.Composable
 import kotlinx.datetime.DayOfWeek
