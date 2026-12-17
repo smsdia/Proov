@@ -36,6 +36,9 @@ enum class ProovButtonAppearance {
 
     /** 어두운 면 위에 얹는, 테두리 없는 흰 배경 버튼. 스낵바처럼 어두운 배경 안에서 쓴다. */
     Inverted,
+
+    /** 어두운 면 위에 얹는, 흰 테두리와 흰 글자의 투명 배경 버튼. 어두운 배경에서 [Inverted] 아래의 보조 행동에 쓴다. */
+    InvertedOutlined,
 }
 
 /** [ProovButton]의 색상 의미. 위험하거나 되돌릴 수 없는 행동에는 [Danger]를 쓴다. */
@@ -83,6 +86,10 @@ private fun proovButtonColors(
             }
         ProovButtonAppearance.Inverted ->
             ProovButtonColors(neutral.n0, if (isDanger) system.danger600 else neutral.n900)
+        ProovButtonAppearance.InvertedOutlined -> {
+            val content = if (isDanger) system.danger600 else neutral.n0
+            ProovButtonColors(Color.Transparent, content, content)
+        }
     }
 }
 
