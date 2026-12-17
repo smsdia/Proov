@@ -3,6 +3,7 @@ package com.proov.proov.presentation.crew.impl.promise.detail.edit
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseInputUiModel
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriodOption
@@ -19,18 +20,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /** 공약 수정 화면의 입력 상태를 관리하는 ViewModel. 입력 규칙은 생성 화면과 같은 [CrewPromiseInputUiModel]을 쓴다. */
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
-class CrewPromiseEditViewModel : ViewModel() {
+class CrewPromiseEditViewModel(private val reminderStore: CrewPromiseReminderStore) : ViewModel() {
     // TODO: 서버 연동 시 공약 id로 상세를 조회해 초기값을 만들고, 남은 수정 횟수도 서버 값으로 교체
     private val uiStateFlow = MutableStateFlow(createUiState())
     internal val uiState: StateFlow<CrewPromiseEditUiState> = uiStateFlow.asStateFlow()
 
     private fun createUiState(): CrewPromiseEditUiState {
         val info = CrewPromiseDetailInfoUiModel.fake()
+        val reminderTime = reminderStore.reminderTime.value
         return CrewPromiseEditUiState(
             input = CrewPromiseInputUiModel(
                 title = TextFieldState("매일 30분 독서"),
@@ -40,7 +43,8 @@ class CrewPromiseEditViewModel : ViewModel() {
                 periodOption = CrewPromisePeriodOption.CUSTOM,
                 customPeriod = info.period,
                 verifyMethods = info.verifyMethods.toImmutableSet(),
-                isReminderEnabled = info.reminderTime != null,
+                isReminderEnabled = reminderTime != null,
+                reminderTime = reminderTime ?: CrewPromiseInputUiModel().reminderTime,
             ),
             remainingCount = 3,
         )
@@ -85,6 +89,25 @@ class CrewPromiseEditViewModel : ViewModel() {
             val methods = input.verifyMethods.toMutableSet().apply { if (!add(method)) remove(method) }
             input.copy(verifyMethods = methods.toImmutableSet())
         }
+    }
+
+    internal fun toggleReminder(
+        enabled: Boolean,
+    ) {
+        updateInput { it.copy(isReminderEnabled = enabled) }
+    }
+
+    internal fun changeReminderTime(
+        time: LocalTime,
+    ) {
+        updateInput { it.copy(reminderTime = time) }
+    }
+
+    /** 수정한 알림 설정을 저장소에 반영해 상세와 알림 설정 화면에도 보이게 한다. */
+    internal fun save() {
+        // TODO: 서버 연동 시 알림을 포함한 수정 내용 전체를 서버에 저장
+        val input = uiStateFlow.value.input
+        reminderStore.save(input.reminderTime.takeIf { input.isReminderEnabled })
     }
 
     private fun updateInput(

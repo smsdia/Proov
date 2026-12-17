@@ -20,6 +20,7 @@ import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePer
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import com.proov.proov.presentation.crew.impl.promise.input.model.currentLocalDate
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_more_edit
@@ -45,8 +46,12 @@ internal fun CrewPromiseEditRoute(
         onDailyCountChange = viewModel::changeDailyCount,
         onPeriodOptionClick = viewModel::selectPeriodOption,
         onVerifyMethodClick = viewModel::toggleVerifyMethod,
-        // TODO: 서버 연동 시 수정 저장 요청을 보내고 성공하면 이동
-        onSaveClick = navigateUp,
+        onReminderToggle = viewModel::toggleReminder,
+        onReminderTimeChange = viewModel::changeReminderTime,
+        onSaveClick = {
+            viewModel.save()
+            navigateUp()
+        },
     )
 }
 
@@ -59,6 +64,8 @@ private fun CrewPromiseEditScreen(
     onDailyCountChange: (Int) -> Unit,
     onPeriodOptionClick: (CrewPromisePeriodOption) -> Unit,
     onVerifyMethodClick: (CrewPromiseVerifyMethod) -> Unit,
+    onReminderToggle: (Boolean) -> Unit,
+    onReminderTimeChange: (LocalTime) -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,8 +87,8 @@ private fun CrewPromiseEditScreen(
             onDailyCountChange = onDailyCountChange,
             onPeriodOptionClick = onPeriodOptionClick,
             onVerifyMethodClick = onVerifyMethodClick,
-            // 인증 알림은 별도 화면에서 바꾸므로 수정 화면에는 그리지 않는다
-            onReminderToggle = null,
+            onReminderToggle = onReminderToggle,
+            onReminderTimeChange = onReminderTimeChange,
             onStartClick = onSaveClick,
             header = { CrewPromiseEditNotice(remainingCount = uiState.remainingCount) },
         )
@@ -100,6 +107,8 @@ private fun CrewPromiseEditScreenPreview() {
             onDailyCountChange = {},
             onPeriodOptionClick = {},
             onVerifyMethodClick = {},
+            onReminderToggle = {},
+            onReminderTimeChange = {},
             onSaveClick = {},
         )
     }
