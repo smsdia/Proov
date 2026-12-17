@@ -52,6 +52,8 @@ internal sealed interface CrewDetailAction {
 
     data object CrewPromiseCreateClick : CrewDetailAction
 
+    data class VerifyClick(val promiseId: String) : CrewDetailAction
+
     data class CheerClick(val promiseId: String) : CrewDetailAction
 
     data class CheerSelect(val cheerType: CrewCheerType) : CrewDetailAction

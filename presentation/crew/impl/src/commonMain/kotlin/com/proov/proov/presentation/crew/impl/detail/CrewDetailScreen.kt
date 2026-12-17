@@ -53,6 +53,7 @@ internal fun CrewDetailRoute(
     crewId: String,
     navigateUp: () -> Unit,
     navigateToPromiseDetail: (String) -> Unit,
+    navigateToPromiseVerification: (String) -> Unit,
     navigateToMember: (String) -> Unit,
     navigateToPromiseCreate: () -> Unit,
     navigateToCrewList: () -> Unit,
@@ -90,6 +91,7 @@ internal fun CrewDetailRoute(
                 }
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
                 is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
+                is CrewDetailAction.VerifyClick -> navigateToPromiseVerification(action.promiseId)
                 // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
                 CrewDetailAction.CrewPromiseCreateClick -> navigateToPromiseCreate()
                 is CrewDetailAction.CheerClick -> viewModel.openCheerBottomSheet(action.promiseId)
@@ -235,7 +237,7 @@ private fun CrewDetailContent(
                     CrewPromiseItem(
                         promise = promise,
                         onClickPromise = { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) },
-                        onClickVerify = { /* TODO: 인증하기 기능 연결 */ },
+                        onClickVerify = { onAction(CrewDetailAction.VerifyClick(promise.promiseId)) },
                         onClickCheer = { onAction(CrewDetailAction.CheerClick(promise.promiseId)) },
                     )
                 }
