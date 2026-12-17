@@ -53,7 +53,7 @@ internal fun CrewPromiseReminderTime(
 private fun CrewPromiseReminderTimeSelector(
     time: String,
     onClickTime: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
