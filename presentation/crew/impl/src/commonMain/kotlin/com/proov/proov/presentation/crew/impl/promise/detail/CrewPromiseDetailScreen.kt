@@ -1,6 +1,5 @@
 package com.proov.proov.presentation.crew.impl.promise.detail
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,15 +10,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
+import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailDeleteBottomSheet
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoCard
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoMoreBottomSheet
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoTab
@@ -43,9 +40,10 @@ internal fun CrewPromiseDetailRoute(
     navigateToHistory: (String) -> Unit,
     navigateToReminder: (String) -> Unit,
     navigateToEdit: (String) -> Unit,
-    viewModel: CrewPromiseDetailViewModel = assistedMetroViewModel<CrewPromiseDetailViewModel, CrewPromiseDetailViewModel.Factory, > {
-        create(promiseId)
-    },
+    viewModel: CrewPromiseDetailViewModel =
+        assistedMetroViewModel<CrewPromiseDetailViewModel, CrewPromiseDetailViewModel.Factory,> {
+            create(promiseId)
+        },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -57,10 +55,11 @@ internal fun CrewPromiseDetailRoute(
                 CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory(promiseId)
                 CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
                 CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
-                // TODO: 삭제 확인 다이얼로그와 삭제 동작이 정해지면 연결
                 CrewPromiseDetailMoreMenu.DELETE -> Unit
             }
         },
+        // TODO: 서버 연동 시 삭제 요청을 보내고 성공하면 이동
+        onConfirmDelete = navigateUp,
     )
 }
 
@@ -69,24 +68,10 @@ private fun CrewPromiseDetailScreen(
     uiState: CrewPromiseDetailUiState,
     onClickBack: () -> Unit,
     onClickMoreMenu: (CrewPromiseDetailMoreMenu) -> Unit,
+    onConfirmDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    screenState: CrewPromiseDetailScreenState = rememberCrewPromiseDetailScreenState(),
 ) {
-    var selectedTab by remember { mutableStateOf(CrewPromiseDetailTab.INFO) }
-    var showMoreSheet by remember { mutableStateOf(false) }
-
-    if (showMoreSheet) {
-        CrewPromiseDetailInfoMoreBottomSheet(
-            promiseName = uiState.promiseName,
-            info = uiState.info,
-            verificationCount = uiState.verifications.size,
-            onClickMenu = {
-                showMoreSheet = false
-                onClickMoreMenu(it)
-            },
-            onDismiss = { showMoreSheet = false },
-        )
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -94,7 +79,7 @@ private fun CrewPromiseDetailScreen(
     ) {
         CrewPromiseDetailTopbar(
             onClickBack = onClickBack,
-            onClickMore = { showMoreSheet = true },
+            onClickMore = screenState::openMoreSheet,
             isMe = uiState.isMine,
         )
 
@@ -114,16 +99,16 @@ private fun CrewPromiseDetailScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             CrewPromiseDetailInfoTab(
-                selectedTab = selectedTab,
+                selectedTab = screenState.selectedTab,
                 verificationCount = uiState.verifications.size,
                 cheerCount = uiState.cheerTotalCount,
-                onSelectTab = { selectedTab = it },
+                onSelectTab = screenState::selectTab,
             )
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        when (selectedTab) {
+        when (screenState.selectedTab) {
             CrewPromiseDetailTab.INFO -> CrewPromiseDetailInfoTabInfoContent(
                 info = uiState.info,
                 modifier = Modifier
@@ -151,6 +136,33 @@ private fun CrewPromiseDetailScreen(
             )
         }
     }
+
+    if (screenState.isDeleteSheetVisible) {
+        CrewPromiseDetailDeleteBottomSheet(
+            promiseName = uiState.promiseName,
+            isChecked = screenState.isDeleteChecked,
+            onToggleCheck = screenState::toggleDeleteCheck,
+            onConfirm = {
+                screenState.closeDeleteSheet()
+                onConfirmDelete()
+            },
+            onDismiss = screenState::closeDeleteSheet,
+        )
+    }
+
+    if (screenState.isMoreSheetVisible) {
+        CrewPromiseDetailInfoMoreBottomSheet(
+            promiseName = uiState.promiseName,
+            info = uiState.info,
+            verificationCount = uiState.verifications.size,
+            onClickMenu = {
+                screenState.closeMoreSheet()
+                if (it == CrewPromiseDetailMoreMenu.DELETE) screenState.openDeleteSheet()
+                onClickMoreMenu(it)
+            },
+            onDismiss = screenState::closeMoreSheet,
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -172,6 +184,7 @@ private fun CrewPromiseDetailScreenPreview() {
             ),
             onClickBack = {},
             onClickMoreMenu = {},
+            onConfirmDelete = {},
         )
     }
 }
