@@ -51,7 +51,7 @@ Order: required parameters, `modifier: Modifier = Modifier`, optional parameters
 
 ## Shared components
 
-- `ProovButton` splits its variants into three independent axes instead of one flat list: `appearance` (visual hierarchy: `Filled`, `Outlined`, `Tonal`, `Inverted`), `tone` (color meaning: `Default`, `Danger`), and `enabled` (availability). Do not add a state or a color meaning to `appearance`; a disabled button is `enabled = false`, never an appearance.
+- `ProovButton` splits its variants into three independent axes instead of one flat list: `appearance` (visual hierarchy: `Filled`, `Outlined`, `Tonal`, `Inverted`, `InvertedOutlined`), `tone` (color meaning: `Default`, `Danger`), and `enabled` (availability). Do not add a state or a color meaning to `appearance`; a disabled button is `enabled = false`, never an appearance.
 - `ProovDialog` takes its bottom buttons as `ProovDialogAction` (`ProovConfirmAction`, `ProovCancelAction`) instead of a free `@Composable` slot, so only a button can be placed there. A one-button dialog passes only `confirmAction`; a two-button dialog also passes `cancelAction`. A destructive or irreversible confirmation sets `tone = ProovButtonTone.Danger` on `ProovConfirmAction`. Free-form body content still goes in the `content` slot.
 
 ## Tokens

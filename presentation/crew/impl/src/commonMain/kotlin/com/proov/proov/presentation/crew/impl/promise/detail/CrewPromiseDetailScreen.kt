@@ -40,6 +40,7 @@ internal fun CrewPromiseDetailRoute(
     navigateToHistory: (String) -> Unit,
     navigateToReminder: (String) -> Unit,
     navigateToEdit: (String) -> Unit,
+    navigateToVerificationDetail: (String) -> Unit,
     viewModel: CrewPromiseDetailViewModel =
         assistedMetroViewModel<CrewPromiseDetailViewModel, CrewPromiseDetailViewModel.Factory,> {
             create(promiseId)
@@ -49,26 +50,27 @@ internal fun CrewPromiseDetailRoute(
 
     CrewPromiseDetailScreen(
         uiState = uiState,
-        onClickBack = navigateUp,
-        onClickMoreMenu = { menu ->
-            when (menu) {
-                CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory(promiseId)
-                CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
-                CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
-                CrewPromiseDetailMoreMenu.DELETE -> Unit
+        onAction = { action ->
+            when (action) {
+                CrewPromiseDetailAction.BackClick -> navigateUp()
+                is CrewPromiseDetailAction.MoreMenuClick -> when (action.menu) {
+                    CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory(promiseId)
+                    CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
+                    CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
+                    CrewPromiseDetailMoreMenu.DELETE -> Unit
+                }
+                // TODO: 서버 연동 시 삭제 요청을 보내고 성공하면 이동
+                CrewPromiseDetailAction.DeleteConfirm -> navigateUp()
+                is CrewPromiseDetailAction.VerificationClick -> navigateToVerificationDetail(action.verificationId)
             }
         },
-        // TODO: 서버 연동 시 삭제 요청을 보내고 성공하면 이동
-        onConfirmDelete = navigateUp,
     )
 }
 
 @Composable
 private fun CrewPromiseDetailScreen(
     uiState: CrewPromiseDetailUiState,
-    onClickBack: () -> Unit,
-    onClickMoreMenu: (CrewPromiseDetailMoreMenu) -> Unit,
-    onConfirmDelete: () -> Unit,
+    onAction: (CrewPromiseDetailAction) -> Unit,
     modifier: Modifier = Modifier,
     screenState: CrewPromiseDetailScreenState = rememberCrewPromiseDetailScreenState(),
 ) {
@@ -78,7 +80,7 @@ private fun CrewPromiseDetailScreen(
             .navigationBarsPadding(),
     ) {
         CrewPromiseDetailTopbar(
-            onClickBack = onClickBack,
+            onClickBack = { onAction(CrewPromiseDetailAction.BackClick) },
             onClickMore = screenState::openMoreSheet,
             isMe = uiState.isMine,
         )
@@ -118,6 +120,7 @@ private fun CrewPromiseDetailScreen(
 
             CrewPromiseDetailTab.VERIFICATION -> CrewPromiseDetailInfoTabVerificationContent(
                 verifications = uiState.verifications,
+                onClickVerification = { onAction(CrewPromiseDetailAction.VerificationClick(it)) },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = HorizontalPadding),
@@ -144,7 +147,7 @@ private fun CrewPromiseDetailScreen(
             onToggleCheck = screenState::toggleDeleteCheck,
             onConfirm = {
                 screenState.closeDeleteSheet()
-                onConfirmDelete()
+                onAction(CrewPromiseDetailAction.DeleteConfirm)
             },
             onDismiss = screenState::closeDeleteSheet,
         )
@@ -158,7 +161,7 @@ private fun CrewPromiseDetailScreen(
             onClickMenu = {
                 screenState.closeMoreSheet()
                 if (it == CrewPromiseDetailMoreMenu.DELETE) screenState.openDeleteSheet()
-                onClickMoreMenu(it)
+                onAction(CrewPromiseDetailAction.MoreMenuClick(it))
             },
             onDismiss = screenState::closeMoreSheet,
         )
@@ -182,9 +185,7 @@ private fun CrewPromiseDetailScreenPreview() {
                 verifications = CrewPromiseDetailVerificationUiModel.fakes(),
                 cheers = CrewCheerType.entries.associateWith { 3 }.toImmutableMap(),
             ),
-            onClickBack = {},
-            onClickMoreMenu = {},
-            onConfirmDelete = {},
+            onAction = {},
         )
     }
 }
