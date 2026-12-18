@@ -12,6 +12,7 @@ import com.proov.proov.presentation.crew.api.navigateToCrewMember
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseDetail
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseVerification
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseVerificationDetail
 import com.proov.proov.presentation.crew.impl.create.CrewCreateRoute
 import com.proov.proov.presentation.crew.impl.detail.CrewDetailRoute
 import com.proov.proov.presentation.crew.impl.detail.member.CrewMemberRoute
@@ -41,6 +42,7 @@ fun EntryProviderScope<NavKey>.crewEntries(
             navigateToPromiseVerification = { promiseId ->
                 navigator.navigateToCrewPromiseVerification(key.crewId, promiseId)
             },
+            navigateToVerificationDetail = navigator::navigateToCrewPromiseVerificationDetail,
             navigateToMember = navigator::navigateToCrewMember,
             navigateToPromiseCreate = navigator::navigateToCrewPromiseCreate,
             // 상세 화면들이 쌓인 모임 탭을 루트까지 되돌려 모임 목록으로 돌아간다

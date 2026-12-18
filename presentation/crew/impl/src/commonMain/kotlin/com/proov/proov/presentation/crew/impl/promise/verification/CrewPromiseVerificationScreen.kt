@@ -57,7 +57,7 @@ import kotlin.time.Clock
 @Composable
 internal fun CrewPromiseVerificationRoute(
     navigateUp: () -> Unit,
-    navigateToMyVerification: () -> Unit,
+    navigateToMyVerification: (String) -> Unit,
     navigateToCrew: () -> Unit,
     viewModel: CrewPromiseVerificationViewModel = metroViewModel(),
 ) {
@@ -82,7 +82,7 @@ internal fun CrewPromiseVerificationRoute(
     if (completed != null) {
         CrewPromiseVerificationCompleteScreen(
             completed = completed,
-            navigateToMyVerification = navigateToMyVerification,
+            navigateToMyVerification = { navigateToMyVerification(completed.verificationId) },
             navigateToCrew = navigateToCrew,
             onExitClick = navigateUp,
         )
@@ -150,7 +150,7 @@ private fun CrewPromiseVerificationScreen(
             )
 
             CrewPromiseVerificationCamera(
-                imageUri = uiState.imageUri,
+                image = uiState.imageUri,
                 onClick = { isImageSourceSheetVisible = true },
             )
 

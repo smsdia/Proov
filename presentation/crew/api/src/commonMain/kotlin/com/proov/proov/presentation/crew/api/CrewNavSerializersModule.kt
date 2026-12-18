@@ -18,5 +18,6 @@ val CrewNavSerializersModule = SerializersModule {
         subclass(CrewPromiseReminder::class)
         subclass(CrewPromiseEdit::class)
         subclass(CrewPromiseVerification::class)
+        subclass(CrewPromiseVerificationDetail::class)
     }
 }

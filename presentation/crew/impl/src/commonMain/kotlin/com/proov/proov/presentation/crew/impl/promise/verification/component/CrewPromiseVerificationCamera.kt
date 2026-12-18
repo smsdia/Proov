@@ -26,16 +26,20 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_verificatio
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_photo_title
 
 /**
- * 인증 사진 영역. 사진이 없으면 안내 칸을, 있으면 [imageUri]의 사진을 보여 주고 어느 쪽이든 누르면 [onClick]을 호출한다.
+ * 인증 사진 영역. 사진이 없으면 안내 칸을, 있으면 [image]의 사진을 보여 준다.
+ * 인증 화면처럼 사진을 고를 수 있으면 [onClick]을 넘기고, 인증 상세처럼 보기만 하면 생략한다.
  *
- * @param imageUri 촬영하거나 앨범에서 고른 사진. 아직 고르지 않았으면 `null`.
+ * @param image 보여 줄 사진의 uri 또는 url. 아직 고르지 않았으면 `null`.
+ * @param onClick 사진 영역을 눌렀을 때 호출된다. `null`이면 누를 수 없다.
  */
 @Composable
 internal fun CrewPromiseVerificationCamera(
-    imageUri: String?,
-    onClick: () -> Unit,
+    image: String?,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
+    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+
     Column(
         modifier = modifier
             .fillMaxWidth(),
@@ -47,7 +51,7 @@ internal fun CrewPromiseVerificationCamera(
             color = Proov.colors.neutral.n700,
         )
 
-        if (imageUri == null) {
+        if (image == null) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -61,7 +65,7 @@ internal fun CrewPromiseVerificationCamera(
                         color = Proov.colors.neutral.n150,
                         shape = RoundedCornerShape(12.dp),
                     )
-                    .clickable(onClick = onClick)
+                    .then(clickableModifier)
                     .padding(vertical = 15.dp, horizontal = 20.dp),
             ) {
                 Text(
@@ -73,14 +77,14 @@ internal fun CrewPromiseVerificationCamera(
             }
         } else {
             AsyncImage(
-                model = imageUri,
+                model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(320f / 213f)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onClick),
+                    .then(clickableModifier),
             )
         }
     }
@@ -91,7 +95,7 @@ internal fun CrewPromiseVerificationCamera(
 private fun CrewPromiseVerificationCameraPreview() {
     ProovTheme {
         CrewPromiseVerificationCamera(
-            imageUri = null,
+            image = null,
             onClick = {},
         )
     }

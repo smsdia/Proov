@@ -2,6 +2,7 @@ package com.proov.proov.presentation.crew.impl.promise.detail.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -172,10 +173,15 @@ private fun CrewPromiseDetailInfoTabInfoItem(
     }
 }
 
-/** 인증 내역 탭. [verifications]를 최신순으로 받은 그대로 한 건씩 보여 준다. 높이가 정해진 곳에 놓아야 한다. */
+/**
+ * 인증 내역 탭. [verifications]를 최신순으로 받은 그대로 한 건씩 보여 준다. 높이가 정해진 곳에 놓아야 한다.
+ *
+ * @param onClickVerification 인증 한 건을 눌렀을 때 그 인증 id로 호출된다.
+ */
 @Composable
 internal fun CrewPromiseDetailInfoTabVerificationContent(
     verifications: ImmutableList<CrewPromiseDetailVerificationUiModel>,
+    onClickVerification: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (verifications.isEmpty()) {
@@ -190,7 +196,10 @@ internal fun CrewPromiseDetailInfoTabVerificationContent(
         modifier = modifier.fillMaxWidth(),
     ) {
         items(items = verifications, key = { it.verificationId }) { verification ->
-            CrewPromiseDetailInfoTabVerificationItem(verification = verification)
+            CrewPromiseDetailInfoTabVerificationItem(
+                verification = verification,
+                onClick = { onClickVerification(verification.verificationId) },
+            )
         }
     }
 }
@@ -198,11 +207,13 @@ internal fun CrewPromiseDetailInfoTabVerificationContent(
 @Composable
 private fun CrewPromiseDetailInfoTabVerificationItem(
     verification: CrewPromiseDetailVerificationUiModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .background(color = Proov.colors.neutral.n0),
     ) {
         Row(
@@ -245,17 +256,15 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
             )
         }
 
-        if (verification.verificationImageUrl != null) {
-            AsyncImage(
-                model = verification.verificationImageUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(125f / 86f)
-                    .clip(RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop,
-            )
-        }
+        AsyncImage(
+            model = verification.verificationImageUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(125f / 86f)
+                .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop,
+        )
 
         Spacer(modifier = Modifier.height(3.dp))
 
@@ -374,7 +383,7 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
                         isMe = true,
                         verificationDate = "11월 9일(월) 오전 8:12",
                         verificationContent = "오늘도 30분 읽었어요",
-                        verificationImageUrl = null,
+                        verificationImageUrl = "",
                         cheerType = CrewCheerType.GREAT,
                     ),
                     CrewPromiseDetailVerificationUiModel(
@@ -384,10 +393,11 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
                         isMe = false,
                         verificationDate = "11월 8일(일) 오후 9:40",
                         verificationContent = null,
-                        verificationImageUrl = null,
+                        verificationImageUrl = "",
                         cheerType = CrewCheerType.GREAT,
                     ),
                 ),
+                onClickVerification = {},
                 modifier = Modifier.height(300.dp),
             )
 

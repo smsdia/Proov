@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalTime
 /**
  * 인증 완료 화면의 요약 카드가 그리는 값. 인증 등록이 끝난 뒤에만 만든다.
  *
+ * @property verificationId 방금 등록한 인증의 id. 내 인증 보러 가기에서 인증 상세를 열 때 쓴다.
  * @property verifiedTime 인증을 등록한 오늘의 시각.
  * @property todayVerifiedCount 이번 인증을 포함해 오늘 인증한 횟수.
  * @property dailyGoalCount 하루에 인증해야 하는 횟수.
@@ -14,6 +15,7 @@ import kotlinx.datetime.LocalTime
  */
 @Immutable
 internal data class CrewPromiseVerificationCompleteUiModel(
+    val verificationId: String,
     val verifiedTime: LocalTime,
     val todayVerifiedCount: Int,
     val dailyGoalCount: Int,
@@ -26,6 +28,7 @@ internal data class CrewPromiseVerificationCompleteUiModel(
         fun fake(
             verifiedTime: LocalTime,
         ): CrewPromiseVerificationCompleteUiModel = CrewPromiseVerificationCompleteUiModel(
+            verificationId = "1",
             verifiedTime = verifiedTime,
             todayVerifiedCount = 2,
             dailyGoalCount = 2,

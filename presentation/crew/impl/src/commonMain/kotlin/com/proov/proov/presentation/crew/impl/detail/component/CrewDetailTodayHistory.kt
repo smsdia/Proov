@@ -2,6 +2,7 @@ package com.proov.proov.presentation.crew.impl.detail.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +32,15 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_today_histor
 private const val CARD_WIDTH_FRACTION = 0.26f
 private val CardShape = RoundedCornerShape(12.dp)
 
-/** 오늘 올라온 인증 사진을 가로로 나열하는 영역. */
+/**
+ * 오늘 올라온 인증 사진을 가로로 나열하는 영역.
+ *
+ * @param onClickHistory 인증 사진을 눌렀을 때 그 인증 id로 호출된다.
+ */
 @Composable
 internal fun CrewDetailTodayHistory(
     histories: ImmutableList<CrewTodayHistoryUiModel>,
+    onClickHistory: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -51,9 +57,10 @@ internal fun CrewDetailTodayHistory(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(items = histories, key = { it.historyId }) { history ->
+            items(items = histories, key = { it.verificationId }) { history ->
                 CrewDetailTodayHistoryCard(
                     imageUrl = history.imageUrl,
+                    onClick = { onClickHistory(history.verificationId) },
                     modifier = Modifier.fillParentMaxWidth(CARD_WIDTH_FRACTION),
                 )
             }
@@ -64,12 +71,14 @@ internal fun CrewDetailTodayHistory(
 @Composable
 private fun CrewDetailTodayHistoryCard(
     imageUrl: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
             .aspectRatio(85f / 104f)
             .clip(CardShape)
+            .clickable(onClick = onClick)
             .background(
                 color = Proov.colors.neutral.n0,
                 shape = CardShape
@@ -93,6 +102,9 @@ private fun CrewDetailTodayHistoryCard(
 @Composable
 private fun CrewDetailTodayHistoryPreview() {
     ProovTheme {
-        CrewDetailTodayHistory(histories = CrewTodayHistoryUiModel.fakes())
+        CrewDetailTodayHistory(
+            histories = CrewTodayHistoryUiModel.fakes(),
+            onClickHistory = {},
+        )
     }
 }

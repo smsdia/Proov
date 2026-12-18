@@ -50,6 +50,9 @@ internal sealed interface CrewDetailAction {
 
     data class PromiseClick(val promiseId: String) : CrewDetailAction
 
+    /** 오늘의 인증 내역에서 [verificationId] 인증 사진을 눌렀을 때. */
+    data class TodayHistoryClick(val verificationId: String) : CrewDetailAction
+
     data object CrewPromiseCreateClick : CrewDetailAction
 
     data class VerifyClick(val promiseId: String) : CrewDetailAction
