@@ -10,13 +10,13 @@ class SignupUiStateTest {
         fun error(
             text: String,
             duplicated: String? = null,
-        ) = SignupUiState(name = TextFieldState(text), duplicatedName = duplicated).nameError
+        ) = SignupUiState(nickname = TextFieldState(text), duplicatedNickname = duplicated).nicknameError
 
-        assertEquals(SignupNameError.TOO_SHORT, error("   "))
+        assertEquals(SignupNicknameError.TOO_SHORT, error("   "))
         assertEquals(null, error("루부"))
         assertEquals(null, error("a".repeat(15)))
-        assertEquals(SignupNameError.TOO_LONG, error("a".repeat(16)))
-        assertEquals(SignupNameError.DUPLICATED, error(" 루부 ", duplicated = "루부"))
+        assertEquals(SignupNicknameError.TOO_LONG, error("a".repeat(16)))
+        assertEquals(SignupNicknameError.DUPLICATED, error(" 루부 ", duplicated = "루부"))
         assertEquals(null, error("루부2", duplicated = "루부"))
     }
 }

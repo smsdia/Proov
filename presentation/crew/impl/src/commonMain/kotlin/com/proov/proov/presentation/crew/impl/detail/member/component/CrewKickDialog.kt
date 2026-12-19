@@ -21,17 +21,17 @@ import proov.presentation.crew.impl.generated.resources.crew_member_kick_descrip
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_title
 
 /**
- * [memberName] 멤버를 내보낼지 확인하는 다이얼로그. 안내 문구에서 멤버 이름만 굵게 보여 준다.
+ * [nickname] 멤버를 내보낼지 확인하는 다이얼로그. 안내 문구에서 닉네임만 굵게 보여 준다.
  * 내보내기는 [onConfirm], 취소와 바깥 터치는 [onDismiss]로 전달한다.
  */
 @Composable
 internal fun CrewKickDialog(
-    memberName: String,
+    nickname: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val message = stringResource(Res.string.crew_member_kick_description, memberName)
+    val message = stringResource(Res.string.crew_member_kick_description, nickname)
 
     ProovDialog(
         title = stringResource(Res.string.crew_member_kick_title),
@@ -42,7 +42,7 @@ internal fun CrewKickDialog(
         ),
         onDismissRequest = onDismiss,
         modifier = modifier,
-        description = message.boldFirst(memberName),
+        description = message.boldFirst(nickname),
         cancelAction = ProovCancelAction(
             text = stringResource(Res.string.crew_member_kick_cancel),
             onClick = onDismiss,
@@ -68,7 +68,7 @@ private fun String.boldFirst(
 private fun CrewKickDialogPreview() {
     ProovTheme {
         CrewKickDialog(
-            memberName = "가나디 안경 빡빡빡 닦아주기",
+            nickname = "가나디 안경 빡빡빡 닦아주기",
             onConfirm = {},
             onDismiss = {},
         )

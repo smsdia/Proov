@@ -80,8 +80,31 @@ class NavigatorTest {
 
         assertEquals(listOf<NavKey>(Splash), state.topLevelStack.toList())
         assertEquals(Splash, state.startKey)
+        assertEquals(listOf<NavKey>(Splash), state.subStacks.getValue(Splash).toList())
+        assertEquals(emptyList(), state.subStacks.getValue(TabA).toList())
+        assertEquals(emptyList(), state.subStacks.getValue(TabB).toList())
+    }
+
+    @Test
+    fun navigateAndClear로_비워진_탭에_다시_들어가면_루트부터_새로_시작한다() {
+        navigator.navigate(DetailA)
+        navigator.navigate(TabB)
+        navigator.navigateAndClear(Splash)
+
+        navigator.navigateAndClear(TabA)
+        assertEquals(listOf<NavKey>(TabA), state.currentSubStack.toList())
+
+        navigator.navigate(TabB)
+        assertEquals(TabB, state.currentKey)
+        assertEquals(listOf<NavKey>(TabB), state.currentSubStack.toList())
+    }
+
+    @Test
+    fun navigateAndClear는_새_시작_탭의_루트_위만_비운다() {
+        navigator.navigate(DetailA)
+        navigator.navigateAndClear(TabA)
+
         assertEquals(listOf<NavKey>(TabA), state.subStacks.getValue(TabA).toList())
-        assertEquals(listOf<NavKey>(TabB), state.subStacks.getValue(TabB).toList())
     }
 
     @Test

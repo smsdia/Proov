@@ -15,9 +15,13 @@ fun interface CameraCapturer {
  *
  * @param onCaptured 찍은 사진의 위치. Android는 `content://` Uri, iOS는 임시 폴더에 저장한 `file://` 경로이며 Coil이 바로 읽을 수 있다.
  * @param onPermissionDenied 권한을 거부했거나 이전에 거부해 시스템이 더 묻지 않을 때의 동작. 설정 화면 안내에 쓴다.
+ * @param maxSizeBytes 받을 수 있는 사진 파일의 최대 크기(바이트). `null`이면 크기를 검사하지 않는다.
+ * @param onSizeExceeded 찍은 사진이 [maxSizeBytes]보다 클 때의 동작. 이때는 [onCaptured]를 호출하지 않는다.
  */
 @Composable
 expect fun rememberCameraCapturer(
     onCaptured: (String) -> Unit,
     onPermissionDenied: () -> Unit,
+    maxSizeBytes: Long? = null,
+    onSizeExceeded: () -> Unit = {},
 ): CameraCapturer

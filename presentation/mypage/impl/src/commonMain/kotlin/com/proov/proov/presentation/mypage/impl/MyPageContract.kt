@@ -1,0 +1,29 @@
+package com.proov.proov.presentation.mypage.impl
+
+import androidx.compose.runtime.Immutable
+import com.proov.proov.presentation.mypage.impl.model.MyPageMenu
+import com.proov.proov.presentation.mypage.impl.model.MyPageUserUiModel
+
+/**
+ * 마이페이지 화면이 그리는 값.
+ *
+ * @property appVersion 하단에 보여 줄 앱 버전.
+ */
+@Immutable
+internal data class MyPageUiState(val user: MyPageUserUiModel = MyPageUserUiModel(), val appVersion: String = "")
+
+/** 마이페이지 화면에서 Route로 올라가는 사용자 입력. */
+internal sealed interface MyPageAction {
+    data object EditClick : MyPageAction
+
+    /** 메뉴 카드에서 [menu]를 눌렀을 때. */
+    data class MenuClick(val menu: MyPageMenu) : MyPageAction
+
+    data object LogoutConfirm : MyPageAction
+
+    data object LogoutDialogDismiss : MyPageAction
+
+    data object PrivacyPolicyClick : MyPageAction
+
+    data object TermsOfServiceClick : MyPageAction
+}

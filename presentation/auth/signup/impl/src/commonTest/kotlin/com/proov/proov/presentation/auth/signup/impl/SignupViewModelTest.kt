@@ -12,4 +12,14 @@ class SignupViewModelTest {
 
         assertEquals("content://media/1", viewModel.uiState.value.imageUrl)
     }
+
+    @Test
+    fun `기본 이미지를 고르면 사진을 지운다`() {
+        val viewModel = SignupViewModel()
+        viewModel.changeImage("content://media/1")
+
+        viewModel.clearImage()
+
+        assertEquals("", viewModel.uiState.value.imageUrl)
+    }
 }

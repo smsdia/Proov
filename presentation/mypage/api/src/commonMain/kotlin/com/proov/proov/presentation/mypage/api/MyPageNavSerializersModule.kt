@@ -9,5 +9,8 @@ import kotlinx.serialization.modules.subclass
 val MyPageNavSerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
         subclass(MyPage::class)
+        subclass(MyPageProfileEdit::class)
+        subclass(MyPageAlarmSetting::class)
+        subclass(MyPageWithdraw::class)
     }
 }

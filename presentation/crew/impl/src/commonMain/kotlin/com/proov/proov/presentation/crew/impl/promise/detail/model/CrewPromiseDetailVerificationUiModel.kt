@@ -11,13 +11,13 @@ import kotlinx.collections.immutable.persistentListOf
  * @property verificationDate 서버가 내려 주는 인증 일시 문구.
  * @property verificationContent 글로 남긴 인증. 사진만 올렸으면 `null`이다.
  * @property verificationImageUrl 인증 사진. 인증에는 사진이 항상 있다.
- * @property isMe 인증한 사람이 화면을 보는 사용자인지 여부. 이름 뒤에 `(나)`를 붙인다.
+ * @property isMe 인증한 사람이 화면을 보는 사용자인지 여부. 닉네임 뒤에 `(나)`를 붙인다.
  */
 @Immutable
 internal data class CrewPromiseDetailVerificationUiModel(
     val verificationId: String,
     val profileImageUrl: String?,
-    val profileName: String,
+    val nickname: String,
     val isMe: Boolean,
     val verificationDate: String,
     val verificationContent: String?,
@@ -31,7 +31,7 @@ internal data class CrewPromiseDetailVerificationUiModel(
             CrewPromiseDetailVerificationUiModel(
                 verificationId = "1",
                 profileImageUrl = null,
-                profileName = "달리는 판다",
+                nickname = "달리는 판다",
                 isMe = true,
                 verificationDate = "11월 9일(월) 오전 8:12",
                 verificationContent = "오늘도 30분 읽었어요",
@@ -41,7 +41,7 @@ internal data class CrewPromiseDetailVerificationUiModel(
             CrewPromiseDetailVerificationUiModel(
                 verificationId = "2",
                 profileImageUrl = null,
-                profileName = "느긋한 거북",
+                nickname = "느긋한 거북",
                 isMe = false,
                 verificationDate = "11월 8일(일) 오후 9:40",
                 verificationContent = "책 한 챕터 완료",

@@ -79,7 +79,7 @@ private fun CrewPromiseVerificationDetailScreen(
                 .padding(top = 12.dp, bottom = 20.dp),
         ) {
             CrewPromiseVerificationUserInfo(
-                userName = detail.userName,
+                nickname = detail.nickname,
                 isMe = detail.isMe,
                 promiseDate = detail.promiseDate,
                 promiseName = detail.promiseName,

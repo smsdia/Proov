@@ -47,6 +47,7 @@ When `XxxUiState` is the only type (no side effect, and actions are lambdas), ke
 - Lists in `UiState` use `ImmutableList` so the screen can skip recomposition (see [compose-performance](../conventions/compose-performance.md)).
 - Business state that must survive configuration change or process death belongs in `UiState`, not in `ScreenState`. UI-only input that must survive it (mainly form fields) follows the saving rule in [ScreenState](#screenstate-ui-only-state).
 - Name an image source by where it comes from: `xxxUri` for a local resource the app reads itself (photo picker, file), `xxxUrl` for one the server provides. An image that is uploaded and then returned by the server becomes `xxxUrl` at that point.
+- Name a user's display name `nickname` (`nextLeaderNickname` when a role qualifies it), never `userName`, `profileName`, or `memberName`. Keep `name` only for values that are not a person (crew name) and for shared code that takes both, such as `CrewInfoItem(name = ...)` and the `NameValidation` rule in `core:common`.
 
 ## Side effects
 
