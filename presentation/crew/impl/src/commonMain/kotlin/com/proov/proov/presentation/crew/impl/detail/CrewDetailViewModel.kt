@@ -87,7 +87,7 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
         inviteCode = crew?.inviteCode.orEmpty(),
         isViewerLeader = isViewerLeader,
         shareMenuItems = CrewShareMenuItem.visibleItems(isViewerLeader, crew?.memberCount ?: 0),
-        leaveSummary = CrewLeaveSummaryUiModel.fake(nextLeaderName = "달리는 판다".takeIf { isViewerLeader }),
+        leaveSummary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = "달리는 판다".takeIf { isViewerLeader }),
         todayHistories = CrewTodayHistoryUiModel.fakes(),
         selectedFilter = filter,
         promiseCounts = persistentMapOf(

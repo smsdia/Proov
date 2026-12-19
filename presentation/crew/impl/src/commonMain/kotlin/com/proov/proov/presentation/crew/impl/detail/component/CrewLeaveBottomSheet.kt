@@ -150,7 +150,7 @@ private fun CrewLeaveSummary(
     summary: CrewLeaveSummaryUiModel,
     modifier: Modifier = Modifier,
 ) {
-    val nextLeaderName = summary.nextLeaderName
+    val nextLeaderNickname = summary.nextLeaderNickname
 
     Column(
         modifier = modifier
@@ -168,11 +168,11 @@ private fun CrewLeaveSummary(
                 )
             )
             add(stringResource(Res.string.crew_detail_leave_summary_cheers, summary.cheerCount))
-            if (nextLeaderName == null) {
+            if (nextLeaderNickname == null) {
                 add(stringResource(Res.string.crew_detail_leave_summary_irreversible))
             } else {
                 add(stringResource(Res.string.crew_detail_leave_summary_irreversible_continued))
-                add(stringResource(Res.string.crew_detail_leave_summary_next_leader, nextLeaderName))
+                add(stringResource(Res.string.crew_detail_leave_summary_next_leader, nextLeaderNickname))
             }
         }
 
@@ -192,7 +192,7 @@ private fun CrewLeaveContentPreview() {
     ProovTheme {
         CrewLeaveContent(
             crewName = "백엔드 취준방",
-            summary = CrewLeaveSummaryUiModel.fake(nextLeaderName = "달리는 판다"),
+            summary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = "달리는 판다"),
             isChecked = false,
             onToggleCheck = {},
             onConfirm = {},
@@ -208,7 +208,7 @@ private fun CrewLeaveContentCheckedPreview() {
     ProovTheme {
         CrewLeaveContent(
             crewName = "백엔드 취준방",
-            summary = CrewLeaveSummaryUiModel.fake(nextLeaderName = null),
+            summary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = null),
             isChecked = true,
             onToggleCheck = {},
             onConfirm = {},

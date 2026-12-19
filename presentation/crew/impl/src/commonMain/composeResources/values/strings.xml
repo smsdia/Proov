@@ -204,7 +204,7 @@
     <string name="crew_promise_detail_stat_count">%1$d회</string>
     <string name="crew_promise_detail_stat_days">%1$d일</string>
     <string name="crew_promise_detail_info_status">현재 상태</string>
-    <string name="crew_promise_detail_verification_name_me">%1$s(나)</string>
+    <string name="crew_promise_detail_verification_nickname_me">%1$s(나)</string>
     <string name="crew_promise_verification_today_progress">%1$s, 오늘 %2$d번 중 %3$d번 인증</string>
     <string name="crew_promise_verification_photo_title">사진 촬영</string>
     <string name="crew_promise_verification_photo_placeholder">클릭하여 사진을 촬영하세요.</string>
@@ -229,7 +229,7 @@
     <string name="crew_promise_verification_complete_my_verification_action">내 인증 보러 가기</string>
     <string name="crew_promise_verification_complete_crew_action">모임에서 보기</string>
     <string name="crew_promise_verification_complete_exit_action">나가기</string>
-    <string name="crew_promise_verification_detail_name_me">%1$s(나)</string>
+    <string name="crew_promise_verification_detail_nickname_me">%1$s(나)</string>
     <string name="crew_promise_verification_detail_uploaded_promise">%1$s에 올린 %2$s</string>
     <string name="crew_promise_verification_detail_cheer_title">받은 응원</string>
     <string name="crew_promise_verification_detail_cheer_count">%1$d개</string>

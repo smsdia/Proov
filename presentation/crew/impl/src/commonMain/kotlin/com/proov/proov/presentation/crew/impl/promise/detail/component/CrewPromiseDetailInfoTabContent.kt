@@ -60,7 +60,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_detail_chee
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_info_status
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_stat_count
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_empty_title
-import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_name_me
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_nickname_me
 
 private val CardShape = RoundedCornerShape(12.dp)
 
@@ -237,9 +237,9 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
 
             Text(
                 text = if (verification.isMe) {
-                    stringResource(Res.string.crew_promise_detail_verification_name_me, verification.profileName)
+                    stringResource(Res.string.crew_promise_detail_verification_nickname_me, verification.nickname)
                 } else {
-                    verification.profileName
+                    verification.nickname
                 },
                 style = Proov.typography.title.t18,
                 color = Proov.colors.neutral.n900,
@@ -379,7 +379,7 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
                     CrewPromiseDetailVerificationUiModel(
                         verificationId = "1",
                         profileImageUrl = null,
-                        profileName = "달리는 판다",
+                        nickname = "달리는 판다",
                         isMe = true,
                         verificationDate = "11월 9일(월) 오전 8:12",
                         verificationContent = "오늘도 30분 읽었어요",
@@ -389,7 +389,7 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
                     CrewPromiseDetailVerificationUiModel(
                         verificationId = "2",
                         profileImageUrl = null,
-                        profileName = "느긋한 거북",
+                        nickname = "느긋한 거북",
                         isMe = false,
                         verificationDate = "11월 8일(일) 오후 9:40",
                         verificationContent = null,

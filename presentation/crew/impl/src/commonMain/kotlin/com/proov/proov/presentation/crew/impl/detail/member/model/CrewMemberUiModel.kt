@@ -8,7 +8,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Immutable
 internal data class CrewMemberUiModel(
     val memberId: String = "",
-    val name: String = "",
+    val nickname: String = "",
     val imageUrl: String = "",
     val isLeader: Boolean = false,
     val isMe: Boolean = false,
@@ -16,12 +16,12 @@ internal data class CrewMemberUiModel(
     companion object {
         // TODO: 서버 연동 시 모임 상세의 구성원 목록으로 교체하고 제거
         /** 서버 연동 전 화면 확인에 쓰는 임시 모임장. 화면을 보는 사용자 본인이다. */
-        fun fakeLeader() = CrewMemberUiModel(memberId = "m1", name = "성실한 분홍색 수달", isLeader = true, isMe = true)
+        fun fakeLeader() = CrewMemberUiModel(memberId = "m1", nickname = "성실한 분홍색 수달", isLeader = true, isMe = true)
 
         /** 서버 연동 전 화면 확인에 쓰는 임시 일반 멤버 목록. */
         fun fakeMembers(): ImmutableList<CrewMemberUiModel> = persistentListOf(
-            CrewMemberUiModel(memberId = "m2", name = "가나디 안경 빡빡빡 닦아주기"),
-            CrewMemberUiModel(memberId = "m3", name = "달리는 판다"),
+            CrewMemberUiModel(memberId = "m2", nickname = "가나디 안경 빡빡빡 닦아주기"),
+            CrewMemberUiModel(memberId = "m3", nickname = "달리는 판다"),
         )
     }
 }

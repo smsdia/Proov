@@ -21,14 +21,14 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_image_picker
 import proov.presentation.crew.impl.generated.resources.Res
-import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_name_me
+import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_nickname_me
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_uploaded_promise
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
-/** 인증 상세 상단의 인증자 정보. [isMe]가 참이면 이름 뒤에 `(나)`를 붙인다. */
+/** 인증 상세 상단의 인증자 정보. [isMe]가 참이면 닉네임 뒤에 `(나)`를 붙인다. */
 @Composable
 internal fun CrewPromiseVerificationUserInfo(
-    userName: String,
+    nickname: String,
     isMe: Boolean,
     promiseDate: String,
     promiseName: String,
@@ -62,9 +62,9 @@ internal fun CrewPromiseVerificationUserInfo(
         ) {
             Text(
                 text = if (isMe) {
-                    stringResource(Res.string.crew_promise_verification_detail_name_me, userName)
+                    stringResource(Res.string.crew_promise_verification_detail_nickname_me, nickname)
                 } else {
-                    userName
+                    nickname
                 },
                 style = Proov.typography.label.l16,
                 color = Proov.colors.neutral.n900,
@@ -88,7 +88,7 @@ internal fun CrewPromiseVerificationUserInfo(
 private fun CrewPromiseVerificationUserInfoPreview() {
     ProovTheme {
         CrewPromiseVerificationUserInfo(
-            userName = "성실한 수달",
+            nickname = "성실한 수달",
             isMe = true,
             promiseDate = "12월 18일",
             promiseName = "매일 아침 6시 기상",

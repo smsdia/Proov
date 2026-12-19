@@ -121,7 +121,7 @@ private fun CrewMemberScreen(
 
     uiState.kickTarget?.let { target ->
         CrewKickDialog(
-            memberName = target.name,
+            nickname = target.nickname,
             onConfirm = { onAction(CrewMemberAction.KickConfirm) },
             onDismiss = { onAction(CrewMemberAction.KickDismiss) },
         )
@@ -208,7 +208,7 @@ private fun CrewMemberItem(
 ) {
     CrewInfoItem(
         imageUrl = member.imageUrl,
-        name = member.name,
+        name = member.nickname,
         description = when {
             member.isMe && member.isLeader -> stringResource(Res.string.crew_member_me_leader)
             member.isMe -> stringResource(Res.string.crew_member_me)
