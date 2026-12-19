@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
+            implementation(projects.core.trigger)
             implementation(projects.presentation.auth.signup.api)
             implementation(projects.presentation.crew.api)
 

@@ -22,4 +22,9 @@ class SignupViewModel : ViewModel() {
     ) {
         uiStateFlow.update { it.copy(imageUrl = imageUrl) }
     }
+
+    /** 고른 사진을 지워 기본 마스코트로 되돌린다. */
+    internal fun clearImage() {
+        uiStateFlow.update { it.copy(imageUrl = "") }
+    }
 }
