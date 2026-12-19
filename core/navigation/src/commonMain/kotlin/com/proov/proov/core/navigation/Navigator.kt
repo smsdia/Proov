@@ -20,6 +20,7 @@ class Navigator(val state: NavigationState) {
 
     /**
      * 모든 백스택을 비우고 [key]를 새 시작점으로 삼는다. 뒤로 가도 이전 화면으로 돌아오지 않는다.
+     * 다른 탭은 루트까지 비워 그 탭의 ViewModel이 정리되고, 다음에 들어갈 때 새로 만들어진다.
      * 스플래시에서 홈으로 가거나 로그아웃으로 로그인에 돌아가는 경우에 쓴다.
      *
      * @param key [NavigationState.topLevelKeys]에 등록된 키여야 한다.
@@ -28,14 +29,14 @@ class Navigator(val state: NavigationState) {
         key: NavKey,
     ) {
         require(key in state.topLevelKeys) { "$key 는 최상위 키로 등록되어 있지 않다" }
-        // 루트만 남겨 두므로 비활성 스택의 ViewModel은 살아 있다. 메모리가 문제되면 스택을 비우고 진입 시 다시 채운다
-        state.subStacks.values.forEach { stack ->
-            if (stack.size > 1) stack.subList(1, stack.size).clear()
+        state.subStacks.forEach { (topLevelKey, stack) ->
+            if (topLevelKey == key) stack.trimToRoot() else stack.clear()
         }
         state.topLevelStack.apply {
             clear()
             add(key)
         }
+        state.currentSubStack.fillRootIfEmpty(key)
     }
 
     /** 시작 키의 루트에서는 아무 일도 하지 않는다. 이전 화면이 없으면 시스템이 앱을 종료한다. */
@@ -64,11 +65,21 @@ class Navigator(val state: NavigationState) {
             if (key == state.startKey) clear() else remove(key)
             add(key)
         }
+        state.currentSubStack.fillRootIfEmpty(key)
     }
 
     private fun popToRoot() {
-        state.currentSubStack.run {
-            if (size > 1) subList(1, size).clear()
-        }
+        state.currentSubStack.trimToRoot()
+    }
+
+    private fun MutableList<NavKey>.trimToRoot() {
+        if (size > 1) subList(1, size).clear()
+    }
+
+    /** [navigateAndClear]로 비워진 탭에 다시 들어갈 때 루트를 채운다. */
+    private fun MutableList<NavKey>.fillRootIfEmpty(
+        root: NavKey,
+    ) {
+        if (isEmpty()) add(root)
     }
 }

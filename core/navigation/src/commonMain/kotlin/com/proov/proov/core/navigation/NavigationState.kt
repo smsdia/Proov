@@ -19,7 +19,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
  * 백스택을 탭 단위로 나눠 가지는 네비게이션 상태이다.
  *
  * @param topLevelStack 방문한 최상위 키의 순서. 첫 요소가 [startKey]이다.
- * @param subStacks 최상위 키별 백스택. 첫 요소는 항상 그 키 자신이다.
+ * @param subStacks 최상위 키별 백스택. 첫 요소는 그 키 자신이고, [Navigator.navigateAndClear]로 비워진 탭은 다시 들어갈 때까지 비어 있다.
  */
 class NavigationState(val topLevelStack: NavBackStack<NavKey>, val subStacks: Map<NavKey, NavBackStack<NavKey>>) {
     /** 현재 시작점인 최상위 키. 이 키의 루트에서 뒤로 가면 앱이 종료되며, [Navigator.navigateAndClear]로 바뀐다. */
