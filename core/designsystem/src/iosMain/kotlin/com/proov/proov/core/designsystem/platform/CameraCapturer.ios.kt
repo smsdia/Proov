@@ -10,6 +10,7 @@ import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
+import platform.Foundation.NSData
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
@@ -29,11 +30,21 @@ import platform.darwin.dispatch_get_main_queue
 actual fun rememberCameraCapturer(
     onCaptured: (String) -> Unit,
     onPermissionDenied: () -> Unit,
+    maxSizeBytes: Long?,
+    onSizeExceeded: () -> Unit,
 ): CameraCapturer {
     val currentOnCaptured by rememberUpdatedState(onCaptured)
     val currentOnPermissionDenied by rememberUpdatedState(onPermissionDenied)
+    val currentOnSizeExceeded by rememberUpdatedState(onSizeExceeded)
+    val currentMaxSizeBytes by rememberUpdatedState(maxSizeBytes)
     // UIImagePickerController는 delegate를 약한 참조로 들고 있어 컴포지션이 강하게 붙들어야 한다
-    val delegate = remember { CameraDelegate { currentOnCaptured(it) } }
+    val delegate = remember {
+        CameraDelegate(
+            maxSizeBytes = { currentMaxSizeBytes },
+            onCaptured = { currentOnCaptured(it) },
+            onSizeExceeded = { currentOnSizeExceeded() },
+        )
+    }
     return remember(delegate) {
         CameraCapturer {
             when (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) {
@@ -65,8 +76,11 @@ private fun presentCamera(
     topViewController()?.presentViewController(picker, animated = true, completion = null)
 }
 
-private class CameraDelegate(private val onCaptured: (String) -> Unit) :
-    NSObject(),
+private class CameraDelegate(
+    private val maxSizeBytes: () -> Long?,
+    private val onCaptured: (String) -> Unit,
+    private val onSizeExceeded: () -> Unit,
+) : NSObject(),
     UIImagePickerControllerDelegateProtocol,
     UINavigationControllerDelegateProtocol {
     override fun imagePickerController(
@@ -75,7 +89,13 @@ private class CameraDelegate(private val onCaptured: (String) -> Unit) :
     ) {
         picker.dismissViewControllerAnimated(true, completion = null)
         val image = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage ?: return
-        saveToTemporary(image)?.let(onCaptured)
+        val data = UIImageJPEGRepresentation(image, JPEG_QUALITY) ?: return
+        val limit = maxSizeBytes()
+        if (limit != null && data.length.toLong() > limit) {
+            onSizeExceeded()
+            return
+        }
+        saveToTemporary(data)?.let(onCaptured)
     }
 
     override fun imagePickerControllerDidCancel(
@@ -85,9 +105,8 @@ private class CameraDelegate(private val onCaptured: (String) -> Unit) :
     }
 
     private fun saveToTemporary(
-        image: UIImage,
+        data: NSData,
     ): String? {
-        val data = UIImageJPEGRepresentation(image, JPEG_QUALITY) ?: return null
         val target = NSURL.fileURLWithPath(NSTemporaryDirectory() + NSUUID().UUIDString + ".jpg")
         return if (data.writeToURL(target, atomically = true)) target.absoluteString else null
     }

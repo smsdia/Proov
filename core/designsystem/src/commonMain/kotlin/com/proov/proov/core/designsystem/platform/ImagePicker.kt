@@ -12,8 +12,12 @@ fun interface ImagePicker {
  * 사용자가 취소하면 [onPicked]를 호출하지 않는다.
  *
  * @param onPicked 선택한 이미지의 위치. Android는 `content://` Uri, iOS는 임시 폴더로 복사한 `file://` 경로이며 Coil이 바로 읽을 수 있다.
+ * @param maxSizeBytes 받을 수 있는 이미지 파일의 최대 크기(바이트). `null`이면 크기를 검사하지 않는다.
+ * @param onSizeExceeded 고른 이미지가 [maxSizeBytes]보다 클 때의 동작. 이때는 [onPicked]를 호출하지 않는다.
  */
 @Composable
 expect fun rememberImagePicker(
     onPicked: (String) -> Unit,
+    maxSizeBytes: Long? = null,
+    onSizeExceeded: () -> Unit = {},
 ): ImagePicker
