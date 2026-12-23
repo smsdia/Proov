@@ -8,4 +8,7 @@ package com.proov.proov.core.crypto
 enum class SecureKey(val id: String) {
     ACCESS_TOKEN("access_token"),
     REFRESH_TOKEN("refresh_token"),
+
+    /** 자동 로그인 판단용 Refresh Token 만료 시각(ISO-8601). 최초 로그인 기준으로 고정된다. */
+    REFRESH_TOKEN_EXPIRES_AT("refresh_token_expires_at"),
 }
