@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.common.util.NameInputTransformation
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
@@ -57,6 +58,7 @@ import com.proov.proov.presentation.auth.signup.impl.component.SignupProfileImag
 import com.proov.proov.presentation.auth.signup.impl.model.SignupProfileImageSource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -90,7 +92,8 @@ private const val MAX_PROFILE_IMAGE_BYTES = 10L * 1024 * 1024
 @Composable
 internal fun SignupRoute(
     navigateUp: () -> Unit,
-    navigateToCrew: () -> Unit,
+    navigateToCrewCreate: () -> Unit,
+    navigateToLogin: () -> Unit,
     viewModel: SignupViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -112,13 +115,21 @@ internal fun SignupRoute(
     )
     val appSettingsOpener = rememberAppSettingsOpener()
 
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            SignupSideEffect.NavigateToCrewCreate -> navigateToCrewCreate()
+            SignupSideEffect.NavigateToLogin -> navigateToLogin()
+            is SignupSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+        }
+    }
+
     SignupScreen(
         uiState = uiState,
         isPermissionDialogVisible = isPermissionDialogVisible,
         onAction = { action ->
             when (action) {
                 SignupAction.BackClick -> navigateUp()
-                SignupAction.NextClick -> navigateToCrew()
+                SignupAction.NextClick -> viewModel.submit()
                 is SignupAction.ImageSourceSelect -> when (action.source) {
                     SignupProfileImageSource.GALLERY -> imagePicker.launch()
                     SignupProfileImageSource.CAMERA -> cameraCapturer.launch()
