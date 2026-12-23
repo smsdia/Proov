@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,10 +72,12 @@ private fun MyPageProfileImageSourceItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // 아이콘 원본 크기가 달라도 글자가 같은 위치에서 시작하도록 크기를 고정한다
         Icon(
             imageVector = vectorResource(source.icon),
             contentDescription = null,
             tint = Proov.colors.neutral.n900,
+            modifier = Modifier.size(24.dp),
         )
 
         Text(

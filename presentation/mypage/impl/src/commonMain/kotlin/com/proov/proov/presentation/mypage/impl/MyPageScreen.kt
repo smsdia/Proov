@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.navigation.LocalBottomBarInset
@@ -57,6 +58,15 @@ internal fun MyPageRoute(
     val logoutCompletedMessage = stringResource(Res.string.mypage_logout_completed)
     var isLogoutDialogVisible by remember { mutableStateOf(false) }
 
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            MyPageSideEffect.LoggedOut -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Success(logoutCompletedMessage))
+                navigateToLogin()
+            }
+        }
+    }
+
     MyPageScreen(
         uiState = uiState,
         isLogoutDialogVisible = isLogoutDialogVisible,
@@ -73,9 +83,7 @@ internal fun MyPageRoute(
                 }
                 MyPageAction.LogoutConfirm -> {
                     isLogoutDialogVisible = false
-                    // TODO: 서버 연동 시 로그아웃 API를 호출하고 저장된 토큰을 지운 뒤 이동하도록 변경
-                    globalUiEventTrigger.showSnackbar(SnackbarState.Success(logoutCompletedMessage))
-                    navigateToLogin()
+                    viewModel.logout()
                 }
                 MyPageAction.LogoutDialogDismiss -> isLogoutDialogVisible = false
                 // TODO: 약관 문서 확정 후 연결
