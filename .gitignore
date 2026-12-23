@@ -188,3 +188,6 @@ experiments
 
 # Claude Code 개인 설정
 .claude/settings.local.json
+
+# iOS 소셜 로그인 키 (generateIosSecrets가 local.properties로 생성)
+app/iosApp/Configuration/Secrets.xcconfig

@@ -19,6 +19,11 @@ androidx-compose-annotation = "1.12.1"
 androidx-core = "1.19.1"
 androidx-datastore = "1.3.0"
 androidx-lifecycle = "2.11.0"
+# Social login (data:auth androidMain)
+kakao-sdk = "2.26.0"
+androidx-credentials = "1.6.0"
+googleid = "1.2.1"
+androidx-startup = "1.2.0"
 
 # Compose
 composeMultiplatform = "1.12.1"
@@ -64,6 +69,15 @@ ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.r
 ktor-client-contentNegotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
 ktor-serialization-kotlinxJson = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }
+ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
+
+# Social login
+kakao-sdk-user = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakao-sdk" }
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidx-credentials" }
+androidx-credentials-playServicesAuth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidx-credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+androidx-startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "androidx-startup" }
 
 # Kotlinx Serialization
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
@@ -169,6 +183,7 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
 [bundles]
 # core:network commonMain (HttpClient 설정에만 쓰는 구현 의존성)
 ktor-common = [
+    "ktor-client-auth",
     "ktor-client-contentNegotiation",
     "ktor-client-logging",
     "ktor-serialization-kotlinxJson",

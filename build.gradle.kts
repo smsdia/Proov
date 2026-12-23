@@ -28,6 +28,12 @@ gradle.projectsEvaluated {
                     "presentation은 인프라 모듈을 직접 참조할 수 없다"
                 module.path.startsWith(":presentation:") && dep.startsWith(":app:") ->
                     "presentation은 app을 참조할 수 없다"
+                module.path.startsWith(":presentation:") && dep.startsWith(":data:") ->
+                    "presentation은 data를 참조할 수 없다(domain 인터페이스만 참조)"
+                module.path.startsWith(":domain:") && dep != ":core:model" ->
+                    "domain은 core:model 외의 모듈을 참조할 수 없다"
+                module.path.startsWith(":data:") && (dep.startsWith(":presentation:") || dep.startsWith(":app:")) ->
+                    "data는 presentation과 app을 참조할 수 없다"
                 module.path.startsWith(":core:") && (dep.startsWith(":presentation:") || dep.startsWith(":app:")) ->
                     "core는 presentation과 app을 참조할 수 없다"
                 module.path.endsWith(":impl") && dep.endsWith(":impl") && module.path != dep ->
