@@ -26,15 +26,18 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovSocialButton
 import com.proov.proov.core.designsystem.component.button.ProovSocialProvider
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.presentation.auth.login.impl.model.SocialLoginProvider
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -42,6 +45,7 @@ import proov.core.designsystem.generated.resources.img_logo
 import proov.core.designsystem.generated.resources.img_mascot_background
 import proov.presentation.auth.login.impl.generated.resources.Res
 import proov.presentation.auth.login.impl.generated.resources.login_apple_action
+import proov.presentation.auth.login.impl.generated.resources.login_google_action
 import proov.presentation.auth.login.impl.generated.resources.login_kakao_action
 import proov.presentation.auth.login.impl.generated.resources.login_logo_a11y
 import proov.presentation.auth.login.impl.generated.resources.login_privacy_policy
@@ -61,21 +65,24 @@ private const val TAGLINE_TOP = 352.9f
 
 @Composable
 internal fun LoginRoute(
-    onLoggedIn: () -> Unit,
+    navigateToHome: () -> Unit,
+    navigateToSignup: () -> Unit,
     viewModel: LoginViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            LoginSideEffect.NavigateToHome -> navigateToHome()
+            LoginSideEffect.NavigateToSignup -> navigateToSignup()
+            is LoginSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+        }
+    }
 
     LoginScreen(
         uiState = uiState,
-        onClickSocialLogin = { provider ->
-            when (provider) {
-                // TODO: 카카오 SDK 연동 후 로그인 성공 시점에 onLoggedIn을 호출. 지금은 버튼을 누르면 바로 홈으로 이동
-                SocialLoginProvider.KAKAO -> onLoggedIn()
-                // TODO: Apple 로그인 연동
-                SocialLoginProvider.APPLE -> Unit
-            }
-        },
+        onClickSocialLogin = viewModel::login,
         // TODO: 약관 문서 확정 후 연결
         onClickPrivacyPolicy = {},
         onClickTermsOfService = {},
@@ -208,11 +215,13 @@ private fun UnderlinedLink(
 
 private fun SocialLoginProvider.toButtonProvider(): ProovSocialProvider = when (this) {
     SocialLoginProvider.KAKAO -> ProovSocialProvider.Kakao
+    SocialLoginProvider.GOOGLE -> ProovSocialProvider.Google
     SocialLoginProvider.APPLE -> ProovSocialProvider.Apple
 }
 
 private fun SocialLoginProvider.label(): StringResource = when (this) {
     SocialLoginProvider.KAKAO -> Res.string.login_kakao_action
+    SocialLoginProvider.GOOGLE -> Res.string.login_google_action
     SocialLoginProvider.APPLE -> Res.string.login_apple_action
 }
 
@@ -236,7 +245,7 @@ private fun LoginScreenPreview() {
 private fun LoginScreenAndroidPreview() {
     ProovTheme {
         LoginScreen(
-            uiState = LoginUiState(providers = persistentListOf(SocialLoginProvider.KAKAO)),
+            uiState = LoginUiState(providers = persistentListOf(SocialLoginProvider.KAKAO, SocialLoginProvider.GOOGLE)),
             onClickSocialLogin = {},
             onClickPrivacyPolicy = {},
             onClickTermsOfService = {},
