@@ -14,6 +14,12 @@
     <string name="signup_profile_name_duplicated_error">이미 사용 중인 닉네임이에요</string>
     <string name="signup_profile_name_count">%1$d/15자</string>
     <string name="signup_profile_next_action">다음으로</string>
+    <string name="signup_error_invalid_nickname">닉네임에 사용할 수 없는 문자가 있어요</string>
+    <string name="signup_error_expired">로그인 시간이 만료되었어요. 다시 로그인해 주세요</string>
+    <string name="signup_error_already_signed_up">이미 가입된 계정이에요. 다시 로그인해 주세요</string>
+    <string name="signup_error_withdrawal">탈퇴 처리 중인 계정이에요. 잠시 후 다시 시도해 주세요</string>
+    <string name="signup_error_network">네트워크 연결을 확인한 뒤 다시 시도해 주세요</string>
+    <string name="signup_error_failed">가입에 실패했어요. 다시 시도해 주세요</string>
     <string name="signup_profile_image_source_gallery">앨범에서 선택</string>
     <string name="signup_profile_image_source_camera">사진 찍기</string>
     <string name="signup_profile_image_source_default">기본 이미지</string>

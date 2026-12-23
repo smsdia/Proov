@@ -14,7 +14,7 @@ Metro. Network uses Ktor ([modularization](modularization.md) for `core:network`
 | --- | --- |
 | Interface to implementation | `@ContributesBinding(AppScope::class)` on the implementation |
 | Singleton | `@SingleIn(AppScope::class)` |
-| Third-party object (`HttpClient`, `DataStore`) | `@Provides` in a `@ContributesTo(AppScope::class)` provider |
+| Third-party object (`HttpClient`, `DataStore`) | `@Provides` in a `@BindingContainer @ContributesTo(AppScope::class) object` provider. Not an interface: an interface provider is inherited by the graph, so its `provideXxx` functions leak into the graph's public API and can collide by name |
 | ViewModel | `@Inject` + `@ViewModelKey` + `@ContributesIntoMap(AppScope::class)` |
 | Platform-specific value (file path) | The platform graph provides it; common code only asks for it |
 | Platform-specific behavior (for example which social logins exist) | A common interface plus `@ContributesBinding` implementations in `androidMain` and `iosMain`. The ViewModel injects the interface, so `commonTest` can fake it |

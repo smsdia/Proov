@@ -13,9 +13,10 @@ import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_create_topbar_later_action
 import proov.presentation.crew.impl.generated.resources.crew_create_topbar_title
 
+/** 모임 만들기 상단 바. [onClickLater]가 `null`이면 "나중에 하기"를 숨긴다. */
 @Composable
 internal fun CrewCreateTopbar(
-    navigateToHome: () -> Unit,
+    onClickLater: (() -> Unit)?,
     onClickBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -24,12 +25,14 @@ internal fun CrewCreateTopbar(
         topBarTitle = stringResource(Res.string.crew_create_topbar_title),
         onClickBack = onClickBack,
         content = {
-            Text(
-                text = stringResource(Res.string.crew_create_topbar_later_action),
-                style = Proov.typography.label.l14,
-                color = Proov.colors.neutral.n400,
-                modifier = Modifier.clickable(onClick = navigateToHome),
-            )
+            if (onClickLater != null) {
+                Text(
+                    text = stringResource(Res.string.crew_create_topbar_later_action),
+                    style = Proov.typography.label.l14,
+                    color = Proov.colors.neutral.n400,
+                    modifier = Modifier.clickable(onClick = onClickLater),
+                )
+            }
         },
     )
 }
@@ -39,7 +42,7 @@ internal fun CrewCreateTopbar(
 private fun CrewCreateTopbarPreview() {
     ProovTheme {
         CrewCreateTopbar(
-            navigateToHome = {},
+            onClickLater = {},
             onClickBack = {},
         )
     }

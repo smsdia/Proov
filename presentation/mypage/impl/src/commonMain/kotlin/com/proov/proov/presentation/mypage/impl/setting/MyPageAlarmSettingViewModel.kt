@@ -31,7 +31,7 @@ class MyPageAlarmSettingViewModel : ViewModel() {
         // TODO: 서버 연동 시 알림 설정 변경 API를 호출하고 실패하면 되돌린다
         uiStateFlow.update { state ->
             val checkedTypes = state.checkedTypes.toPersistentSet()
-            state.copy(checkedTypes = if (checked) checkedTypes.add(type) else checkedTypes.remove(type))
+            state.copy(checkedTypes = if (checked) checkedTypes.adding(type) else checkedTypes.removing(type))
         }
     }
 }

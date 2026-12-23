@@ -11,6 +11,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
 import com.proov.proov.core.navigation.toEntries
@@ -22,6 +23,9 @@ import com.proov.proov.core.trigger.ui.GlobalMessageHost
 import com.proov.proov.core.trigger.ui.rememberDialogStateHolder
 import com.proov.proov.core.trigger.ui.rememberGlobalMessageState
 import com.proov.proov.core.trigger.ui.rememberGlobalUiEventHolder
+import com.proov.proov.navigation.proovFadeTransition
+import com.proov.proov.navigation.proovPredictiveFadeTransition
+import com.proov.proov.presentation.auth.login.api.Login
 import com.proov.proov.presentation.auth.login.impl.loginEntry
 import com.proov.proov.presentation.auth.signup.impl.signupEntry
 import com.proov.proov.presentation.crew.impl.crewEntries
@@ -34,6 +38,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import proov.app.shared.generated.resources.Res
 import proov.app.shared.generated.resources.main_exit_confirm
+import proov.app.shared.generated.resources.main_session_expired
 
 @Composable
 fun ProovApp(
@@ -58,6 +63,14 @@ fun ProovApp(
     val messageState = rememberGlobalMessageState()
     val dialogStateHolder = rememberDialogStateHolder()
     val globalUiEventHolder = rememberGlobalUiEventHolder(messageState, dialogStateHolder)
+    val sessionExpiredMessage = stringResource(Res.string.main_session_expired)
+
+    // 재발급까지 실패하면 어느 화면에 있든 안내 후 로그인 화면으로 보낸다
+    // 백그라운드에서 만료돼도 이벤트는 채널에 남아 포그라운드로 돌아왔을 때 토스트와 함께 처리된다
+    appState.sessionExpired.collectSideEffect {
+        globalUiEventHolder.showToast(sessionExpiredMessage)
+        appState.navigator.navigateAndClear(Login)
+    }
 
     CompositionLocalProvider(
         LocalGlobalUiEventTrigger provides globalUiEventHolder,
@@ -92,6 +105,10 @@ fun ProovApp(
                 ),
                 onBack = appState.navigator::goBack,
                 modifier = contentModifier,
+                // 플랫폼 기본값(Android fade, iOS 슬라이드) 대신 모든 플랫폼에서 같은 fade를 쓴다
+                transitionSpec = proovFadeTransition(),
+                popTransitionSpec = proovFadeTransition(),
+                predictivePopTransitionSpec = proovPredictiveFadeTransition(),
             )
         }
 

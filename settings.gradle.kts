@@ -27,6 +27,10 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // 카카오 SDK는 Maven Central에 없으므로 카카오 저장소에서 com.kakao.sdk만 받는다
+        maven("https://devrepo.kakao.com/nexus/content/groups/public/") {
+            content { includeGroup("com.kakao.sdk") }
+        }
     }
 }
 
@@ -42,6 +46,10 @@ include(
     ":core:network",
     ":core:trigger",
     ":core:model"
+)
+include(
+    ":domain:auth",
+    ":data:auth",
 )
 include(
     ":presentation:home:api",

@@ -6,10 +6,22 @@
       "Read(./**/*.jks)",
       "Read(./**/*.keystore)",
       "Read(./**/*.pepk)",
+      "Read(./**/keystore.properties)",
+      "Read(./**/.env*)",
       "Read(./**/google-services.json)",
       "Read(./**/GoogleService-Info.plist)",
       "Read(./**/build/**)",
-      "Read(./.gradle/**)"
-    ]
+      "Read(./.gradle/**)",
+      "Bash(npx *skills*)",
+      "Bash(bunx *skills*)",
+      "Bash(pnpm *skills*)",
+      "Bash(claude plugin install *)",
+      "Bash(claude plugin marketplace add *)",
+      "Edit(~/.claude/skills/**)",
+      "Edit(**/.claude/skills/**)",
+      "Edit(~/.agents/skills/**)",
+      "Edit(**/.agents/skills/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
   }
 }

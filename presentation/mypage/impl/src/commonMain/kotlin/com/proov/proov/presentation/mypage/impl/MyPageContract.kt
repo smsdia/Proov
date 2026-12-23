@@ -27,3 +27,8 @@ internal sealed interface MyPageAction {
 
     data object TermsOfServiceClick : MyPageAction
 }
+
+internal sealed interface MyPageSideEffect {
+    /** 로그아웃 완료. 안내 후 로그인 화면으로 이동한다. */
+    data object LoggedOut : MyPageSideEffect
+}

@@ -1,6 +1,5 @@
 package com.proov.proov.core.designsystem.component.bottomsheet
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -31,10 +30,6 @@ fun ProovBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = containerColor,
-        modifier = modifier
-            .background(
-                color = Proov.colors.neutral.n70
-            )
     ) {
         // 위로 당기는 제스처를 시트 안에서 소비해 시트가 위로 끌려 올라가지 않게 한다
         Box(modifier = Modifier.disableUpWardEvent()) {

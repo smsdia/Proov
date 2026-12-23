@@ -4,7 +4,11 @@
     <string name="login_tagline">친구들아 우리 꾸준함을 길러보자!</string>
     <string name="login_kakao_action">카카오로 시작하기</string>
     <string name="login_apple_action">Apple로 시작하기</string>
+    <string name="login_google_action">Google로 계속하기</string>
     <string name="login_terms_notice">로그인 시 아래 내용에 동의하는 것으로 간주됩니다.</string>
     <string name="login_privacy_policy">개인정보처리방침</string>
     <string name="login_terms_of_service">이용약관</string>
+    <string name="login_error_failed">로그인에 실패했어요. 다시 시도해 주세요</string>
+    <string name="login_error_network">네트워크 연결을 확인한 뒤 다시 시도해 주세요</string>
+    <string name="login_error_withdrawal">탈퇴 처리 중인 계정이에요. 잠시 후 다시 시도해 주세요</string>
 </resources>

@@ -9,6 +9,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.domain.auth)
+            implementation(projects.presentation.auth.login.api)
+            implementation(projects.presentation.home.api)
             implementation(projects.core.common)
             implementation(projects.core.trigger)
             implementation(projects.presentation.auth.signup.api)
@@ -17,6 +20,7 @@ kotlin {
             implementation(libs.coil.compose)
         }
         commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.kotlin.test)
         }
     }

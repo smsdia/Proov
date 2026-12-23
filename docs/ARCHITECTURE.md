@@ -28,7 +28,7 @@ app:androidApp / app:iosApp -> app:shared -> presentation:*:impl -> domain:* -> 
 - `data:*` depends on its own `domain:*`, `core:model`, and infrastructure modules. DTOs and implementations are `internal`.
 - `core:*` never depends on `presentation:*`, `domain:*`, `data:*`, or `app:*`.
 - Platform APIs are not used directly in `commonMain`; isolate them with `expect`/`actual` or an injected interface.
-- `verifyModuleDependencies` enforces these rules where the modules exist. Extend it when `domain` and `data` modules are added.
+- `verifyModuleDependencies` enforces these rules, including: `presentation:*` never depends on `data:*`, `domain:*` depends only on `core:model`, and `data:*` never depends on `presentation:*` or `app:*`.
 
 ## State management
 
@@ -40,7 +40,7 @@ Metro with `AppScope` only. Modules contribute bindings with `@ContributesTo` / 
 
 ## Errors
 
-Repositories return `kotlin.Result`; failures are `ProovException` subtypes defined in `domain`. Details are in [error-handling](architecture/error-handling.md).
+Repositories return `kotlin.Result`; failures are `ProovException` subtypes defined in `core:model`. Details are in [error-handling](architecture/error-handling.md).
 
 ## Domain terms
 

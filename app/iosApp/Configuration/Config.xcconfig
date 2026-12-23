@@ -1,7 +1,12 @@
+// 소셜 로그인 키. ./gradlew :app:shared:generateIosSecrets 로 만든다(추적하지 않음)
+#include? "Secrets.xcconfig"
+
+// Apple Developer 팀 ID(10자리). 서명된 앱에 그대로 들어가는 공개 식별자라 커밋해도 된다
 TEAM_ID=
 
 PRODUCT_NAME=Proov
-PRODUCT_BUNDLE_IDENTIFIER=com.proov.proov.Proov$(TEAM_ID)
+// App Store Connect와 카카오·Google 콘솔에 등록한 값이므로 바꾸지 않는다. Android applicationId와 같다
+PRODUCT_BUNDLE_IDENTIFIER=com.proov.proov
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0

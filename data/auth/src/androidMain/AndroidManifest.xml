@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- 앱 시작 시 카카오 SDK 초기화와 현재 Activity 추적을 등록한다 -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="com.proov.proov.data.auth.social.SocialLoginInitializer"
+                android:value="androidx.startup" />
+        </provider>
+    </application>
+
+</manifest>
