@@ -21,16 +21,18 @@ import com.proov.proov.core.designsystem.theme.ProovTheme
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.Res
 import proov.core.designsystem.generated.resources.ic_apple
+import proov.core.designsystem.generated.resources.ic_google
 import proov.core.designsystem.generated.resources.ic_kakao_symbol
 
-// 카카오, Apple 공식 브랜드 가이드라인 값이다. Proov 디자인 토큰이 아니라서 DESIGN.md가 아닌 이 파일에서 관리한다
+// 카카오, Apple, Google 공식 브랜드 가이드라인 값이다. Proov 디자인 토큰이 아니라서 DESIGN.md가 아닌 이 파일에서 관리한다
 private val KakaoContainer = Color(0xFFFEE500)
 private val KakaoLabel = Color(0xCC000000)
 private val AppleLabel = Color(0xFF000000)
+private val GoogleLabel = Color(0xFF000000)
 private val ButtonShape = RoundedCornerShape(12.dp)
 
 /** [ProovSocialButton]이 지원하는 소셜 로그인 수단. */
-enum class ProovSocialProvider { Kakao, Apple }
+enum class ProovSocialProvider { Kakao, Apple, Google }
 
 /**
  * 소셜 로그인 버튼. 수단에 따라 배경색, 글자색, 아이콘이 정해지고 너비는 부모를 가득 채운다.
@@ -48,15 +50,17 @@ fun ProovSocialButton(
 ) {
     val containerColor = when (provider) {
         ProovSocialProvider.Kakao -> KakaoContainer
-        ProovSocialProvider.Apple -> Proov.colors.neutral.n0
+        ProovSocialProvider.Apple, ProovSocialProvider.Google -> Proov.colors.neutral.n0
     }
     val labelColor = when (provider) {
         ProovSocialProvider.Kakao -> KakaoLabel
         ProovSocialProvider.Apple -> AppleLabel
+        ProovSocialProvider.Google -> GoogleLabel
     }
     val icon = when (provider) {
         ProovSocialProvider.Kakao -> Res.drawable.ic_kakao_symbol
         ProovSocialProvider.Apple -> Res.drawable.ic_apple
+        ProovSocialProvider.Google -> Res.drawable.ic_google
     }
 
     Row(
@@ -81,6 +85,19 @@ fun ProovSocialButton(
             color = labelColor,
             maxLines = 1,
             softWrap = false,
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFF2F2F2)
+@Composable
+private fun ProovSocialButtonGooglePreview() {
+    ProovTheme {
+        ProovSocialButton(
+            provider = ProovSocialProvider.Google,
+            text = "Google로 계속하기",
+            onClick = {},
+            modifier = Modifier.padding(20.dp),
         )
     }
 }
