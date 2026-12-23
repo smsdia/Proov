@@ -43,6 +43,18 @@ class CrewCreateViewModel : ViewModel() {
         uiStateFlow.update { it.copy(invitePreview = null) }
     }
 
+    /** 미리보기의 모임에 입장한다. 요청 중에는 로딩 다이얼로그를 띄운다. */
+    internal fun joinInvitedCrew() {
+        if (uiStateFlow.value.isJoiningCrew) return
+        // TODO: 서버 연동 시 모임 입장 API(POST /groups/{groupId}/members)를 호출하고, 끝나면 해제한 뒤 모임 화면으로 이동
+        uiStateFlow.update { it.copy(isJoiningCrew = true) }
+    }
+
+    /** 뒤로 가기로 입장 대기를 그만둔다. */
+    internal fun cancelJoinCrew() {
+        uiStateFlow.update { it.copy(isJoiningCrew = false) }
+    }
+
     internal fun showInviteCodeDialog() {
         uiStateFlow.update { it.copy(isInviteCodeDialogVisible = true) }
     }

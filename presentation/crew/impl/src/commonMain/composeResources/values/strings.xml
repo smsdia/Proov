@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="crew_create_invite_joining_title">모임에 입장하고 있어요…</string>
+    <string name="crew_create_invite_joining_description">잠시만 기다려 주세요.</string>
+    <string name="crew_main_title">모임</string>
     <string name="crew_create_topbar_title">모임 생성</string>
     <string name="crew_create_topbar_later_action">나중에 하기</string>
     <string name="crew_create_title_line1">"친구들과 함께할 "</string>

@@ -26,8 +26,9 @@ fun EntryProviderScope<NavKey>.crewEntries(
         CrewRoute(navigateToCrewDetail = navigator::navigateToCrewDetail)
     }
 
-    entry<CrewCreate> {
+    entry<CrewCreate> { key ->
         CrewCreateRoute(
+            isOnboarding = key.isOnboarding,
             navigateUp = navigator::goBack,
             // 가입부터 이어진 화면이 백스택에 남지 않도록 모두 비우고 홈을 시작점으로 삼는다
             navigateToHome = { navigator.navigateAndClear(Home) },

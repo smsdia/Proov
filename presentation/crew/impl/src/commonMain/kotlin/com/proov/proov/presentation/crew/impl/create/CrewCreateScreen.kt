@@ -45,6 +45,7 @@ import com.proov.proov.presentation.crew.impl.create.component.CrewMemberSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewNameSection
 import com.proov.proov.presentation.crew.impl.create.invite.CrewInviteCodeDialog
 import com.proov.proov.presentation.crew.impl.create.preview.CrewInvitePreviewScreen
+import com.proov.proov.presentation.crew.impl.create.preview.component.CrewJoinLoadingDialog
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -63,6 +64,7 @@ import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
 internal fun CrewCreateRoute(
+    isOnboarding: Boolean,
     navigateUp: () -> Unit,
     navigateToHome: () -> Unit,
     viewModel: CrewCreateViewModel = metroViewModel(),
@@ -93,16 +95,19 @@ internal fun CrewCreateRoute(
         CrewInvitePreviewScreen(
             preview = invitePreview,
             onClickBack = viewModel::closeInvitePreview,
-            // TODO: 모임 상세 화면이 구현되면 해당 모임 화면으로 이동
-            onClickEnter = {},
+            onClickEnter = viewModel::joinInvitedCrew,
             onClickCreate = viewModel::closeInvitePreview,
         )
+        if (uiState.isJoiningCrew) {
+            CrewJoinLoadingDialog(onDismissRequest = viewModel::cancelJoinCrew)
+        }
         return
     }
 
     CrewCreateScreen(
         uiState = uiState,
-        navigateToHome = navigateToHome,
+        // 회원가입 직후에만 모임 만들기를 건너뛰고 홈으로 갈 수 있다
+        onClickLater = navigateToHome.takeIf { isOnboarding },
         onClickBack = navigateUp,
         onAction = { action ->
             when (action) {
@@ -121,7 +126,7 @@ internal fun CrewCreateRoute(
 @Composable
 private fun CrewCreateScreen(
     uiState: CrewCreateUiState,
-    navigateToHome: () -> Unit,
+    onClickLater: (() -> Unit)?,
     onClickBack: () -> Unit,
     onAction: (CrewCreateAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -146,7 +151,7 @@ private fun CrewCreateScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CrewCreateTopbar(
-            navigateToHome = navigateToHome,
+            onClickLater = onClickLater,
             onClickBack = onClickBack,
         )
 
@@ -259,7 +264,7 @@ private fun CrewCreateScreenPreview() {
                 crewName = TextFieldState(initialText = "30분 아침 독서 모임"),
                 crewMemberCount = 5,
             ),
-            navigateToHome = {},
+            onClickLater = {},
             onClickBack = {},
             onAction = {},
         )
@@ -272,7 +277,7 @@ private fun CrewCreateScreenEmptyPreview() {
     ProovTheme {
         CrewCreateScreen(
             uiState = CrewCreateUiState(),
-            navigateToHome = {},
+            onClickLater = {},
             onClickBack = {},
             onAction = {},
         )

@@ -4,8 +4,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CrewCreateViewModelTest {
     @Test
@@ -93,5 +95,16 @@ class CrewCreateViewModelTest {
         assertEquals(false, state("").isInviteCodeError)
         assertEquals(true, state("ABC").isInviteCodeError)
         assertEquals(true, state("abcd1234").isInviteCodeValid)
+    }
+
+    @Test
+    fun `입장하기를 누르면 로딩 상태가 되고 뒤로 가면 해제된다`() {
+        val viewModel = CrewCreateViewModel()
+
+        viewModel.joinInvitedCrew()
+        assertTrue(viewModel.uiState.value.isJoiningCrew)
+
+        viewModel.cancelJoinCrew()
+        assertFalse(viewModel.uiState.value.isJoiningCrew)
     }
 }

@@ -23,6 +23,7 @@ import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.navigation.LocalBottomBarInset
 import com.proov.proov.presentation.crew.impl.component.CrewCompletedItem
 import com.proov.proov.presentation.crew.impl.component.CrewInProgressItem
+import com.proov.proov.presentation.crew.impl.component.CrewMainTabTopbar
 import com.proov.proov.presentation.crew.impl.component.CrewTopbar
 import com.proov.proov.presentation.crew.impl.model.CrewFilter
 import com.proov.proov.presentation.crew.impl.model.CrewUiModel
@@ -62,6 +63,10 @@ private fun CrewScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        CrewMainTabTopbar(
+            modifier = Modifier.padding(horizontal = HorizontalPadding)
+        )
+
         CrewTopbar(
             selectedFilter = uiState.selectedFilter,
             counts = uiState.crewCounts,

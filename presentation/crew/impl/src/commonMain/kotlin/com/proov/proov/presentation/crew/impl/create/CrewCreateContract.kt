@@ -18,6 +18,7 @@ internal const val CREW_MEMBER_MAX_COUNT = 10
  * @property inviteCode 초대 코드 입력 다이얼로그의 입력값. 대문자 변환과 링크에서 코드 추출은 입력 필터가 처리한다.
  * @property createdCrew 모임 생성에 성공한 결과. 값이 있으면 생성 폼 대신 생성 완료 화면을 그린다.
  * @property invitePreview 입력한 초대 코드로 조회한 모임. 값이 있으면 생성 폼 대신 모임 미리보기 화면을 그린다.
+ * @property isJoiningCrew 미리보기에서 입장하기를 눌러 입장 요청 중이면 `true`. 로딩 다이얼로그를 띄운다.
  */
 @Stable
 internal data class CrewCreateUiState(
@@ -28,6 +29,7 @@ internal data class CrewCreateUiState(
     val inviteCode: TextFieldState = TextFieldState(),
     val createdCrew: CrewCreatedUiModel? = null,
     val invitePreview: CrewInvitePreviewUiModel? = null,
+    val isJoiningCrew: Boolean = false,
 ) {
     val normalizedCrewName: String
         get() = normalizeName(crewName.text)
