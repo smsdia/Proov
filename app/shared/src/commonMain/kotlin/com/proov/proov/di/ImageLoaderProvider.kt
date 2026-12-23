@@ -5,6 +5,7 @@ import coil3.PlatformContext
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
@@ -17,8 +18,9 @@ private const val MEMORY_CACHE_PERCENT = 0.15
 private const val DISK_CACHE_BYTES = 50L * 1024 * 1024
 
 /** 플랫폼 그래프가 [PlatformContext]와 `@Named(IMAGE_CACHE)` 경로를 제공한다. */
+@BindingContainer
 @ContributesTo(AppScope::class)
-interface ImageLoaderProvider {
+object ImageLoaderProvider {
     @Provides
     @SingleIn(AppScope::class)
     fun provideImageLoader(

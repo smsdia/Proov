@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.proov.proov.core.crypto.token.TokenManager
 import com.proov.proov.core.navigation.NavigationState
 import com.proov.proov.core.navigation.Navigator
 import com.proov.proov.core.navigation.rememberNavigationState
@@ -15,6 +16,7 @@ import com.proov.proov.presentation.splash.api.Splash
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -25,8 +27,12 @@ class ProovAppState(
     val navigationState: NavigationState,
     coroutineScope: CoroutineScope,
     networkMonitor: NetworkMonitor,
+    tokenManager: TokenManager,
 ) {
     val navigator = Navigator(navigationState)
+
+    /** 로그인 세션 만료 알림. 앱 최상위가 수집해 안내 후 로그인 화면으로 보낸다. */
+    val sessionExpired: Flow<Unit> = tokenManager.sessionExpired
 
     val isOffline: StateFlow<Boolean> = networkMonitor.isOnline
         .map(Boolean::not)
@@ -55,6 +61,7 @@ class ProovAppState(
 @Composable
 fun rememberProovAppState(
     networkMonitor: NetworkMonitor,
+    tokenManager: TokenManager,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
 ): ProovAppState {
     val navigationState = rememberNavigationState(
@@ -63,9 +70,10 @@ fun rememberProovAppState(
         // navigateAndClear로 이동할 수 있는 키는 모두 최상위 키로 등록해야 한다
         topLevelKeys = setOf(Splash, Login) + MainTab.entries.map { it.route },
     )
-    return remember(networkMonitor, navigationState, coroutineScope) {
+    return remember(networkMonitor, tokenManager, navigationState, coroutineScope) {
         ProovAppState(
             networkMonitor = networkMonitor,
+            tokenManager = tokenManager,
             navigationState = navigationState,
             coroutineScope = coroutineScope,
         )

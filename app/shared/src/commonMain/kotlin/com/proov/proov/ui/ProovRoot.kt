@@ -16,6 +16,7 @@ fun ProovRoot(
 
     val appState = rememberProovAppState(
         networkMonitor = appGraph.networkMonitor,
+        tokenManager = appGraph.tokenManager,
     )
 
     CompositionLocalProvider(
