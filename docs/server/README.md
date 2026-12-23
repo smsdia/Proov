@@ -1,3 +1,44 @@
 # Proov Server API Spec
 
-Planned. When server work starts, write one spec per feature in this directory (request, response, auth, error codes). Until then no server call is implemented.
+The source of truth is the Notion **API 명세서** database under "proov 서버". This directory copies only the contract the app implements, one document per feature. Implement an endpoint only when its Notion `Progress` is `dev 배포` or later.
+
+Paths are written without the host. The host comes from `base.url` in `local.properties` and never appears in docs or code.
+
+| Feature | Document |
+| --- | --- |
+| Login, sign-up, token refresh, logout, nickname | [auth.md](auth.md) |
+
+## Envelope
+
+Success:
+
+```json
+{ "status": 200, "code": "OK", "message": "요청에 성공했습니다.", "data": {} }
+```
+
+`201` uses `code: "CREATED"`. An endpoint with no result returns `data: null`.
+
+Failure:
+
+```json
+{ "status": 400, "code": "INVALID_INPUT", "message": "입력값이 올바르지 않습니다.", "errors": { "idToken": "must not be blank" } }
+```
+
+`errors` is omitted when empty. Extra failure data, when present, is in `data`. The app maps failures as described in [error-handling](../architecture/error-handling.md).
+
+## Common errors
+
+| Status | code | Meaning | App handling |
+| --- | --- | --- | --- |
+| 400 | `INVALID_INPUT` | Invalid input | `Api` |
+| 401 | `UNAUTHORIZED` | Authentication required | `Unauthorized` |
+| 401 | `EXPIRED_TOKEN` | Access token expired | Bearer plugin refreshes and retries |
+| 401 | `INVALID_TOKEN` | Invalid token | Session expired, back to login |
+| 403 | `FORBIDDEN` | No permission | `Api` |
+| 404 | `RESOURCE_NOT_FOUND` | Path or resource not found | `Api` |
+| 405 | `METHOD_NOT_ALLOWED` | Wrong HTTP method | `Api` |
+| 406 | (no body) | Accept header error | `Unknown` |
+| 413 | `PAYLOAD_TOO_LARGE` | Request too large | `Api` |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Wrong Content-Type | `Api` |
+| 500 | `INTERNAL_SERVER_ERROR` | Server error | `Api` |
+| 503 | `SERVICE_UNAVAILABLE` | Temporary failure | `GET` retried; others `Api` |

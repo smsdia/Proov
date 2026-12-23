@@ -18,7 +18,7 @@ Read the row that matches your task before editing. Rows marked `planned` have n
 | Drawable and string names, `stringResource`, `contentDescription` | [conventions/resources.md](conventions/resources.md) |
 | Colors, typography, theme | [../DESIGN.md](../DESIGN.md) |
 | Verification gates, work loop, tests per layer | [HARNESS.md](HARNESS.md) |
-| Server API contract (request, response, auth, error codes) | `server/` (planned; see [server/README.md](server/README.md)) |
+| Server API contract (request, response, auth, error codes) | [server/README.md](server/README.md) |
 | Device compatibility (`minSdk`, `targetSdk`, iOS minimum) | `COMPATIBILITY.md` (planned) |
 | Performance measurement (image loading, jank, memory) | `PERFORMANCE.md` (planned; measurement procedure only) |
 | Figma screen to code mapping | `FIGMA-MAP.md` (planned) |
