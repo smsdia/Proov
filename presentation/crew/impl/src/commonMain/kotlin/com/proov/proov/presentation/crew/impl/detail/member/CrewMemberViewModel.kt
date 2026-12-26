@@ -1,8 +1,11 @@
 package com.proov.proov.presentation.crew.impl.detail.member
 
 import androidx.lifecycle.ViewModel
-import com.proov.proov.presentation.crew.impl.detail.member.model.CrewMemberUiModel
-import com.proov.proov.presentation.crew.impl.model.CrewUiModel
+import androidx.lifecycle.viewModelScope
+import com.proov.proov.domain.crew.model.CrewException
+import com.proov.proov.domain.crew.repository.CrewRepository
+import com.proov.proov.presentation.crew.impl.detail.member.model.toUiModel
+import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -11,6 +14,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,25 +22,42 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
 
 /** [crewId]에 해당하는 모임의 멤버 관리 상태를 만드는 ViewModel. [Factory]로 모임 id를 넘겨 생성한다. */
 @AssistedInject
-class CrewMemberViewModel(@Assisted private val crewId: String) : ViewModel() {
-    // TODO: 서버 연동 시 crewId로 모임 상세를 조회하고 제거
-    private val crew = CrewUiModel.fakes().firstOrNull { it.crewId == crewId }
-
-    private val uiStateFlow = MutableStateFlow(
-        CrewMemberUiState(
-            crewName = crew?.name.orEmpty(),
-            leader = CrewMemberUiModel.fakeLeader(),
-            members = CrewMemberUiModel.fakeMembers(),
-            inviteCode = crew?.inviteCode.orEmpty(),
-        ),
-    )
+class CrewMemberViewModel(@Assisted private val crewId: String, private val crewRepository: CrewRepository) :
+    ViewModel() {
+    private val uiStateFlow = MutableStateFlow(CrewMemberUiState())
     internal val uiState: StateFlow<CrewMemberUiState> = uiStateFlow.asStateFlow()
 
     private val sideEffectChannel = Channel<CrewMemberSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<CrewMemberSideEffect> = sideEffectChannel.receiveAsFlow()
+
+    private var loadJob: Job? = null
+    private var inviteJob: Job? = null
+    private var isClosedAsNotMember = false
+
+    /** 모임 상세의 구성원을 다시 불러온다. 실패하면 이전 목록을 두고, 참여자가 아니면 화면을 닫는다. */
+    internal fun loadMembers() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            crewRepository.getCrewDetail(crewId)
+                .onSuccess { crew ->
+                    val members = crew.members.map { it.toUiModel(crew.myMemberId) }
+                    uiStateFlow.update { state ->
+                        state.copy(
+                            crewName = crew.name,
+                            leader = members.firstOrNull { it.isLeader },
+                            members = members.filterNot { it.isLeader }.toImmutableList(),
+                        )
+                    }
+                }
+                .onFailure { handleFailure(it) }
+        }
+    }
 
     /** 모임장만 내보내기를 열 수 있다. 없는 멤버이거나 모임장이 아니면 무시한다. */
     internal fun openKickDialog(
@@ -56,7 +77,7 @@ class CrewMemberViewModel(@Assisted private val crewId: String) : ViewModel() {
     internal fun kickMember() {
         val target = uiState.value.kickTarget ?: return
 
-        // TODO: 서버 연동 시 멤버 내보내기 API(모임 id, 멤버 id)를 호출하고 실패를 처리
+        // TODO: 멤버 내보내기 API 배포 후 호출하고 실패를 처리
         uiStateFlow.update { state ->
             state.copy(
                 members = state.members.filterNot { it.memberId == target.memberId }.toImmutableList(),
@@ -64,6 +85,36 @@ class CrewMemberViewModel(@Assisted private val crewId: String) : ViewModel() {
             )
         }
         sideEffectChannel.trySend(CrewMemberSideEffect.ShowKickCompletedSnackbar)
+    }
+
+    /** 초대 코드는 재발급으로 바뀔 수 있어 시트를 열 때마다 새로 받아 온 뒤 연다. */
+    internal fun openInviteSheet() {
+        if (inviteJob?.isActive == true) return
+        inviteJob = viewModelScope.launch {
+            crewRepository.getInviteCode(crewId)
+                .onSuccess { inviteCode -> uiStateFlow.update { it.copy(inviteCode = inviteCode) } }
+                .onFailure { handleFailure(it) }
+        }
+    }
+
+    internal fun dismissInviteSheet() {
+        uiStateFlow.update { it.copy(inviteCode = null) }
+    }
+
+    /** 참여자가 아니면 화면을 한 번만 닫고, 그 외에는 안내한다. 로드와 시트 요청이 함께 404를 받아도 두 번 닫지 않는다. */
+    private suspend fun handleFailure(
+        error: Throwable,
+    ) {
+        when (error) {
+            is CrewException.NotFound -> {
+                if (isClosedAsNotMember) return
+                isClosedAsNotMember = true
+                sideEffectChannel.send(CrewMemberSideEffect.CloseAsNotMember)
+            }
+            is CrewException.Ended ->
+                sideEffectChannel.send(CrewMemberSideEffect.ShowToast(Res.string.crew_invite_code_error_ended))
+            else -> sideEffectChannel.send(CrewMemberSideEffect.ShowToast(error.toCrewErrorMessage()))
+        }
     }
 
     @AssistedFactory

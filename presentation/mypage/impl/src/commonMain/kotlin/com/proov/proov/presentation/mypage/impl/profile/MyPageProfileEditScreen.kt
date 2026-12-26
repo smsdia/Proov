@@ -35,6 +35,7 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
+import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
 import com.proov.proov.core.designsystem.platform.rememberAppSettingsOpener
@@ -150,71 +151,74 @@ private fun MyPageProfileEditScreen(
             onClickBack = { onAction(MyPageProfileEditAction.BackClick) },
         )
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
-            MyPageProfileImage(
-                profileImage = uiState.profileImage,
-                onClick = { isImageSourceSheetVisible = true },
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(Res.string.mypage_profile_edit_nickname_label),
-                style = Proov.typography.label.l14,
-                color = Proov.colors.neutral.n700,
+        // 포커스된 입력 칸 아래 오류 문구까지 키보드를 따라 함께 올라가게 한다
+        ProovFieldScrollMargin {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = HorizontalPadding),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            ProovTextField(
-                state = uiState.nickname,
-                placeholder = stringResource(Res.string.mypage_profile_edit_nickname_placeholder),
-                isError = nicknameError != null,
-                inputTransformation = NameInputTransformation,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = HorizontalPadding),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = HorizontalPadding),
-                verticalAlignment = Alignment.Top,
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (nicknameError != null) {
-                    Text(
-                        text = stringResource(nicknameError.messageRes()),
-                        style = Proov.typography.body.b14,
-                        color = Proov.colors.system.danger800,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
+                Spacer(modifier = Modifier.height(24.dp))
+
+                MyPageProfileImage(
+                    profileImage = uiState.profileImage,
+                    onClick = { isImageSourceSheetVisible = true },
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = stringResource(
-                        Res.string.mypage_profile_edit_nickname_count,
-                        uiState.normalizedNickname.length,
-                    ),
-                    style = Proov.typography.caption.c12,
-                    color = if (nicknameError == null) Proov.colors.neutral.n300 else Proov.colors.system.danger800,
-                    maxLines = 1,
+                    text = stringResource(Res.string.mypage_profile_edit_nickname_label),
+                    style = Proov.typography.label.l14,
+                    color = Proov.colors.neutral.n700,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = HorizontalPadding),
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                ProovTextField(
+                    state = uiState.nickname,
+                    placeholder = stringResource(Res.string.mypage_profile_edit_nickname_placeholder),
+                    isError = nicknameError != null,
+                    inputTransformation = NameInputTransformation,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = HorizontalPadding),
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = HorizontalPadding),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    if (nicknameError != null) {
+                        Text(
+                            text = stringResource(nicknameError.messageRes()),
+                            style = Proov.typography.body.b14,
+                            color = Proov.colors.system.danger800,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    Text(
+                        text = stringResource(
+                            Res.string.mypage_profile_edit_nickname_count,
+                            uiState.normalizedNickname.length,
+                        ),
+                        style = Proov.typography.caption.c12,
+                        color = if (nicknameError == null) Proov.colors.neutral.n300 else Proov.colors.system.danger800,
+                        maxLines = 1,
+                    )
+                }
             }
         }
 

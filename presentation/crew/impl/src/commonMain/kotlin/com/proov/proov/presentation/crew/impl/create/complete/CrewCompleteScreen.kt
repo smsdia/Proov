@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -24,9 +25,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
+import com.proov.proov.core.designsystem.platform.rememberTextCopier
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.presentation.crew.impl.create.complete.component.CrewCompleteInviteCode
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_background
@@ -36,6 +41,7 @@ import proov.presentation.crew.impl.generated.resources.crew_create_complete_fir
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_home_action
 import proov.presentation.crew.impl.generated.resources.crew_create_complete_title_suffix
 import proov.presentation.crew.impl.generated.resources.crew_create_image_a11y
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_copied
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
@@ -46,6 +52,10 @@ internal fun CrewCompleteScreen(
     navigateToHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val textCopier = rememberTextCopier()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+    val coroutineScope = rememberCoroutineScope()
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -98,8 +108,14 @@ internal fun CrewCompleteScreen(
 
             CrewCompleteInviteCode(
                 inviteCode = inviteCode,
-                // TODO: 초대 코드 클립보드 복사 연결
-                onClickCopy = {},
+                onClickCopy = {
+                    textCopier.copy(inviteCode)
+                    if (!textCopier.showsSystemFeedback) {
+                        coroutineScope.launch {
+                            globalUiEventTrigger.showToast(getString(Res.string.crew_invite_code_copied))
+                        }
+                    }
+                },
                 // TODO: 초대 코드 공유 시트 연결
                 onClickShare = {},
             )

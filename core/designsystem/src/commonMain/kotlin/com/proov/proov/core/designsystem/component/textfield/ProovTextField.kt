@@ -62,73 +62,75 @@ fun ProovTextField(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val borderColor = if (isError) Proov.colors.system.danger800 else Proov.colors.neutral.n150
-
-    BasicTextField(
-        state = state,
-        modifier = fieldModifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        inputTransformation = inputTransformation,
-        outputTransformation = outputTransformation,
-        keyboardOptions = keyboardOptions,
-        onKeyboardAction = onKeyboardAction,
-        lineLimits = lineLimits,
-        textStyle = Proov.typography.body.b16.copy(color = textColor),
-        cursorBrush = SolidColor(if (isError) Proov.colors.system.danger800 else Proov.colors.primary.green400),
-        interactionSource = interactionSource,
-        decorator = { innerTextField ->
-            Row(
-                modifier = modifier
-                    .styleable {
-                        fillWidth()
-                        background(containerColor)
-                        shape(shape)
-                        border(1.dp, color = borderColor)
-                        contentPadding(vertical = 15.dp, horizontal = 20.dp)
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (leadingIcon != null) {
-                    Icon(
-                        imageVector = vectorResource(resource = leadingIcon),
-                        contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                }
-
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.CenterStart
+    val cursorColor = if (isError) Proov.colors.system.danger800 else Proov.colors.primary.green400
+    ProovTextSelection(color = cursorColor) {
+        BasicTextField(
+            state = state,
+            modifier = fieldModifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            inputTransformation = inputTransformation,
+            outputTransformation = outputTransformation,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            lineLimits = lineLimits,
+            textStyle = Proov.typography.body.b16.copy(color = textColor),
+            cursorBrush = SolidColor(cursorColor),
+            interactionSource = interactionSource,
+            decorator = { innerTextField ->
+                Row(
+                    modifier = modifier
+                        .styleable {
+                            fillWidth()
+                            background(containerColor)
+                            shape(shape)
+                            border(1.dp, color = borderColor)
+                            contentPadding(vertical = 15.dp, horizontal = 20.dp)
+                        },
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (state.text.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = Proov.typography.body.b16,
-                            color = Proov.colors.neutral.n400
+                    if (leadingIcon != null) {
+                        Icon(
+                            imageVector = vectorResource(resource = leadingIcon),
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(20.dp)
                         )
+                        Spacer(Modifier.width(4.dp))
                     }
 
-                    innerTextField()
-                }
-
-                if (trailingIcon != null) {
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = vectorResource(resource = trailingIcon),
-                        contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .noRippleClickable(
-                                onClick = onTrailingIconClick
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (state.text.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style = Proov.typography.body.b16,
+                                color = Proov.colors.neutral.n400
                             )
-                    )
+                        }
+
+                        innerTextField()
+                    }
+
+                    if (trailingIcon != null) {
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            imageVector = vectorResource(resource = trailingIcon),
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier
+                                .size(20.dp)
+                                .noRippleClickable(
+                                    onClick = onTrailingIconClick
+                                )
+                        )
+                    }
                 }
             }
-        }
-    )
+        )
+    }
 }
 
 @Preview

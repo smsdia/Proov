@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +24,17 @@ import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewMascotProgressbar
-import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
+import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseAction
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
+import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseCardFrequencyText
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_snail_progress
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_achievement_rate_value
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_cheer
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_cheered
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_verify
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
 /** 공약 이름과 정보, 달성률을 보여 주는 공약 카드. 모임 카드와 같은 구성이고 색은 초록을 쓴다. */
@@ -55,7 +60,7 @@ internal fun CrewPromiseItem(
     ) {
         CrewPromiseHeader(
             title = promise.title,
-            info = promise.info,
+            info = crewPromiseCardFrequencyText(promise.frequency, promise.weeklyDays, promise.dailyCount),
             achievementRate = promise.achievementRate,
         )
 
@@ -67,21 +72,38 @@ internal fun CrewPromiseItem(
 
         Spacer(modifier = Modifier.height(3.dp))
 
-        if (promise.filter == CrewDetailPromiseFilter.MINE) {
-            ProovButton(
-                text = "인증하기",
-                onClick = onClickVerify,
-                modifier = Modifier
-                    .align(Alignment.End),
-            )
-        } else {
-            ProovButton(
-                text = "이 친구에게 응원보내기",
-                onClick = onClickCheer,
-                modifier = Modifier
-                    .fillMaxWidth(),
-            )
-        }
+        CrewPromiseActionButton(
+            action = promise.action,
+            onClickVerify = onClickVerify,
+            onClickCheer = onClickCheer,
+        )
+    }
+}
+
+/** [action]에 맞는 카드 아래 버튼. 인증하기는 오른쪽에 붙이고, 응원 버튼은 가로를 채운다. */
+@Composable
+private fun ColumnScope.CrewPromiseActionButton(
+    action: CrewPromiseAction,
+    onClickVerify: () -> Unit,
+    onClickCheer: () -> Unit,
+) {
+    when (action) {
+        CrewPromiseAction.VERIFY -> ProovButton(
+            text = stringResource(Res.string.crew_detail_promise_verify),
+            onClick = onClickVerify,
+            modifier = Modifier.align(Alignment.End),
+        )
+        CrewPromiseAction.CHEER -> ProovButton(
+            text = stringResource(Res.string.crew_detail_promise_cheer),
+            onClick = onClickCheer,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        CrewPromiseAction.CHEERED -> ProovButton(
+            text = stringResource(Res.string.crew_detail_promise_cheered),
+            onClick = {},
+            modifier = Modifier.fillMaxWidth(),
+            enabled = false,
+        )
     }
 }
 

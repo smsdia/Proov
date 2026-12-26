@@ -31,17 +31,15 @@ import proov.presentation.crew.impl.generated.resources.crew_create_invite_joini
 private const val LOADING_ANIMATION_PATH = "files/lottie_loading_eyes.json"
 
 /**
- * 모임 입장 요청 중에 띄우는 로딩 다이얼로그. 눈 모양 애니메이션을 반복하며, 바깥 터치로는 닫히지 않는다.
- *
- * @param onDismissRequest 뒤로 가기로 입장을 그만둘 때의 동작
+ * 모임 입장 요청 중에 띄우는 로딩 다이얼로그. 눈 모양 애니메이션을 반복한다.
+ * 서버가 이미 입장을 처리했을 수 있어 요청이 끝날 때까지 뒤로 가기나 바깥 터치로 닫히지 않는다.
  */
 @Composable
-internal fun CrewJoinLoadingDialog(
-    onDismissRequest: () -> Unit,
-) {
+internal fun CrewJoinLoadingDialog() {
     Dialog(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = {},
         properties = DialogProperties(
+            dismissOnBackPress = false,
             dismissOnClickOutside = false,
             usePlatformDefaultWidth = false,
         ),

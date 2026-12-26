@@ -1,6 +1,7 @@
 package com.proov.proov.presentation.crew.impl.detail.model
 
 import androidx.compose.runtime.Immutable
+import com.proov.proov.domain.crew.model.CrewTodayVerification
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -8,8 +9,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Immutable
 internal data class CrewTodayHistoryUiModel(val verificationId: String = "", val imageUrl: String = "") {
     companion object {
-        // TODO: 서버 연동 시 오늘의 인증 내역을 서버 데이터로 교체하고 제거
-        /** 미리보기와 서버 연동 전 화면 확인에 쓰는 임시 인증 내역. 이미지 주소는 비어 있어 빈 카드로 그려진다. */
+        /** 미리보기에 쓰는 예시 인증 내역. 이미지 주소는 비어 있어 빈 카드로 그려진다. */
         fun fakes(): ImmutableList<CrewTodayHistoryUiModel> = persistentListOf(
             CrewTodayHistoryUiModel(verificationId = "1"),
             CrewTodayHistoryUiModel(verificationId = "2"),
@@ -19,3 +19,9 @@ internal data class CrewTodayHistoryUiModel(val verificationId: String = "", val
         )
     }
 }
+
+/** 사진이 없으면 빈 주소로 두어 빈 카드로 그린다. */
+internal fun CrewTodayVerification.toUiModel(): CrewTodayHistoryUiModel = CrewTodayHistoryUiModel(
+    verificationId = verificationId,
+    imageUrl = photoUrl.orEmpty(),
+)

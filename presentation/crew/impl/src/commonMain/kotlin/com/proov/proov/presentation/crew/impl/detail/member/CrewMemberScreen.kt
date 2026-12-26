@@ -15,12 +15,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.bottomBorder
 import com.proov.proov.core.common.extension.collectSideEffect
@@ -43,6 +42,7 @@ import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 import proov.presentation.crew.impl.generated.resources.crew_member_kick
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_done
 import proov.presentation.crew.impl.generated.resources.crew_member_leader_section
@@ -65,12 +65,21 @@ internal fun CrewMemberRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
 
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadMembers()
+    }
+
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
             CrewMemberSideEffect.ShowKickCompletedSnackbar ->
                 globalUiEventTrigger.showSnackbar(
                     SnackbarState.Success(getString(Res.string.crew_member_kick_done)),
                 )
+            is CrewMemberSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            CrewMemberSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
+            }
         }
     }
 
@@ -82,6 +91,8 @@ internal fun CrewMemberRoute(
                 is CrewMemberAction.KickClick -> viewModel.openKickDialog(action.memberId)
                 CrewMemberAction.KickDismiss -> viewModel.dismissKickDialog()
                 CrewMemberAction.KickConfirm -> viewModel.kickMember()
+                CrewMemberAction.InviteClick -> viewModel.openInviteSheet()
+                CrewMemberAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
             }
         },
     )
@@ -92,30 +103,26 @@ private fun CrewMemberScreen(
     uiState: CrewMemberUiState,
     onAction: (CrewMemberAction) -> Unit,
 ) {
-    var isInviteSheetVisible by remember { mutableStateOf(false) }
-
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
         CrewMemberTopbar(
             onClickBack = { onAction(CrewMemberAction.BackClick) },
-            onClickInvite = { isInviteSheetVisible = true },
+            onClickInvite = { onAction(CrewMemberAction.InviteClick) },
         )
 
         CrewMemberContent(
             uiState = uiState,
             onAction = onAction,
-            onInviteClick = { isInviteSheetVisible = true },
+            onInviteClick = { onAction(CrewMemberAction.InviteClick) },
         )
     }
 
-    if (isInviteSheetVisible) {
+    uiState.inviteCode?.let { inviteCode ->
         CrewInviteCodeBottomSheet(
             crewName = uiState.crewName,
-            inviteCode = uiState.inviteCode,
-            onDismiss = { isInviteSheetVisible = false },
-            // TODO: 초대 코드 클립보드 복사 연결
-            onCopyClick = {},
+            inviteCode = inviteCode,
+            onDismiss = { onAction(CrewMemberAction.InviteSheetDismiss) },
         )
     }
 
@@ -158,13 +165,15 @@ private fun CrewMemberContent(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            CrewMemberSectionTitle(title = stringResource(Res.string.crew_member_leader_section))
+            uiState.leader?.let { leader ->
+                CrewMemberSectionTitle(title = stringResource(Res.string.crew_member_leader_section))
 
-            Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-            CrewMemberItem(member = uiState.leader)
+                CrewMemberItem(member = leader)
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
             CrewMemberSectionTitle(
                 title = stringResource(Res.string.crew_member_section),

@@ -32,6 +32,8 @@ fun EntryProviderScope<NavKey>.crewEntries(
             navigateUp = navigator::goBack,
             // 가입부터 이어진 화면이 백스택에 남지 않도록 모두 비우고 홈을 시작점으로 삼는다
             navigateToHome = { navigator.navigateAndClear(Home) },
+            // 입장을 마친 초대 코드 화면으로 돌아오지 않도록 이 화면을 모임 상세로 바꾼다
+            navigateToCrewDetail = { crewId -> navigator.replace(CrewDetail(crewId)) },
         )
     }
 

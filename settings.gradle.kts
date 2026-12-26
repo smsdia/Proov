@@ -50,6 +50,8 @@ include(
 include(
     ":domain:auth",
     ":data:auth",
+    ":domain:crew",
+    ":data:crew",
 )
 include(
     ":presentation:home:api",

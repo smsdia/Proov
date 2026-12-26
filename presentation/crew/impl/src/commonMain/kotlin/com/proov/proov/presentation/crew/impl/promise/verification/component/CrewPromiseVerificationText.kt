@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.proov.proov.core.designsystem.component.textfield.ProovTextSelection
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import org.jetbrains.compose.resources.stringResource
@@ -63,39 +64,41 @@ private fun CrewPromiseVerificationTextContent(
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BasicTextField(
-            state = textFieldState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 100.dp)
-                .background(
-                    color = Proov.colors.neutral.n0,
-                    shape = RoundedCornerShape(12.dp),
-                )
-                .border(
-                    width = 1.dp,
-                    color = Proov.colors.neutral.n150,
-                    shape = RoundedCornerShape(12.dp),
-                )
-                .padding(vertical = 12.dp, horizontal = 20.dp),
-            inputTransformation = InputTransformation.maxLength(VERIFICATION_TEXT_MAX_LENGTH),
-            lineLimits = TextFieldLineLimits.MultiLine(),
-            textStyle = Proov.typography.body.b16.copy(color = Proov.colors.neutral.n900),
-            cursorBrush = SolidColor(Proov.colors.primary.green400),
-            decorator = { innerTextField ->
-                Box {
-                    if (textFieldState.text.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.crew_promise_verification_text_placeholder),
-                            style = Proov.typography.body.b16,
-                            color = Proov.colors.neutral.n400,
-                        )
-                    }
+        ProovTextSelection(color = Proov.colors.primary.green400) {
+            BasicTextField(
+                state = textFieldState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 100.dp)
+                    .background(
+                        color = Proov.colors.neutral.n0,
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = Proov.colors.neutral.n150,
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                    .padding(vertical = 12.dp, horizontal = 20.dp),
+                inputTransformation = InputTransformation.maxLength(VERIFICATION_TEXT_MAX_LENGTH),
+                lineLimits = TextFieldLineLimits.MultiLine(),
+                textStyle = Proov.typography.body.b16.copy(color = Proov.colors.neutral.n900),
+                cursorBrush = SolidColor(Proov.colors.primary.green400),
+                decorator = { innerTextField ->
+                    Box {
+                        if (textFieldState.text.isEmpty()) {
+                            Text(
+                                text = stringResource(Res.string.crew_promise_verification_text_placeholder),
+                                style = Proov.typography.body.b16,
+                                color = Proov.colors.neutral.n400,
+                            )
+                        }
 
-                    innerTextField()
-                }
-            },
-        )
+                        innerTextField()
+                    }
+                },
+            )
+        }
 
         Text(
             text = stringResource(

@@ -39,6 +39,20 @@ class Navigator(val state: NavigationState) {
         state.currentSubStack.fillRootIfEmpty(key)
     }
 
+    /**
+     * 현재 탭의 맨 위 화면을 [key]로 바꾼다. 뒤로 가면 바뀐 화면이 아니라 그 이전 화면으로 돌아간다.
+     * 입장을 마친 초대 코드 화면처럼 다시 돌아오면 안 되는 화면을 떠날 때 쓴다. 탭 루트는 바꾸지 않고 [key]를 쌓는다.
+     */
+    fun replace(
+        key: NavKey,
+    ) {
+        state.currentSubStack.apply {
+            if (size > 1) removeAt(lastIndex)
+            remove(key)
+            add(key)
+        }
+    }
+
     /** 시작 키의 루트에서는 아무 일도 하지 않는다. 이전 화면이 없으면 시스템이 앱을 종료한다. */
     fun goBack() {
         when (state.currentKey) {

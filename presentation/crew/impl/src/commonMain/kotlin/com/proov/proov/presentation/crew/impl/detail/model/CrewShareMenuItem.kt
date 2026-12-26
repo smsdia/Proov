@@ -17,18 +17,16 @@ internal enum class CrewShareMenuItem(val label: StringResource) {
 
     companion object {
         /**
-         * 보는 사람의 역할에 따라 메뉴에 보여 줄 항목을 선언 순서대로 돌려준다. 멤버 관리는 모두에게, 모임 종료하기는 모임장에게만 보이고,
-         * 모임 나가기는 모두에게 보이되 모임장 혼자뿐인 모임([memberCount]가 1)에서는 종료와 같은 결과라 숨긴다.
-         * 모임장도 나갈 수 있다는 점은 기획 명세(6.2.3: 일반 멤버에게만 노출)와 다르게 정한 것이다.
+         * 보는 사람의 역할에 따라 메뉴에 보여 줄 항목을 선언 순서대로 돌려준다. 멤버 관리는 모두에게 보이고,
+         * 모임 종료하기는 모임장에게만, 모임 나가기는 일반 멤버에게만 보인다. 모임장은 서버 정책상 나갈 수 없다.
          */
         fun visibleItems(
             isViewerLeader: Boolean,
-            memberCount: Int,
         ): ImmutableList<CrewShareMenuItem> = entries.filter { item ->
             when (item) {
                 MEMBER_MANAGE -> true
                 END_CREW -> isViewerLeader
-                LEAVE_CREW -> !(isViewerLeader && memberCount <= 1)
+                LEAVE_CREW -> !isViewerLeader
             }
         }.toImmutableList()
     }

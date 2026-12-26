@@ -56,6 +56,8 @@ kotlin {
             implementation(projects.core.trigger)
             implementation(projects.domain.auth)
             implementation(projects.data.auth)
+            implementation(projects.domain.crew)
+            implementation(projects.data.crew)
             implementation(projects.presentation.home.api)
             implementation(projects.presentation.home.impl)
             implementation(projects.presentation.crew.api)

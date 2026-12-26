@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.common.extension.bottomBorder
+import com.proov.proov.core.designsystem.component.textfield.ProovTextSelection
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.mypage.impl.withdraw.OTHER_REASON_MAX_LENGTH
@@ -146,45 +147,48 @@ private fun MyPageWithdrawOtherReasonField(
     modifier: Modifier = Modifier,
 ) {
     val accentColor = if (isError) Proov.colors.system.danger800 else Proov.colors.neutral.n300
+    val cursorColor = if (isError) Proov.colors.system.danger800 else Proov.colors.primary.green400
 
     Column(
         modifier = modifier
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        BasicTextField(
-            state = state,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 100.dp)
-                .background(
-                    color = Proov.colors.neutral.n0,
-                    shape = TextFieldShape,
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (isError) Proov.colors.system.danger800 else Proov.colors.neutral.n150,
-                    shape = TextFieldShape,
-                )
-                .padding(vertical = 12.dp, horizontal = 16.dp),
-            inputTransformation = InputTransformation.maxLength(OTHER_REASON_MAX_LENGTH),
-            lineLimits = TextFieldLineLimits.MultiLine(),
-            textStyle = Proov.typography.body.b14.copy(color = Proov.colors.neutral.n900),
-            cursorBrush = SolidColor(if (isError) Proov.colors.system.danger800 else Proov.colors.primary.green400),
-            decorator = { innerTextField ->
-                Box {
-                    if (state.text.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.mypage_withdraw_other_reason_placeholder),
-                            style = Proov.typography.body.b14,
-                            color = Proov.colors.neutral.n400,
-                        )
-                    }
+        ProovTextSelection(color = cursorColor) {
+            BasicTextField(
+                state = state,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 100.dp)
+                    .background(
+                        color = Proov.colors.neutral.n0,
+                        shape = TextFieldShape,
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (isError) Proov.colors.system.danger800 else Proov.colors.neutral.n150,
+                        shape = TextFieldShape,
+                    )
+                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                inputTransformation = InputTransformation.maxLength(OTHER_REASON_MAX_LENGTH),
+                lineLimits = TextFieldLineLimits.MultiLine(),
+                textStyle = Proov.typography.body.b14.copy(color = Proov.colors.neutral.n900),
+                cursorBrush = SolidColor(cursorColor),
+                decorator = { innerTextField ->
+                    Box {
+                        if (state.text.isEmpty()) {
+                            Text(
+                                text = stringResource(Res.string.mypage_withdraw_other_reason_placeholder),
+                                style = Proov.typography.body.b14,
+                                color = Proov.colors.neutral.n400,
+                            )
+                        }
 
-                    innerTextField()
-                }
-            },
-        )
+                        innerTextField()
+                    }
+                },
+            )
+        }
 
         Row(
             modifier = Modifier

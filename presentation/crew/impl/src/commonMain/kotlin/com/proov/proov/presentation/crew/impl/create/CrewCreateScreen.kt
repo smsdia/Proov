@@ -31,12 +31,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
+import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.presentation.crew.impl.create.complete.CrewCompleteScreen
 import com.proov.proov.presentation.crew.impl.create.component.CrewCreateSection
 import com.proov.proov.presentation.crew.impl.create.component.CrewCreateTopbar
@@ -47,6 +50,7 @@ import com.proov.proov.presentation.crew.impl.create.invite.CrewInviteCodeDialog
 import com.proov.proov.presentation.crew.impl.create.preview.CrewInvitePreviewScreen
 import com.proov.proov.presentation.crew.impl.create.preview.component.CrewJoinLoadingDialog
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_eyes
@@ -67,12 +71,32 @@ internal fun CrewCreateRoute(
     isOnboarding: Boolean,
     navigateUp: () -> Unit,
     navigateToHome: () -> Unit,
+    navigateToCrewDetail: (String) -> Unit,
     viewModel: CrewCreateViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val createdCrew = uiState.createdCrew
     val invitePreview = uiState.invitePreview
     val imagePicker = rememberImagePicker(onPicked = viewModel::changeCrewImage)
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is CrewCreateSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            is CrewCreateSideEffect.NavigateToCrewDetail -> navigateToCrewDetail(sideEffect.crewId)
+        }
+    }
+
+    // 생성 폼과 미리보기 모두에서 열리므로 화면 분기 밖에 둔다
+    if (uiState.isInviteCodeDialogVisible) {
+        CrewInviteCodeDialog(
+            code = uiState.inviteCode,
+            isError = uiState.isInviteCodeError,
+            isConfirmEnabled = uiState.isInviteCodeConfirmEnabled,
+            onConfirm = viewModel::openInvitePreview,
+            onDismissRequest = viewModel::dismissInviteCodeDialog,
+        )
+    }
 
     // 생성이 끝난 뒤 뒤로 가면 같은 모임이 다시 만들어질 수 있는 폼으로 돌아가므로 홈으로 보내고, 미리보기에서는 생성 폼으로 돌아간다
     NavigationBackHandler(
@@ -95,11 +119,12 @@ internal fun CrewCreateRoute(
         CrewInvitePreviewScreen(
             preview = invitePreview,
             onClickBack = viewModel::closeInvitePreview,
+            onClickInviteCode = viewModel::showInviteCodeDialog,
             onClickEnter = viewModel::joinInvitedCrew,
             onClickCreate = viewModel::closeInvitePreview,
         )
         if (uiState.isJoiningCrew) {
-            CrewJoinLoadingDialog(onDismissRequest = viewModel::cancelJoinCrew)
+            CrewJoinLoadingDialog()
         }
         return
     }
@@ -116,8 +141,6 @@ internal fun CrewCreateRoute(
                 CrewCreateAction.MemberPlusClick -> viewModel.changeMemberCount(1)
                 CrewCreateAction.CreateClick -> viewModel.createCrew()
                 CrewCreateAction.InviteCodeLinkClick -> viewModel.showInviteCodeDialog()
-                CrewCreateAction.InviteCodeConfirmClick -> viewModel.openInvitePreview()
-                CrewCreateAction.InviteCodeDialogDismiss -> viewModel.dismissInviteCodeDialog()
             }
         },
     )
@@ -133,16 +156,6 @@ private fun CrewCreateScreen(
 ) {
     val focusManager = LocalFocusManager.current
 
-    if (uiState.isInviteCodeDialogVisible) {
-        CrewInviteCodeDialog(
-            code = uiState.inviteCode,
-            isError = uiState.isInviteCodeError,
-            isConfirmEnabled = uiState.isInviteCodeValid,
-            onConfirm = { onAction(CrewCreateAction.InviteCodeConfirmClick) },
-            onDismissRequest = { onAction(CrewCreateAction.InviteCodeDialogDismiss) },
-        )
-    }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -155,72 +168,75 @@ private fun CrewCreateScreen(
             onClickBack = onClickBack,
         )
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(modifier = Modifier.padding(horizontal = 20.dp)) {
-                ProovTitleText(
-                    title = stringResource(Res.string.crew_create_title_line1),
-                    badgeText = stringResource(Res.string.crew_create_title_badge),
-                    suffix = stringResource(Res.string.crew_create_title_suffix),
-                    modifier = Modifier.weight(1f),
-                )
-
-                Image(
-                    imageVector = vectorResource(DesignRes.drawable.img_mascot_eyes),
-                    contentDescription = null,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = stringResource(Res.string.crew_create_subtitle),
-                style = Proov.typography.caption.c12,
-                color = Proov.colors.neutral.n500,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
+        // 포커스된 입력 칸 아래 오류 문구까지 키보드를 따라 함께 올라가게 한다
+        ProovFieldScrollMargin {
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_create_image_section_title)
-                ) {
-                    CrewImageSection(
-                        imageUri = uiState.crewImageUri,
-                        onClickImage = { onAction(CrewCreateAction.ImageClick) },
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(modifier = Modifier.padding(horizontal = 20.dp)) {
+                    ProovTitleText(
+                        title = stringResource(Res.string.crew_create_title_line1),
+                        badgeText = stringResource(Res.string.crew_create_title_badge),
+                        suffix = stringResource(Res.string.crew_create_title_suffix),
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    Image(
+                        imageVector = vectorResource(DesignRes.drawable.img_mascot_eyes),
+                        contentDescription = null,
                     )
                 }
 
-                CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_create_name_section_title)
-                ) {
-                    CrewNameSection(
-                        name = uiState.crewName,
-                        normalizedLength = uiState.normalizedCrewName.length,
-                        error = uiState.crewNameError,
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
 
-                CrewCreateSection(
-                    sectionTitleText = stringResource(Res.string.crew_create_member_section_title)
+                Text(
+                    text = stringResource(Res.string.crew_create_subtitle),
+                    style = Proov.typography.caption.c12,
+                    color = Proov.colors.neutral.n500,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Column(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    CrewMemberSection(
-                        crewMemberCount = uiState.crewMemberCount,
-                        onClickPlus = { onAction(CrewCreateAction.MemberPlusClick) },
-                        onClickMinus = { onAction(CrewCreateAction.MemberMinusClick) },
-                    )
+                    CrewCreateSection(
+                        sectionTitleText = stringResource(Res.string.crew_create_image_section_title)
+                    ) {
+                        CrewImageSection(
+                            imageUri = uiState.crewImageUri,
+                            onClickImage = { onAction(CrewCreateAction.ImageClick) },
+                        )
+                    }
+
+                    CrewCreateSection(
+                        sectionTitleText = stringResource(Res.string.crew_create_name_section_title)
+                    ) {
+                        CrewNameSection(
+                            name = uiState.crewName,
+                            normalizedLength = uiState.normalizedCrewName.length,
+                            error = uiState.crewNameError,
+                        )
+                    }
+
+                    CrewCreateSection(
+                        sectionTitleText = stringResource(Res.string.crew_create_member_section_title)
+                    ) {
+                        CrewMemberSection(
+                            crewMemberCount = uiState.crewMemberCount,
+                            onClickPlus = { onAction(CrewCreateAction.MemberPlusClick) },
+                            onClickMinus = { onAction(CrewCreateAction.MemberMinusClick) },
+                        )
+                    }
                 }
             }
         }

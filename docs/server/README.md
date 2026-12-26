@@ -7,6 +7,7 @@ Paths are written without the host. The host comes from `base.url` in `local.pro
 | Feature | Document |
 | --- | --- |
 | Login, sign-up, token refresh, logout, nickname | [auth.md](auth.md) |
+| Crew (server: group) list, create, invitation, join, detail, invite code, leave preview | [crew.md](crew.md) |
 
 ## Envelope
 

@@ -1,17 +1,9 @@
 package com.proov.proov.core.common.extension
 
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -37,27 +29,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-
-// 탭하거나 IME의 next로 포커스가 넘어올 때, 가상 키보드 위로 스크롤해서 보여준다
-fun Modifier.focusScrollable(
-    viewportHeight: Int = 0,
-): Modifier = composed {
-    val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    var isFocused by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isFocused, viewportHeight) {
-        if (isFocused) {
-            withFrameNanos {}
-            bringIntoViewRequester.bringIntoView()
-        }
-    }
-
-    this
-        .bringIntoViewRequester(bringIntoViewRequester)
-        .onFocusEvent { focusState ->
-            isFocused = focusState.isFocused
-        }
-}
 
 fun Modifier.noRippleClickable(
     enabled: Boolean = true,

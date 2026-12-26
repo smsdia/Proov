@@ -52,7 +52,7 @@ internal fun CrewInProgressItem(
     ) {
         CrewHeader(
             crewName = crew.name,
-            crewInfo = crew.info,
+            crewInfo = crewMemberSummaryText(crew.memberSummary),
             achievementRate = crew.achievementRate,
         )
 
@@ -108,19 +108,18 @@ private fun CrewHeader(
     }
 }
 
+/** 종료일을 보여 주는 종료된 모임 카드. 종료된 모임의 상세 디자인이 없어 누를 수 없다. */
 @Composable
 internal fun CrewCompletedItem(
     crew: CrewUiModel,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
 
+    // TODO: 종료 모임 상세 디자인 확정 후 진입 허용
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .clickable(onClick = onClick)
             .background(color = Proov.colors.neutral.n0, shape = shape)
             .border(width = 1.dp, color = Proov.colors.neutral.n200, shape = shape)
             .padding(16.dp),
@@ -128,7 +127,7 @@ internal fun CrewCompletedItem(
     ) {
         CrewCompletedInfo(
             crewName = crew.name,
-            crewInfo = crew.info,
+            crewInfo = crew.endedDate?.let { crewEndedDateText(it) }.orEmpty(),
             modifier = Modifier
                 .weight(1f)
         )
@@ -177,23 +176,12 @@ private fun CrewItemPreview() {
     ProovTheme {
         Column {
             CrewInProgressItem(
-                crew = CrewUiModel(
-                    crewId = "1",
-                    name = "푸루루루부",
-                    info = "3/8명 · 매일 인증",
-                    achievementRate = 30,
-                ),
+                crew = CrewUiModel.fakes().first(),
                 onClick = {},
             )
 
             CrewCompletedItem(
-                crew = CrewUiModel(
-                    crewId = "1",
-                    name = "푸루루루부",
-                    info = "3/8명 · 매일 인증",
-                    achievementRate = 30,
-                ),
-                onClick = {},
+                crew = CrewUiModel.fakes().last(),
             )
         }
     }

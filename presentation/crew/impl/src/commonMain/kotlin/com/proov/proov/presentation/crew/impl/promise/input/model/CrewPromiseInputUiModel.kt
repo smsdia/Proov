@@ -45,6 +45,19 @@ internal enum class CrewPromiseFrequency(val label: StringResource) {
 
     /** 일주일(월~일) 중 n일, 그날마다 m번 인증한다. */
     WEEKLY_DAILY(Res.string.crew_promise_input_frequency_weekly_daily),
+    ;
+
+    companion object {
+        /** 서버의 주간 인증일 수와 하루 인증 횟수로 주기를 되짚는다. 주 7일은 매일 인증이다. */
+        fun from(
+            weeklyDays: Int,
+            dailyCount: Int,
+        ): CrewPromiseFrequency = when {
+            weeklyDays > PROMISE_WEEKLY_DAYS_MAX -> DAILY
+            dailyCount <= 1 -> WEEKLY
+            else -> WEEKLY_DAILY
+        }
+    }
 }
 
 /** 공약 기간 카드. [weeks]가 `null`이면 사용자가 날짜를 직접 고르는 카드다. */

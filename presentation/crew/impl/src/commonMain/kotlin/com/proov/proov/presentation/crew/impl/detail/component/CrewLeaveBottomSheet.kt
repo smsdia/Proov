@@ -32,8 +32,6 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_leave_confir
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_description
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_summary_cheers
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_summary_irreversible
-import proov.presentation.crew.impl.generated.resources.crew_detail_leave_summary_irreversible_continued
-import proov.presentation.crew.impl.generated.resources.crew_detail_leave_summary_next_leader
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_summary_records
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_title
 
@@ -144,14 +142,12 @@ private fun CrewLeaveContent(
     }
 }
 
-/** 사라질 기록을 줄마다 보여 준다. 모임장이 나갈 때만 권한이 넘어간다는 마지막 줄이 붙고, 그에 맞춰 앞 줄 문장이 이어진다. */
+/** 사라질 기록을 줄마다 보여 준다. */
 @Composable
 private fun CrewLeaveSummary(
     summary: CrewLeaveSummaryUiModel,
     modifier: Modifier = Modifier,
 ) {
-    val nextLeaderNickname = summary.nextLeaderNickname
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -159,22 +155,15 @@ private fun CrewLeaveSummary(
             .padding(horizontal = 12.dp, vertical = 13.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        val lines = buildList {
-            add(
-                stringResource(
-                    Res.string.crew_detail_leave_summary_records,
-                    summary.promiseCount,
-                    summary.verificationCount
-                )
-            )
-            add(stringResource(Res.string.crew_detail_leave_summary_cheers, summary.cheerCount))
-            if (nextLeaderNickname == null) {
-                add(stringResource(Res.string.crew_detail_leave_summary_irreversible))
-            } else {
-                add(stringResource(Res.string.crew_detail_leave_summary_irreversible_continued))
-                add(stringResource(Res.string.crew_detail_leave_summary_next_leader, nextLeaderNickname))
-            }
-        }
+        val lines = listOf(
+            stringResource(
+                Res.string.crew_detail_leave_summary_records,
+                summary.promiseCount,
+                summary.verificationCount
+            ),
+            stringResource(Res.string.crew_detail_leave_summary_cheers, summary.cheerCount),
+            stringResource(Res.string.crew_detail_leave_summary_irreversible),
+        )
 
         lines.forEach { line ->
             Text(
@@ -192,7 +181,7 @@ private fun CrewLeaveContentPreview() {
     ProovTheme {
         CrewLeaveContent(
             crewName = "백엔드 취준방",
-            summary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = "달리는 판다"),
+            summary = CrewLeaveSummaryUiModel.fake(),
             isChecked = false,
             onToggleCheck = {},
             onConfirm = {},
@@ -208,7 +197,7 @@ private fun CrewLeaveContentCheckedPreview() {
     ProovTheme {
         CrewLeaveContent(
             crewName = "백엔드 취준방",
-            summary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = null),
+            summary = CrewLeaveSummaryUiModel.fake(),
             isChecked = true,
             onToggleCheck = {},
             onConfirm = {},

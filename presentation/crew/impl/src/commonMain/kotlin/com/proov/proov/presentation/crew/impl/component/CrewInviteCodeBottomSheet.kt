@@ -12,6 +12,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,19 +26,26 @@ import com.proov.proov.core.designsystem.component.bottomsheet.ProovBottomSheet
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
+import com.proov.proov.core.designsystem.component.toast.ProovToast
+import com.proov.proov.core.designsystem.platform.rememberTextCopier
 import com.proov.proov.core.designsystem.platform.rememberTextSharer
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.model.CrewInviteSns
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_invite_close
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_copied
 import proov.presentation.crew.impl.generated.resources.crew_invite_description
 import proov.presentation.crew.impl.generated.resources.crew_invite_share_text
+import kotlin.time.Duration.Companion.seconds
+
+private val COPIED_TOAST_DURATION = 2.seconds
 
 /**
- * 모임 초대 코드를 보여 주고 공유하는 바텀시트. 코드 복사는 [onCopyClick]으로 전달하고,
+ * 모임 초대 코드를 보여 주고 공유하는 바텀시트. 복사하기를 누르면 [inviteCode]를 클립보드에 복사하고,
  * 공유 대상을 누르면 [crewName]과 [inviteCode]를 담은 초대 문구를 해당 앱이나 시스템 공유 시트로 보낸다.
  */
 @Composable
@@ -41,23 +53,48 @@ internal fun CrewInviteCodeBottomSheet(
     crewName: String,
     inviteCode: String,
     onDismiss: () -> Unit,
-    onCopyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val textSharer = rememberTextSharer()
+    val textCopier = rememberTextCopier()
     val shareText = stringResource(Res.string.crew_invite_share_text, crewName, inviteCode)
+    // 같은 문구를 연달아 띄워도 다시 시작하도록 값이 아닌 인스턴스로 구분한다
+    var copiedToast by remember { mutableStateOf<Any?>(null) }
+
+    LaunchedEffect(copiedToast) {
+        if (copiedToast != null) {
+            delay(COPIED_TOAST_DURATION)
+            copiedToast = null
+        }
+    }
 
     ProovBottomSheet(
         modifier = modifier,
         onDismiss = onDismiss,
     ) {
-        CrewInviteCodeContent(
-            crewName = crewName,
-            inviteCode = inviteCode,
-            onClickCopy = onCopyClick,
-            onClickSns = { sns -> textSharer.share(shareText, sns.app) },
-            onClickClose = onDismiss,
-        )
+        Box {
+            CrewInviteCodeContent(
+                crewName = crewName,
+                inviteCode = inviteCode,
+                onClickCopy = {
+                    textCopier.copy(inviteCode)
+                    if (!textCopier.showsSystemFeedback) copiedToast = Any()
+                },
+                onClickSns = { sns -> textSharer.share(shareText, sns.app) },
+                onClickClose = onDismiss,
+            )
+
+            // 모달 시트가 전역 토스트를 가리므로 시트 안에 직접 띄운다.
+            // TODO: 시트 안 토스트가 더 필요해지면 ProovBottomSheet가 자체 토스트 영역을 두고 LocalGlobalUiEventTrigger를 바꿔 끼우는 방식으로 일반화
+            if (copiedToast != null) {
+                ProovToast(
+                    text = stringResource(Res.string.crew_invite_code_copied),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 90.dp),
+                )
+            }
+        }
     }
 }
 

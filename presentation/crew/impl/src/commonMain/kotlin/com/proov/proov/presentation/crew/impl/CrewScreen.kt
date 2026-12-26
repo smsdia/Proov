@@ -17,10 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.navigation.LocalBottomBarInset
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.presentation.crew.impl.component.CrewCompletedItem
 import com.proov.proov.presentation.crew.impl.component.CrewInProgressItem
 import com.proov.proov.presentation.crew.impl.component.CrewMainTabTopbar
@@ -28,8 +32,9 @@ import com.proov.proov.presentation.crew.impl.component.CrewTopbar
 import com.proov.proov.presentation.crew.impl.model.CrewFilter
 import com.proov.proov.presentation.crew.impl.model.CrewUiModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_completed_notice
@@ -42,6 +47,17 @@ internal fun CrewRoute(
     viewModel: CrewViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadCrews()
+    }
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is CrewSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+        }
+    }
 
     val bottomBarInset = LocalBottomBarInset.current
 
@@ -99,7 +115,7 @@ private fun CrewScreen(
         ) {
             items(items = uiState.crews, key = { it.crewId }) { crew ->
                 if (crew.isCompleted) {
-                    CrewCompletedItem(crew = crew, onClick = { onCrewClick(crew.crewId) })
+                    CrewCompletedItem(crew = crew)
                 } else {
                     CrewInProgressItem(crew = crew, onClick = { onCrewClick(crew.crewId) })
                 }
@@ -113,13 +129,7 @@ private fun CrewScreen(
 private fun CrewScreenPreview() {
     ProovTheme {
         CrewScreen(
-            uiState = CrewUiState(
-                crewCounts = persistentMapOf(
-                    CrewFilter.IN_PROGRESS to 3,
-                    CrewFilter.COMPLETED to 2,
-                ),
-                crews = CrewUiModel.fakes().filter { !it.isCompleted }.toImmutableList(),
-            ),
+            uiState = previewUiState(CrewFilter.IN_PROGRESS),
             onFilterSelect = {},
             onCrewClick = {},
         )
@@ -131,16 +141,19 @@ private fun CrewScreenPreview() {
 private fun CrewScreenCompletedPreview() {
     ProovTheme {
         CrewScreen(
-            uiState = CrewUiState(
-                selectedFilter = CrewFilter.COMPLETED,
-                crewCounts = persistentMapOf(
-                    CrewFilter.IN_PROGRESS to 3,
-                    CrewFilter.COMPLETED to 2,
-                ),
-                crews = CrewUiModel.fakes().filter { it.isCompleted }.toImmutableList(),
-            ),
+            uiState = previewUiState(CrewFilter.COMPLETED),
             onFilterSelect = {},
             onCrewClick = {},
         )
     }
 }
+
+private fun previewUiState(
+    filter: CrewFilter,
+) = CrewUiState(
+    selectedFilter = filter,
+    crewsByFilter = CrewUiModel.fakes()
+        .groupBy { if (it.isCompleted) CrewFilter.COMPLETED else CrewFilter.IN_PROGRESS }
+        .mapValues { it.value.toImmutableList() }
+        .toImmutableMap(),
+)
