@@ -17,17 +17,6 @@ class CrewDetailScreenStateTest {
     }
 
     @Test
-    fun `초대 바텀시트를 열고 닫는다`() {
-        val state = CrewDetailScreenState()
-
-        state.openInviteSheet()
-        assertTrue(state.isInviteSheetVisible)
-
-        state.closeInviteSheet()
-        assertFalse(state.isInviteSheetVisible)
-    }
-
-    @Test
     fun `모임 종료하기 다이얼로그를 열고 닫는다`() {
         val state = CrewDetailScreenState()
 
@@ -39,29 +28,13 @@ class CrewDetailScreenStateTest {
     }
 
     @Test
-    fun `모임 나가기 바텀시트는 닫으면 체크가 풀린다`() {
+    fun `나가기 확인 체크를 토글하고 다시 열 때 해제한다`() {
         val state = CrewDetailScreenState()
-
-        state.openLeaveSheet()
-        assertTrue(state.isLeaveSheetVisible)
-        assertFalse(state.isLeaveChecked)
 
         state.toggleLeaveCheck()
         assertTrue(state.isLeaveChecked)
 
-        state.closeLeaveSheet()
-        assertFalse(state.isLeaveSheetVisible)
-        assertFalse(state.isLeaveChecked)
-    }
-
-    @Test
-    fun `모임 나가기 바텀시트를 다시 열면 이전 체크가 남지 않는다`() {
-        val state = CrewDetailScreenState()
-
-        state.openLeaveSheet()
-        state.toggleLeaveCheck()
-        state.openLeaveSheet()
-
+        state.resetLeaveCheck()
         assertFalse(state.isLeaveChecked)
     }
 }

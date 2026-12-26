@@ -9,6 +9,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.domain.crew)
             implementation(projects.core.common)
             implementation(projects.core.trigger)
 

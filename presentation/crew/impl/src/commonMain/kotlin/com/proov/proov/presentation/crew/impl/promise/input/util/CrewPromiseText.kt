@@ -7,6 +7,9 @@ import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVer
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_frequency_daily
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_frequency_weekly
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_frequency_weekly_daily
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_daily
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_weekly
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_weekly_daily
@@ -51,3 +54,16 @@ internal fun crewPromiseVerifyMethodText(
 internal fun crewPromiseReminderText(
     time: LocalTime?,
 ): String = time?.toReminderTimeText() ?: stringResource(Res.string.crew_promise_complete_reminder_off)
+
+/** 모임 상세 공약 카드의 인증 주기를 `매일 하루 2회 인증`, `주 3일 인증`, `주 3일 하루 2회 인증` 형식으로 만든다. */
+@Composable
+internal fun crewPromiseCardFrequencyText(
+    frequency: CrewPromiseFrequency,
+    weeklyDays: Int,
+    dailyCount: Int,
+): String = when (frequency) {
+    CrewPromiseFrequency.DAILY -> stringResource(Res.string.crew_detail_promise_frequency_daily, dailyCount)
+    CrewPromiseFrequency.WEEKLY -> stringResource(Res.string.crew_detail_promise_frequency_weekly, weeklyDays)
+    CrewPromiseFrequency.WEEKLY_DAILY ->
+        stringResource(Res.string.crew_detail_promise_frequency_weekly_daily, weeklyDays, dailyCount)
+}

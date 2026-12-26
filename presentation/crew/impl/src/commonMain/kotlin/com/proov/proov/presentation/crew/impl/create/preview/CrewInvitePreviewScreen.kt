@@ -29,13 +29,15 @@ import proov.presentation.crew.impl.generated.resources.crew_create_invite_previ
 /**
  * 초대 코드로 조회한 모임을 입장 전에 보여 주는 화면. [CrewInviteStatus]에 따라 안내 문구와 버튼이 달라진다.
  *
- * @param onClickEnter 입장하기 버튼 동작. 정원이 가득 찬 모임이면 버튼이 비활성이라 호출되지 않는다.
- * @param onClickCreate 정원이 가득 찬 모임에서 모임 생성 화면으로 돌아가는 동작
+ * @param onClickInviteCode 코드 상자를 눌러 초대 코드를 다시 입력하는 동작
+ * @param onClickEnter 입장하기 버튼 동작. 입장할 수 없는 상태면 버튼이 비활성이라 호출되지 않는다.
+ * @param onClickCreate 입장할 수 없는 모임에서 모임 생성 화면으로 돌아가는 동작
  */
 @Composable
 internal fun CrewInvitePreviewScreen(
     preview: CrewInvitePreviewUiModel,
     onClickBack: () -> Unit,
+    onClickInviteCode: () -> Unit,
     onClickEnter: () -> Unit,
     onClickCreate: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +58,7 @@ internal fun CrewInvitePreviewScreen(
                 .padding(horizontal = 20.dp)
                 .padding(top = 10.dp),
         ) {
-            CrewInviteCodeBox(inviteCode = preview.inviteCode)
+            CrewInviteCodeBox(inviteCode = preview.inviteCode, onClick = onClickInviteCode)
 
             CrewInvitePreviewCard(
                 preview = preview,
@@ -68,7 +70,7 @@ internal fun CrewInvitePreviewScreen(
                 modifier = Modifier.padding(top = 8.dp),
             )
 
-            if (preview.status == CrewInviteStatus.Full) {
+            if (preview.status.showsCreateAction) {
                 ProovButton(
                     text = stringResource(Res.string.crew_create_invite_preview_create_action),
                     onClick = onClickCreate,
@@ -86,7 +88,7 @@ internal fun CrewInvitePreviewScreen(
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth(),
             size = ProovButtonSize.Large,
-            enabled = preview.status != CrewInviteStatus.Full,
+            enabled = preview.status.isEnterEnabled,
         )
     }
 }
@@ -95,7 +97,7 @@ internal fun CrewInvitePreviewScreen(
 @Composable
 private fun CrewInvitePreviewJoinablePreview() {
     ProovTheme {
-        CrewInvitePreviewScreen(CrewInvitePreviewUiModel.fake("238W1PE2"), {}, {}, {})
+        CrewInvitePreviewScreen(CrewInvitePreviewUiModel.fake("238W1PE2"), {}, {}, {}, {})
     }
 }
 
@@ -105,6 +107,7 @@ private fun CrewInvitePreviewJoinedPreview() {
     ProovTheme {
         CrewInvitePreviewScreen(
             CrewInvitePreviewUiModel.fake("238W1PE2", status = CrewInviteStatus.AlreadyJoined),
+            {},
             {},
             {},
             {},
@@ -118,6 +121,21 @@ private fun CrewInvitePreviewFullPreview() {
     ProovTheme {
         CrewInvitePreviewScreen(
             CrewInvitePreviewUiModel.fake("238W1PE2", status = CrewInviteStatus.Full, memberCount = 10),
+            {},
+            {},
+            {},
+            {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 800)
+@Composable
+private fun CrewInvitePreviewCodeChangedPreview() {
+    ProovTheme {
+        CrewInvitePreviewScreen(
+            CrewInvitePreviewUiModel.fake("238W1PE2", status = CrewInviteStatus.CodeChanged),
+            {},
             {},
             {},
             {},

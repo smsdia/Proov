@@ -2,13 +2,16 @@ package com.proov.proov.presentation.crew.impl.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.proov.proov.domain.crew.model.CrewException
+import com.proov.proov.domain.crew.model.CrewPromises
+import com.proov.proov.domain.crew.model.CrewRole
+import com.proov.proov.domain.crew.repository.CrewRepository
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
-import com.proov.proov.presentation.crew.impl.detail.model.CrewLeaveSummaryUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
-import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiModel
-import com.proov.proov.presentation.crew.impl.model.CrewUiModel
+import com.proov.proov.presentation.crew.impl.detail.model.toUiModel
+import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -16,8 +19,12 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,33 +33,84 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
 
 /** [crewId]에 해당하는 모임의 상세 상태를 만드는 ViewModel. [Factory]로 모임 id를 넘겨 생성한다. */
 @AssistedInject
-class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
-    // TODO: 서버 연동 시 crewId로 모임 상세를 조회하고 제거
-    private val promises = CrewPromiseUiModel.fakes()
-    private val crew = CrewUiModel.fakes().firstOrNull { it.crewId == crewId }
-
-    // TODO: 서버 연동 시 로그인 사용자와 모임장을 비교해 구하고 제거
-    private val isViewerLeader = true
-
-    private val uiStateFlow = MutableStateFlow(createUiState(CrewDetailPromiseFilter.MINE))
+class CrewDetailViewModel(@Assisted private val crewId: String, private val crewRepository: CrewRepository) :
+    ViewModel() {
+    private val uiStateFlow = MutableStateFlow(CrewDetailUiState())
     internal val uiState: StateFlow<CrewDetailUiState> = uiStateFlow.asStateFlow()
 
     private val sideEffectChannel = Channel<CrewDetailSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<CrewDetailSideEffect> = sideEffectChannel.receiveAsFlow()
 
+    private var loadJob: Job? = null
+    private var sheetJob: Job? = null
+    private var isClosedAsNotMember = false
+
+    /**
+     * 모임 정보, 두 공약 목록, 오늘의 인증을 함께 다시 불러온다. 모임 정보가 실패하면 이전 화면을 그대로 두고 안내하고,
+     * 나머지가 실패하면 그 영역만 이전 값을 둔다. 어느 쪽이든 참여자가 아니면 상세를 닫는다.
+     */
+    internal fun loadDetail() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            val detail = async { crewRepository.getCrewDetail(crewId) }
+            val myPromises = async { crewRepository.getMyPromises(crewId) }
+            val friendPromises = async { crewRepository.getFriendPromises(crewId) }
+            val todayVerifications = async { crewRepository.getTodayVerifications(crewId) }
+            val detailResult = detail.await()
+            val myResult = myPromises.await()
+            val friendResult = friendPromises.await()
+            val todayResult = todayVerifications.await()
+
+            val errors = listOf(detailResult, myResult, friendResult, todayResult).mapNotNull { it.exceptionOrNull() }
+            if (errors.any { it is CrewException.NotFound }) {
+                closeAsNotMember()
+                return@launch
+            }
+            detailResult.onFailure {
+                sideEffectChannel.send(CrewDetailSideEffect.ShowToast(it.toCrewErrorMessage()))
+                return@launch
+            }
+
+            val crew = detailResult.getOrThrow()
+            val isViewerLeader = crew.myRole == CrewRole.OWNER
+            uiStateFlow.update { state ->
+                state.copy(
+                    crewName = crew.name,
+                    memberCount = crew.memberCount,
+                    isViewerLeader = isViewerLeader,
+                    shareMenuItems = CrewShareMenuItem.visibleItems(isViewerLeader),
+                    todayHistories = todayResult.getOrNull()?.map { it.toUiModel() }?.toImmutableList()
+                        ?: state.todayHistories,
+                    promisesByFilter = state.promisesByFilter
+                        .withPromises(CrewDetailPromiseFilter.MINE, myResult.getOrNull())
+                        .withPromises(CrewDetailPromiseFilter.FRIEND, friendResult.getOrNull()),
+                    promiseCounts = state.promiseCounts
+                        .withCount(CrewDetailPromiseFilter.MINE, myResult.getOrNull())
+                        .withCount(CrewDetailPromiseFilter.FRIEND, friendResult.getOrNull()),
+                )
+            }
+        }
+    }
+
     internal fun selectFilter(
         filter: CrewDetailPromiseFilter,
     ) {
-        uiStateFlow.update { it.copy(selectedFilter = filter, promises = filterPromises(filter)) }
+        uiStateFlow.update { it.copy(selectedFilter = filter) }
     }
 
+    /** 응원하지 않은 친구 공약만 응원 바텀시트를 연다. */
     internal fun openCheerBottomSheet(
         promiseId: String,
     ) {
-        val promise = promises.firstOrNull { it.promiseId == promiseId } ?: return
+        val promise = uiState.value.promisesByFilter[CrewDetailPromiseFilter.FRIEND]
+            ?.firstOrNull { it.promiseId == promiseId && !it.isCheeredToday }
+            ?: return
         uiStateFlow.update { it.copy(cheerTargetPromise = promise, selectedCheerType = null) }
     }
 
@@ -73,33 +131,61 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
         if (state.cheerTargetPromise == null || cheerType == null) return
 
         viewModelScope.launch {
-            // TODO: 서버 연동 시 응원 보내기 API(공약 id, 응원 종류)를 호출하고 실패를 처리
+            // TODO: 응원 API 연동 시 호출하고, 성공하면 해당 공약의 isCheeredToday를 true로 바꾼다
             dismissCheerBottomSheet()
             sideEffectChannel.send(CrewDetailSideEffect.ShowCheerSentSnackbar(cheerType))
         }
     }
 
-    private fun createUiState(
-        filter: CrewDetailPromiseFilter,
-    ) = CrewDetailUiState(
-        crewName = crew?.name.orEmpty(),
-        memberCount = crew?.memberCount ?: 0,
-        inviteCode = crew?.inviteCode.orEmpty(),
-        isViewerLeader = isViewerLeader,
-        shareMenuItems = CrewShareMenuItem.visibleItems(isViewerLeader, crew?.memberCount ?: 0),
-        leaveSummary = CrewLeaveSummaryUiModel.fake(nextLeaderNickname = "달리는 판다".takeIf { isViewerLeader }),
-        todayHistories = CrewTodayHistoryUiModel.fakes(),
-        selectedFilter = filter,
-        promiseCounts = persistentMapOf(
-            CrewDetailPromiseFilter.MINE to promises.count { it.filter == CrewDetailPromiseFilter.MINE },
-            CrewDetailPromiseFilter.FRIEND to promises.count { it.filter == CrewDetailPromiseFilter.FRIEND },
-        ),
-        promises = filterPromises(filter),
-    )
+    /** 초대 코드는 재발급으로 바뀔 수 있어 시트를 열 때마다 새로 받아 온 뒤 연다. */
+    internal fun openInviteSheet() {
+        if (sheetJob?.isActive == true) return
+        sheetJob = viewModelScope.launch {
+            crewRepository.getInviteCode(crewId)
+                .onSuccess { inviteCode -> uiStateFlow.update { it.copy(inviteCode = inviteCode) } }
+                .onFailure { error ->
+                    val message = Res.string.crew_invite_code_error_ended.takeIf { error is CrewException.Ended }
+                    handleSheetFailure(error, message)
+                }
+        }
+    }
 
-    private fun filterPromises(
-        filter: CrewDetailPromiseFilter,
-    ) = promises.filter { it.filter == filter }.toImmutableList()
+    internal fun dismissInviteSheet() {
+        uiStateFlow.update { it.copy(inviteCode = null) }
+    }
+
+    /** 사라질 기록 수를 받아 온 뒤 나가기 바텀시트를 연다. */
+    internal fun openLeaveSheet() {
+        if (sheetJob?.isActive == true) return
+        sheetJob = viewModelScope.launch {
+            crewRepository.getLeavePreview(crewId)
+                .onSuccess { preview -> uiStateFlow.update { it.copy(leaveSummary = preview.toUiModel()) } }
+                .onFailure { handleSheetFailure(it) }
+        }
+    }
+
+    internal fun dismissLeaveSheet() {
+        uiStateFlow.update { it.copy(leaveSummary = null) }
+    }
+
+    /** 참여자가 아니면 상세를 닫고, 그 외에는 [message]나 공통 문구로 안내한다. */
+    private suspend fun handleSheetFailure(
+        error: Throwable,
+        message: StringResource? = null,
+    ) {
+        if (error is CrewException.NotFound) {
+            closeAsNotMember()
+        } else {
+            sideEffectChannel.send(CrewDetailSideEffect.ShowToast(message ?: error.toCrewErrorMessage()))
+        }
+    }
+
+    /** 로드와 시트 요청이 함께 404를 받아도 화면을 두 번 닫지 않도록 한 번만 보낸다. */
+    private suspend fun closeAsNotMember() {
+        if (isClosedAsNotMember) return
+        isClosedAsNotMember = true
+        sideEffectChannel.send(CrewDetailSideEffect.CloseAsNotMember)
+    }
 
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
@@ -110,3 +196,16 @@ class CrewDetailViewModel(@Assisted private val crewId: String) : ViewModel() {
         ): CrewDetailViewModel
     }
 }
+
+/** [promises]를 받았을 때만 [filter]의 목록을 바꾸고, 실패했으면 이전 목록을 둔다. */
+private fun ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>>.withPromises(
+    filter: CrewDetailPromiseFilter,
+    promises: CrewPromises?,
+): ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>> = promises
+    ?.let { toPersistentMap().put(filter, it.promises.map { promise -> promise.toUiModel(filter) }.toImmutableList()) }
+    ?: this
+
+private fun ImmutableMap<CrewDetailPromiseFilter, Int>.withCount(
+    filter: CrewDetailPromiseFilter,
+    promises: CrewPromises?,
+): ImmutableMap<CrewDetailPromiseFilter, Int> = promises?.let { toPersistentMap().put(filter, it.promiseCount) } ?: this

@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.ProovTheme
@@ -42,9 +44,11 @@ import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiMod
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import org.jetbrains.compose.resources.getString
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_cheer_sent
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 
 private val HorizontalPadding = 20.dp
 
@@ -65,6 +69,10 @@ internal fun CrewDetailRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
 
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadDetail()
+    }
+
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is CrewDetailSideEffect.ShowCheerSentSnackbar -> {
@@ -72,6 +80,11 @@ internal fun CrewDetailRoute(
                 globalUiEventTrigger.showSnackbar(
                     SnackbarState.Success(getString(Res.string.crew_detail_cheer_sent, cheerLabel)),
                 )
+            }
+            is CrewDetailSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            CrewDetailSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
             }
         }
     }
@@ -87,7 +100,8 @@ internal fun CrewDetailRoute(
                     navigateToCrewList()
                 }
                 CrewDetailAction.LeaveConfirm -> {
-                    // TODO: 서버 연동 시 모임 나가기 API를 호출하고 성공했을 때 이동하도록 변경
+                    viewModel.dismissLeaveSheet()
+                    // TODO: 모임 나가기 API 배포 후 호출하고 성공했을 때 이동하도록 변경
                     navigateToCrewList()
                 }
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
@@ -100,6 +114,10 @@ internal fun CrewDetailRoute(
                 is CrewDetailAction.CheerSelect -> viewModel.selectCheer(action.cheerType)
                 CrewDetailAction.CheerBottomSheetDismiss -> viewModel.dismissCheerBottomSheet()
                 CrewDetailAction.CheerSendClick -> viewModel.sendCheer()
+                CrewDetailAction.InviteClick -> viewModel.openInviteSheet()
+                CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
+                CrewDetailAction.LeaveClick -> viewModel.openLeaveSheet()
+                CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
             }
         },
     )
@@ -116,7 +134,7 @@ private fun CrewDetailScreen(
         CrewDetailContent(
             uiState = uiState,
             onAction = onAction,
-            onShareClick = screenState::openInviteSheet,
+            onShareClick = { onAction(CrewDetailAction.InviteClick) },
             onMoreClick = screenState::openShareMenu,
             onMoreIconPositioned = screenState::updateMoreIconBounds,
         )
@@ -132,19 +150,20 @@ private fun CrewDetailScreen(
                 when (item) {
                     CrewShareMenuItem.MEMBER_MANAGE -> onAction(CrewDetailAction.MemberManageClick)
                     CrewShareMenuItem.END_CREW -> screenState.openEndDialog()
-                    CrewShareMenuItem.LEAVE_CREW -> screenState.openLeaveSheet()
+                    CrewShareMenuItem.LEAVE_CREW -> {
+                        screenState.resetLeaveCheck()
+                        onAction(CrewDetailAction.LeaveClick)
+                    }
                 }
             },
         )
     }
 
-    if (screenState.isInviteSheetVisible) {
+    uiState.inviteCode?.let { inviteCode ->
         CrewInviteCodeBottomSheet(
             crewName = uiState.crewName,
-            inviteCode = uiState.inviteCode,
-            onDismiss = screenState::closeInviteSheet,
-            // TODO: 초대 코드 클립보드 복사 연결
-            onCopyClick = {},
+            inviteCode = inviteCode,
+            onDismiss = { onAction(CrewDetailAction.InviteSheetDismiss) },
         )
     }
 
@@ -158,17 +177,14 @@ private fun CrewDetailScreen(
         )
     }
 
-    if (screenState.isLeaveSheetVisible) {
+    uiState.leaveSummary?.let { summary ->
         CrewLeaveBottomSheet(
             crewName = uiState.crewName,
-            summary = uiState.leaveSummary,
+            summary = summary,
             isChecked = screenState.isLeaveChecked,
             onToggleCheck = screenState::toggleLeaveCheck,
-            onConfirm = {
-                screenState.closeLeaveSheet()
-                onAction(CrewDetailAction.LeaveConfirm)
-            },
-            onDismiss = screenState::closeLeaveSheet,
+            onConfirm = { onAction(CrewDetailAction.LeaveConfirm) },
+            onDismiss = { onAction(CrewDetailAction.LeaveSheetDismiss) },
         )
     }
 
@@ -263,9 +279,10 @@ private fun CrewDetailScreenPreview() {
                     CrewDetailPromiseFilter.MINE to 2,
                     CrewDetailPromiseFilter.FRIEND to 2,
                 ),
-                promises = CrewPromiseUiModel.fakes().filter {
-                    it.filter == CrewDetailPromiseFilter.MINE
-                }.toImmutableList(),
+                promisesByFilter = CrewPromiseUiModel.fakes()
+                    .groupBy { it.filter }
+                    .mapValues { it.value.toImmutableList() }
+                    .toImmutableMap(),
             ),
             onAction = {},
         )

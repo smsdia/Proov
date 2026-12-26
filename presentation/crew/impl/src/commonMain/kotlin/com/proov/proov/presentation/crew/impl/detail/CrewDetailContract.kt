@@ -11,15 +11,16 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import org.jetbrains.compose.resources.StringResource
 
 /**
- * @property promises 선택한 필터에 해당하는 공약 목록. 비어 있으면 빈 화면을 그린다.
+ * @property promisesByFilter 필터별 공약 목록. 비어 있으면 빈 화면을 그린다.
  * @property promiseCounts 필터별 공약 수. 탭의 개수 표시에 쓴다.
  * @property memberCount 모임의 현재 참여 인원. 공유 메뉴의 멤버 관리 항목에 보여 준다.
- * @property inviteCode 모임 초대 코드. 공유 바텀시트에 보여 준다.
+ * @property inviteCode 초대 바텀시트에 보여 줄 초대 코드. 시트를 열 때 새로 받아 오며 `null`이면 시트를 닫는다.
  * @property isViewerLeader 화면을 보는 사용자가 모임장인지 여부.
  * @property shareMenuItems 보는 사람의 역할에 맞춰 더보기 메뉴에 보여 줄 항목.
- * @property leaveSummary 모임 나가기 바텀시트에서 사라질 기록을 안내하는 요약.
+ * @property leaveSummary 모임 나가기 바텀시트에서 사라질 기록을 안내하는 요약. 시트를 열 때 받아 오며 `null`이면 시트를 닫는다.
  * @property cheerTargetPromise 응원 바텀시트를 연 친구 공약. `null`이면 바텀시트를 닫는다.
  * @property selectedCheerType 응원 바텀시트에서 고른 응원. 아직 고르지 않았으면 `null`.
  */
@@ -28,16 +29,20 @@ internal data class CrewDetailUiState(
     val crewName: String = "",
     val todayHistories: ImmutableList<CrewTodayHistoryUiModel> = persistentListOf(),
     val selectedFilter: CrewDetailPromiseFilter = CrewDetailPromiseFilter.MINE,
+    val promisesByFilter: ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>> = persistentMapOf(),
     val promiseCounts: ImmutableMap<CrewDetailPromiseFilter, Int> = persistentMapOf(),
-    val promises: ImmutableList<CrewPromiseUiModel> = persistentListOf(),
     val memberCount: Int = 0,
-    val inviteCode: String = "",
+    val inviteCode: String? = null,
     val isViewerLeader: Boolean = false,
     val shareMenuItems: ImmutableList<CrewShareMenuItem> = persistentListOf(),
-    val leaveSummary: CrewLeaveSummaryUiModel = CrewLeaveSummaryUiModel(),
+    val leaveSummary: CrewLeaveSummaryUiModel? = null,
     val cheerTargetPromise: CrewPromiseUiModel? = null,
     val selectedCheerType: CrewCheerType? = null,
 ) {
+    /** 선택한 필터에 해당하는 공약 목록. */
+    val promises: ImmutableList<CrewPromiseUiModel>
+        get() = promisesByFilter[selectedFilter] ?: persistentListOf()
+
     val isCheerBottomSheetVisible: Boolean
         get() = cheerTargetPromise != null
 }
@@ -65,7 +70,15 @@ internal sealed interface CrewDetailAction {
 
     data object CheerSendClick : CrewDetailAction
 
+    data object InviteClick : CrewDetailAction
+
+    data object InviteSheetDismiss : CrewDetailAction
+
     data object EndCrewConfirm : CrewDetailAction
+
+    data object LeaveClick : CrewDetailAction
+
+    data object LeaveSheetDismiss : CrewDetailAction
 
     data object LeaveConfirm : CrewDetailAction
 
@@ -76,4 +89,9 @@ internal sealed interface CrewDetailAction {
 internal sealed interface CrewDetailSideEffect {
     /** 보낸 [cheerType]의 이름을 넣은 응원 완료 스낵바를 띄운다. */
     data class ShowCheerSentSnackbar(val cheerType: CrewCheerType) : CrewDetailSideEffect
+
+    data class ShowToast(val message: StringResource) : CrewDetailSideEffect
+
+    /** 더 이상 참여자가 아니어서 안내 스낵바를 띄우고 상세를 닫는다. */
+    data object CloseAsNotMember : CrewDetailSideEffect
 }
