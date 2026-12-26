@@ -8,9 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		9C690361955FE8135BCA9AC0 /* KakaoSDKAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 3D6F103CAC6AF0099EB1CBBC /* KakaoSDKAuth */; };
+		B8975C4ED172280C49E5BF1D /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 19B8868F8DE6CCF3ED8760D5 /* GoogleSignIn */; };
 		EF12528D9C53A703DAA4D697 /* KakaoSDKCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6D55F2092BC0177F48BB82C1 /* KakaoSDKCommon */; };
 		F316671026253900A824C614 /* KakaoSDKUser in Frameworks */ = {isa = PBXBuildFile; productRef = BEA2AA55A6FA7BB480F9F7F0 /* KakaoSDKUser */; };
-		B8975C4ED172280C49E5BF1D /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 19B8868F8DE6CCF3ED8760D5 /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -416,6 +416,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		19B8868F8DE6CCF3ED8760D5 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FDBF282F25A3632E315A0A50 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
 		3D6F103CAC6AF0099EB1CBBC /* KakaoSDKAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 1A4B465475F315B156DCCD5B /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
@@ -430,11 +435,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1A4B465475F315B156DCCD5B /* XCRemoteSwiftPackageReference "kakao-ios-sdk" */;
 			productName = KakaoSDKUser;
-		};
-		19B8868F8DE6CCF3ED8760D5 /* GoogleSignIn */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = FDBF282F25A3632E315A0A50 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
-			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

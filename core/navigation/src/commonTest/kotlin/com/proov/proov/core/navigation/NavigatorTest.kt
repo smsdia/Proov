@@ -48,6 +48,24 @@ class NavigatorTest {
     }
 
     @Test
+    fun 화면을_바꾸면_맨_위만_교체되고_뒤로_가면_그_이전으로_간다() {
+        navigator.navigate(DetailA)
+
+        navigator.replace(DetailB)
+
+        assertEquals(listOf(TabA, DetailB), state.currentSubStack.toList())
+        navigator.goBack()
+        assertEquals(TabA, state.currentKey)
+    }
+
+    @Test
+    fun 탭_루트에서_바꾸면_루트를_남기고_쌓는다() {
+        navigator.replace(DetailA)
+
+        assertEquals(listOf(TabA, DetailA), state.currentSubStack.toList())
+    }
+
+    @Test
     fun 뒤로_가면_현재_탭의_이전_화면으로_간다() {
         navigator.navigate(DetailA)
         navigator.goBack()

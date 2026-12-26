@@ -1,13 +1,10 @@
 package com.proov.proov.core.trigger.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -21,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.snackbar.ProovSnackbar
 import com.proov.proov.core.designsystem.component.snackbar.ProovSnackbarType
-import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.designsystem.component.toast.ProovToast
 import com.proov.proov.core.trigger.model.DialogTrigger
 import com.proov.proov.core.trigger.model.GlobalUiEventHolder
 import com.proov.proov.core.trigger.model.SnackbarState
@@ -103,16 +100,7 @@ fun GlobalMessageHost(
             .padding(horizontal = 20.dp)
             .padding(bottom = (state.snackbar?.bottomPadding ?: 0).dp),
     ) {
-        toast?.let {
-            Text(
-                text = it.text,
-                style = Proov.typography.caption.c12,
-                color = Proov.colors.neutral.n0,
-                modifier = Modifier
-                    .background(Proov.colors.neutral.n900, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-        }
+        toast?.let { ProovToast(text = it.text) }
         SnackbarHost(hostState = state.snackbarHostState) { data ->
             state.snackbar?.let { snackbar ->
                 ProovSnackbarContent(snackbar = snackbar, onDismiss = data::dismiss)

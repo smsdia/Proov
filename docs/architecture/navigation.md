@@ -13,7 +13,7 @@ Navigation 3 was chosen because it uses the same model on Android and iOS and al
 | `Route : NavKey` | Marker for every route |
 | `MainRouteTab : Route` | Marker for top-level routes shown in the bottom tab bar |
 | `NavigationState` | Holds tab order (`topLevelStack`) and per-tab back stacks (`subStacks`). `rememberNavigationState` restores it after process death |
-| `Navigator` | The only entry point for moving between screens. Provides `navigate(key)` and `goBack()` |
+| `Navigator` | The only entry point for moving between screens. Provides `navigate(key)`, `replace(key)`, and `goBack()` |
 
 ## Module structure
 
@@ -51,6 +51,7 @@ Each feature with a key has `presentation:<x>:api` and `presentation:<x>:impl`. 
 | `navigate(root key of another tab)` | Switches tabs. Each tab keeps its back stack |
 | `navigate(any other key)` | Pushes onto the current tab's back stack. If it already exists, moves it to the top |
 | `navigateAndClear(top-level key)` | Clears every back stack and makes the key the new start. Other tabs are emptied down to their root, so their ViewModels are cleared and the root is created again the next time the tab opens; nothing from the previous session (such as another account's data) survives. Use it for splash to home and logout to login. The key must be registered as a top-level key, otherwise it throws |
+| `replace(key)` | Replaces the top of the current tab's back stack with the key, so back skips the replaced screen. At a tab root it pushes instead, keeping the root. Use it to leave a screen that must not come back, such as the invite-code screen after joining a crew |
 | `goBack()` | Inside a tab, goes to the previous screen. At the root of a non-start tab, goes to the previous tab. At the root of the start key, does nothing |
 
 ## Out of scope
