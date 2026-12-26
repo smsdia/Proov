@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
+import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
@@ -97,40 +98,43 @@ private fun MyPageWithdrawScreen(
             },
         )
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = HorizontalPadding)
-                .padding(top = 10.dp),
-        ) {
-            MyPageWithdrawNotice()
+        // 포커스된 입력 칸 아래 오류 문구까지 키보드를 따라 함께 올라가게 한다
+        ProovFieldScrollMargin {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = HorizontalPadding)
+                    .padding(top = 10.dp),
+            ) {
+                MyPageWithdrawNotice()
 
-            Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-            Text(
-                text = stringResource(Res.string.mypage_withdraw_reason_title),
-                style = Proov.typography.label.l16,
-                color = Proov.colors.neutral.n700,
-            )
+                Text(
+                    text = stringResource(Res.string.mypage_withdraw_reason_title),
+                    style = Proov.typography.label.l16,
+                    color = Proov.colors.neutral.n700,
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            MyPageWithdrawReasonCard(
-                selectedReason = uiState.selectedReason,
-                otherReason = uiState.otherReason,
-                isOtherReasonTooShort = uiState.isOtherReasonTooShort,
-                onReasonSelect = { onAction(MyPageWithdrawAction.ReasonSelect(it)) },
-            )
+                MyPageWithdrawReasonCard(
+                    selectedReason = uiState.selectedReason,
+                    otherReason = uiState.otherReason,
+                    isOtherReasonTooShort = uiState.isOtherReasonTooShort,
+                    onReasonSelect = { onAction(MyPageWithdrawAction.ReasonSelect(it)) },
+                )
 
-            Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-            MyPageWithdrawNoticeCheck(
-                isChecked = uiState.isNoticeChecked,
-                onToggle = { onAction(MyPageWithdrawAction.NoticeCheckToggle) },
-            )
+                MyPageWithdrawNoticeCheck(
+                    isChecked = uiState.isNoticeChecked,
+                    onToggle = { onAction(MyPageWithdrawAction.NoticeCheckToggle) },
+                )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
 
         ProovButton(

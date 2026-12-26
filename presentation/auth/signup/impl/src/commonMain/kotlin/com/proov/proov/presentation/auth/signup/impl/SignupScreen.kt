@@ -46,6 +46,7 @@ import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
+import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
 import com.proov.proov.core.designsystem.platform.rememberAppSettingsOpener
@@ -170,65 +171,68 @@ private fun SignupScreen(
             onClickBack = { onAction(SignupAction.BackClick) },
         )
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            SignupProfileTitle()
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            SignupProfileImage(
-                imageUrl = uiState.imageUrl,
-                onClick = { isImageSourceSheetVisible = true },
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            ProovTextField(
-                state = uiState.nickname,
-                placeholder = stringResource(Res.string.signup_profile_name_placeholder),
-                isError = nicknameError != null,
-                inputTransformation = NameInputTransformation,
+        // 포커스된 입력 칸 아래 오류 문구까지 키보드를 따라 함께 올라가게 한다
+        ProovFieldScrollMargin {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.Top,
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (nicknameError == null) {
+                SignupProfileTitle()
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                SignupProfileImage(
+                    imageUrl = uiState.imageUrl,
+                    onClick = { isImageSourceSheetVisible = true },
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                ProovTextField(
+                    state = uiState.nickname,
+                    placeholder = stringResource(Res.string.signup_profile_name_placeholder),
+                    isError = nicknameError != null,
+                    inputTransformation = NameInputTransformation,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    if (nicknameError == null) {
+                        Text(
+                            text = stringResource(Res.string.signup_profile_name_generated_hint),
+                            style = Proov.typography.body.b14,
+                            color = Proov.colors.neutral.n500,
+                            maxLines = 2,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(nicknameError.messageRes()),
+                            style = Proov.typography.body.b14,
+                            color = Proov.colors.system.danger800,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
                     Text(
-                        text = stringResource(Res.string.signup_profile_name_generated_hint),
-                        style = Proov.typography.body.b14,
-                        color = Proov.colors.neutral.n500,
-                        maxLines = 2,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Text(
-                        text = stringResource(nicknameError.messageRes()),
-                        style = Proov.typography.body.b14,
-                        color = Proov.colors.system.danger800,
+                        text = stringResource(Res.string.signup_profile_name_count, uiState.normalizedNickname.length),
+                        style = Proov.typography.caption.c12,
+                        color = if (nicknameError == null) Proov.colors.neutral.n300 else Proov.colors.system.danger800,
                         maxLines = 1,
-                        modifier = Modifier.weight(1f),
                     )
                 }
-
-                Text(
-                    text = stringResource(Res.string.signup_profile_name_count, uiState.normalizedNickname.length),
-                    style = Proov.typography.caption.c12,
-                    color = if (nicknameError == null) Proov.colors.neutral.n300 else Proov.colors.system.danger800,
-                    maxLines = 1,
-                )
             }
         }
 
