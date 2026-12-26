@@ -1,8 +1,6 @@
 package com.proov.proov.core.designsystem.platform
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
@@ -31,12 +29,6 @@ private fun Context.share(
     }
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     startActivity(Intent.createChooser(send, null))
-}
-
-private fun Context.copyToClipboard(
-    text: String,
-) {
-    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
 }
 
 private fun Context.launch(
