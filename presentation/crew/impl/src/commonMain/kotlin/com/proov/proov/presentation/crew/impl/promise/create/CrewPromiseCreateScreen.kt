@@ -29,6 +29,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_changed
 import proov.presentation.crew.impl.generated.resources.crew_promise_input_start
 
@@ -49,7 +50,16 @@ internal fun CrewPromiseCreateRoute(
                 globalUiEventTrigger.showSnackbar(
                     SnackbarState.Info(getString(Res.string.crew_promise_complete_period_changed)),
                 )
+            is CrewPromiseCreateSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            CrewPromiseCreateSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
+            }
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadCrews()
     }
 
     // 화면을 켜 둔 채 자정이 지났을 수 있어 앱으로 돌아올 때마다 오늘 날짜로 기간을 다시 계산한다

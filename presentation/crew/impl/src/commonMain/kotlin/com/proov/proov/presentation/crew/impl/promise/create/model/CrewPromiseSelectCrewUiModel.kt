@@ -14,8 +14,7 @@ internal data class CrewPromiseSelectCrewUiModel(
     val memberCount: Int = 0,
 ) {
     companion object {
-        // TODO: 서버 연동 시 진행 중인 모임 목록 응답으로 교체하고 제거
-        /** 서버 연동 전 화면 확인에 쓰는 임시 모임 목록. 진행 중인 모임만 담는다. */
+        /** 미리보기에 쓰는 진행 중 모임 목록. */
         fun fakes(): ImmutableList<CrewPromiseSelectCrewUiModel> = CrewUiModel.fakes()
             .filterNot { it.isCompleted }
             .map { CrewPromiseSelectCrewUiModel(crewId = it.crewId, name = it.name, memberCount = it.memberCount) }

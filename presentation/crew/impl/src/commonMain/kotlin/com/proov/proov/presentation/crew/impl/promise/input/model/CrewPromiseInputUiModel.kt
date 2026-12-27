@@ -2,9 +2,9 @@ package com.proov.proov.presentation.crew.impl.promise.input.model
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.NameLengthRule
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.common.util.normalizeName
-import com.proov.proov.core.common.util.validateNameLength
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.datetime.LocalDate
@@ -47,8 +47,18 @@ internal enum class CrewPromiseFrequency(val label: StringResource) {
     WEEKLY_DAILY(Res.string.crew_promise_input_frequency_weekly_daily),
     ;
 
+    /** 화면의 주 n일 [weeklyDays]와 하루 n회 [dailyCount]를 서버에 보낼 목표로 바꾼다. [from]의 반대 방향이다. */
+    fun toTargets(
+        weeklyDays: Int,
+        dailyCount: Int,
+    ): CrewPromiseTargets = when (this) {
+        DAILY -> CrewPromiseTargets(weeklyTargetDays = PROMISE_WEEKLY_DAYS_MAX + 1, dailyTargetCount = dailyCount)
+        WEEKLY -> CrewPromiseTargets(weeklyTargetDays = weeklyDays, dailyTargetCount = PROMISE_DAILY_COUNT_MIN)
+        WEEKLY_DAILY -> CrewPromiseTargets(weeklyTargetDays = weeklyDays, dailyTargetCount = dailyCount)
+    }
+
     companion object {
-        /** 서버의 주간 인증일 수와 하루 인증 횟수로 주기를 되짚는다. 주 7일은 매일 인증이다. */
+        /** 서버의 주간 인증일 수와 하루 인증 횟수로 주기를 되짚는다. 주 7일은 매일 인증이다. [toTargets]의 반대 방향이다. */
         fun from(
             weeklyDays: Int,
             dailyCount: Int,
@@ -59,6 +69,9 @@ internal enum class CrewPromiseFrequency(val label: StringResource) {
         }
     }
 }
+
+/** 서버가 받는 공약 목표. [weeklyTargetDays]가 7이면 매일 인증이다. */
+internal data class CrewPromiseTargets(val weeklyTargetDays: Int, val dailyTargetCount: Int)
 
 /** 공약 기간 카드. [weeks]가 `null`이면 사용자가 날짜를 직접 고르는 카드다. */
 internal enum class CrewPromisePeriodOption(val weeks: Int?, val label: StringResource) {
@@ -82,9 +95,8 @@ internal fun currentLocalDate(): LocalDate = Clock.System.todayIn(TimeZone.curre
  * [CrewPromiseInputUiModel.startPromise]를 누른 시점에 확정된 값.
  *
  * @property period 서버로 보낼 기간. 버튼을 누른 시점의 날짜로 다시 계산한 값이다.
- * @property periodChanged 화면에 보이던 기간과 달라졌는지 여부. `true`이면 완료 화면에서 안내한다.
  */
-internal data class CrewPromiseStarted(val period: CrewPromisePeriod, val periodChanged: Boolean)
+internal data class CrewPromiseStarted(val period: CrewPromisePeriod)
 
 /**
  * STEP2(공약 상세) 본문이 그리는 값.
@@ -104,7 +116,8 @@ internal data class CrewPromiseInputUiModel(
     val dailyCount: Int = PROMISE_DAILY_COUNT_MIN,
     val periodOption: CrewPromisePeriodOption = CrewPromisePeriodOption.FOUR_WEEKS,
     val customPeriod: CrewPromisePeriod? = null,
-    val verifyMethods: ImmutableSet<CrewPromiseVerifyMethod> = persistentSetOf(CrewPromiseVerifyMethod.PHOTO),
+    // TODO: 사진 업로드 API 배포 후 사진 인증을 열면서 기본값을 기획에 맞춰 다시 정한다
+    val verifyMethods: ImmutableSet<CrewPromiseVerifyMethod> = persistentSetOf(CrewPromiseVerifyMethod.TEXT),
     val isReminderEnabled: Boolean = true,
     val reminderTime: LocalTime = LocalTime(hour = 8, minute = 0),
     val started: CrewPromiseStarted? = null,
@@ -128,8 +141,8 @@ internal data class CrewPromiseInputUiModel(
         get() = normalizeName(title.text)
 
     /** 입력이 있을 때만 오류로 본다. 처음부터 빈 칸에 오류를 보이지 않기 위해서다. */
-    val titleError: NameLengthError?
-        get() = if (title.text.isEmpty()) null else validateNameLength(normalizedTitle)
+    val titleError: TextLengthError?
+        get() = if (title.text.isEmpty()) null else NameLengthRule.validate(normalizedTitle)
 
     val periodError: CrewPromisePeriodError?
         get() = CrewPromisePeriodPolicy.validate(today, period, isWeekly)
@@ -139,7 +152,7 @@ internal data class CrewPromiseInputUiModel(
 
     /** 제목, 기간, 인증 방식이 모두 조건을 지킬 때 시작 버튼을 켠다. */
     val isStartEnabled: Boolean
-        get() = validateNameLength(normalizedTitle) == null && periodError == null && !isVerifyMethodError
+        get() = NameLengthRule.validate(normalizedTitle) == null && periodError == null && !isVerifyMethodError
 
     /** 주 n일 계열에서 n=7을 고르면 매일 인증과 같으므로 하루 n회로 바꾼다. 주 n일은 하루 1회로, 주 n일 하루 m회는 m회로 옮긴다. */
     fun withWeeklyDays(
@@ -157,16 +170,14 @@ internal data class CrewPromiseInputUiModel(
     }
 
     /**
-     * 시작 버튼을 눌러 기간을 확정한다. [today]로 기간을 다시 계산해 화면에 보이던 [period]와 달라졌는지도 함께 남긴다.
-     * 직접 선택한 기간이 과거가 된 경우도 같은 규칙으로 오늘에 맞춰진다.
+     * 시작 버튼을 눌러 [today]로 기간을 다시 계산해 확정한다. 직접 선택한 기간이 과거가 된 경우도 같은 규칙으로 오늘에 맞춰진다.
+     * 화면에 보이던 기간과 달라졌는지는 서버가 저장한 날짜와 비교해 ViewModel이 판단한다.
      */
     fun startPromise(
         today: LocalDate,
     ): CrewPromiseInputUiModel {
-        val shown = period
         val refreshed = copy(today = today)
         if (!refreshed.isStartEnabled) return refreshed
-        val confirmed = refreshed.period
-        return refreshed.copy(started = CrewPromiseStarted(confirmed, periodChanged = confirmed != shown))
+        return refreshed.copy(started = CrewPromiseStarted(refreshed.period))
     }
 }
