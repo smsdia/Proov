@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -32,6 +33,8 @@ import com.proov.proov.core.common.extension.bottomBorder
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewEmpty
+import com.proov.proov.presentation.crew.impl.component.CrewLoadingFooter
+import com.proov.proov.presentation.crew.impl.component.LoadMoreEffect
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
@@ -42,6 +45,8 @@ import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseFreq
 import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromisePeriodText
 import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseReminderText
 import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseVerifyMethodText
+import com.proov.proov.presentation.crew.impl.promise.input.util.toMonthDayText
+import com.proov.proov.presentation.crew.impl.promise.input.util.toReminderTimeText
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -59,8 +64,11 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_complete_ve
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_cheer_empty_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_info_status
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_stat_count
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_date
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_empty_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_nickname_me
+
+private const val LOADING_FOOTER_KEY = "loading"
 
 private val CardShape = RoundedCornerShape(12.dp)
 
@@ -178,10 +186,20 @@ private fun CrewPromiseDetailInfoTabInfoItem(
  *
  * @param onClickVerification 인증 한 건을 눌렀을 때 그 인증 id로 호출된다.
  */
+/**
+ * 인증 내역 탭. 끝에 가까워지면 [onLoadMore]로 다음 페이지를 부르고, 받는 동안 [isLoadingMore]이면 로딩 표시를 붙인다.
+ *
+ * @param ownerNickname 공약 주인의 닉네임. 모든 인증의 작성자다.
+ * @param isMine 내 공약인지 여부. 닉네임 뒤에 `(나)`를 붙인다.
+ */
 @Composable
 internal fun CrewPromiseDetailInfoTabVerificationContent(
     verifications: ImmutableList<CrewPromiseDetailVerificationUiModel>,
+    ownerNickname: String,
+    isMine: Boolean,
+    isLoadingMore: Boolean,
     onClickVerification: (String) -> Unit,
+    onLoadMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (verifications.isEmpty()) {
@@ -192,14 +210,26 @@ internal fun CrewPromiseDetailInfoTabVerificationContent(
         return
     }
 
+    val listState = rememberLazyListState()
+    listState.LoadMoreEffect(isLoadingMore = isLoadingMore, onLoadMore = onLoadMore)
+
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
+        state = listState,
     ) {
         items(items = verifications, key = { it.verificationId }) { verification ->
             CrewPromiseDetailInfoTabVerificationItem(
                 verification = verification,
+                nickname = ownerNickname,
+                isMe = isMine,
                 onClick = { onClickVerification(verification.verificationId) },
             )
+        }
+
+        if (isLoadingMore) {
+            item(key = LOADING_FOOTER_KEY) {
+                CrewLoadingFooter()
+            }
         }
     }
 }
@@ -207,6 +237,8 @@ internal fun CrewPromiseDetailInfoTabVerificationContent(
 @Composable
 private fun CrewPromiseDetailInfoTabVerificationItem(
     verification: CrewPromiseDetailVerificationUiModel,
+    nickname: String,
+    isMe: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -221,8 +253,9 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            // TODO: 서버가 프로필 사진을 내려주면 작성자 사진으로 교체
             AsyncImage(
-                model = verification.profileImageUrl,
+                model = null,
                 contentDescription = null,
                 modifier = Modifier
                     .size(22.dp)
@@ -236,10 +269,10 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
             )
 
             Text(
-                text = if (verification.isMe) {
-                    stringResource(Res.string.crew_promise_detail_verification_nickname_me, verification.nickname)
+                text = if (isMe) {
+                    stringResource(Res.string.crew_promise_detail_verification_nickname_me, nickname)
                 } else {
-                    verification.nickname
+                    nickname
                 },
                 style = Proov.typography.title.t18,
                 color = Proov.colors.neutral.n900,
@@ -248,35 +281,41 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        if (verification.verificationContent != null) {
+        if (verification.content != null) {
             Text(
-                text = verification.verificationContent,
+                text = verification.content,
                 style = Proov.typography.label.l14,
                 color = Proov.colors.neutral.n900,
             )
         }
 
-        AsyncImage(
-            model = verification.verificationImageUrl,
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(125f / 86f)
-                .clip(RoundedCornerShape(12.dp)),
-            contentScale = ContentScale.Crop,
-        )
+        if (verification.imageUrl != null) {
+            AsyncImage(
+                model = verification.imageUrl,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(125f / 86f)
+                    .clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop,
+            )
+        }
 
         Spacer(modifier = Modifier.height(3.dp))
 
         Text(
-            text = verification.verificationDate,
+            text = stringResource(
+                Res.string.crew_promise_detail_verification_date,
+                verification.recordedAt.date.toMonthDayText(),
+                verification.recordedAt.time.toReminderTimeText(),
+            ),
             style = Proov.typography.caption.c12,
             color = Proov.colors.neutral.n400,
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // TODO: CheerType에 맞는 컴포넌트 Row 디자인 명세 확정 후 구현
+        // TODO: CheerType에 맞는 컴포넌트 Row 디자인 명세 확정 후 verification.cheers로 구현
     }
 }
 
@@ -375,29 +414,12 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
             )
 
             CrewPromiseDetailInfoTabVerificationContent(
-                verifications = persistentListOf(
-                    CrewPromiseDetailVerificationUiModel(
-                        verificationId = "1",
-                        profileImageUrl = null,
-                        nickname = "달리는 판다",
-                        isMe = true,
-                        verificationDate = "11월 9일(월) 오전 8:12",
-                        verificationContent = "오늘도 30분 읽었어요",
-                        verificationImageUrl = "",
-                        cheerType = CrewCheerType.GREAT,
-                    ),
-                    CrewPromiseDetailVerificationUiModel(
-                        verificationId = "2",
-                        profileImageUrl = null,
-                        nickname = "느긋한 거북",
-                        isMe = false,
-                        verificationDate = "11월 8일(일) 오후 9:40",
-                        verificationContent = null,
-                        verificationImageUrl = "",
-                        cheerType = CrewCheerType.GREAT,
-                    ),
-                ),
+                verifications = CrewPromiseDetailVerificationUiModel.fakes(),
+                ownerNickname = "달리는 판다",
+                isMine = true,
+                isLoadingMore = true,
                 onClickVerification = {},
+                onLoadMore = {},
                 modifier = Modifier.height(300.dp),
             )
 

@@ -1,53 +1,58 @@
 package com.proov.proov.presentation.crew.impl.promise.detail.model
 
 import androidx.compose.runtime.Immutable
+import com.proov.proov.domain.promise.model.VerificationRecord
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
+import com.proov.proov.presentation.crew.impl.detail.model.toCheerCounts
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /**
- * 공약 상세 화면의 인증 내역 탭에서 한 건의 인증이 그리는 값.
+ * 공약 상세 화면의 인증 내역 탭에서 한 건의 인증이 그리는 값. 작성자는 공약 주인이라 화면 상태의 닉네임을 쓴다.
  *
- * @property verificationDate 서버가 내려 주는 인증 일시 문구.
- * @property verificationContent 글로 남긴 인증. 사진만 올렸으면 `null`이다.
- * @property verificationImageUrl 인증 사진. 인증에는 사진이 항상 있다.
- * @property isMe 인증한 사람이 화면을 보는 사용자인지 여부. 닉네임 뒤에 `(나)`를 붙인다.
+ * @property recordedAt 보는 사람의 기기 시간대로 바꾼 인증 시각.
+ * @property content 글로 남긴 인증. 사진만 올렸으면 `null`이다.
+ * @property imageUrl 인증 사진. 서버가 사진을 내려주기 전까지 `null`이다.
+ * @property cheers 응원 종류별 받은 횟수.
  */
 @Immutable
 internal data class CrewPromiseDetailVerificationUiModel(
     val verificationId: String,
-    val profileImageUrl: String?,
-    val nickname: String,
-    val isMe: Boolean,
-    val verificationDate: String,
-    val verificationContent: String?,
-    val verificationImageUrl: String,
-    val cheerType: CrewCheerType,
+    val recordedAt: LocalDateTime,
+    val content: String?,
+    val imageUrl: String?,
+    val cheers: ImmutableMap<CrewCheerType, Int> = persistentMapOf(),
 ) {
     companion object {
-        // TODO: 서버 연동 시 인증 내역 응답으로 교체하고 제거
-        /** 미리보기와 서버 연동 전 화면 확인에 쓰는 임시 인증 내역. */
+        /** 미리보기에 쓰는 인증 내역. */
         fun fakes(): ImmutableList<CrewPromiseDetailVerificationUiModel> = persistentListOf(
             CrewPromiseDetailVerificationUiModel(
                 verificationId = "1",
-                profileImageUrl = null,
-                nickname = "달리는 판다",
-                isMe = true,
-                verificationDate = "11월 9일(월) 오전 8:12",
-                verificationContent = "오늘도 30분 읽었어요",
-                verificationImageUrl = "",
-                cheerType = CrewCheerType.GREAT,
+                recordedAt = LocalDateTime(2026, 11, 9, 8, 12),
+                content = "오늘도 30분 읽었어요",
+                imageUrl = null,
             ),
             CrewPromiseDetailVerificationUiModel(
                 verificationId = "2",
-                profileImageUrl = null,
-                nickname = "느긋한 거북",
-                isMe = false,
-                verificationDate = "11월 8일(일) 오후 9:40",
-                verificationContent = "책 한 챕터 완료",
-                verificationImageUrl = "",
-                cheerType = CrewCheerType.GREAT,
+                recordedAt = LocalDateTime(2026, 11, 8, 21, 40),
+                content = "책 한 챕터 완료",
+                imageUrl = null,
             ),
         )
     }
 }
+
+internal fun VerificationRecord.toDetailUiModel(
+    timeZone: TimeZone,
+): CrewPromiseDetailVerificationUiModel = CrewPromiseDetailVerificationUiModel(
+    verificationId = verificationId,
+    recordedAt = recordedAt.toLocalDateTime(timeZone),
+    content = content,
+    imageUrl = photoUrl,
+    cheers = cheers.toCheerCounts(),
+)

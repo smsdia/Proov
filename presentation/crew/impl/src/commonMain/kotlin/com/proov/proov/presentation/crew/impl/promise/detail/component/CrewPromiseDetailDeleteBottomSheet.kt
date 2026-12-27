@@ -23,10 +23,14 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.checkbox.ProovCheckbox
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import org.jetbrains.compose.resources.stringResource
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_verification_count
 
 @Composable
 internal fun CrewPromiseDetailDeleteBottomSheet(
     promiseName: String,
+    verificationCount: Int,
     isChecked: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
@@ -39,6 +43,7 @@ internal fun CrewPromiseDetailDeleteBottomSheet(
     ) {
         CrewPromiseDetailDeleteBottomSheetContent(
             promiseName = promiseName,
+            verificationCount = verificationCount,
             isChecked = isChecked,
             onToggleCheck = onToggleCheck,
             onConfirm = onConfirm,
@@ -52,6 +57,7 @@ internal fun CrewPromiseDetailDeleteBottomSheet(
 @Composable
 private fun CrewPromiseDetailDeleteBottomSheetContent(
     promiseName: String,
+    verificationCount: Int,
     isChecked: Boolean,
     onToggleCheck: () -> Unit,
     onConfirm: () -> Unit,
@@ -83,7 +89,7 @@ private fun CrewPromiseDetailDeleteBottomSheetContent(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = "인증 기록 1건이 함께 삭제돼요.",
+                text = stringResource(Res.string.crew_promise_detail_delete_verification_count, verificationCount),
                 style = Proov.typography.body.b14,
                 color = Proov.colors.neutral.n700,
             )
@@ -154,6 +160,7 @@ private fun CrewPromiseDetailDeleteBottomSheetPreview() {
             onConfirm = {},
             modifier = Modifier.padding(20.dp),
             promiseName = "백엔드 취준방",
+            verificationCount = 1,
             isChecked = false,
             onToggleCheck = {},
             onCancel = {}

@@ -27,7 +27,7 @@ import kotlinx.datetime.LocalTime
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class CrewPromiseEditViewModel(private val reminderStore: CrewPromiseReminderStore) : ViewModel() {
-    // TODO: 서버 연동 시 공약 id로 상세를 조회해 초기값을 만들고, 남은 수정 횟수도 서버 값으로 교체
+    // TODO: 공약 상세 조회 배포 후 공약 id로 상세를 조회해 초기값(처음 저장된 시작일 포함)과 남은 수정 횟수를 채운다
     private val uiStateFlow = MutableStateFlow(createUiState())
     internal val uiState: StateFlow<CrewPromiseEditUiState> = uiStateFlow.asStateFlow()
 
@@ -105,7 +105,7 @@ class CrewPromiseEditViewModel(private val reminderStore: CrewPromiseReminderSto
 
     /** 수정한 알림 설정을 저장소에 반영해 상세와 알림 설정 화면에도 보이게 한다. */
     internal fun save() {
-        // TODO: 서버 연동 시 알림을 포함한 수정 내용 전체를 서버에 저장
+        // TODO: 공약 상세 조회 배포 후 PromiseRepository.updatePromise로 저장한다. 알림은 기기에만 저장한다
         val input = uiStateFlow.value.input
         reminderStore.save(input.reminderTime.takeIf { input.isReminderEnabled })
     }
