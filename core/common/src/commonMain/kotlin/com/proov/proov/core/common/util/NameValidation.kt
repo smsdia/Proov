@@ -2,15 +2,6 @@ package com.proov.proov.core.common.util
 
 import androidx.compose.foundation.text.input.InputTransformation
 
-private const val NAME_MIN_LENGTH = 1
-private const val NAME_MAX_LENGTH = 15
-
-/** 이름 길이 검증 결과. 닉네임과 모임 이름이 같은 길이 규칙을 공유한다. */
-enum class NameLengthError {
-    TOO_SHORT,
-    TOO_LONG,
-}
-
 private val WhitespaceRegex = Regex("\\s+")
 
 // 이모지 변환 선택자, 접합자, 키캡 결합 문자와 기본 이모지 표현을 갖는 BMP 문자 범위
@@ -57,14 +48,8 @@ fun normalizeName(
     raw: CharSequence,
 ): String = raw.trim().replace(WhitespaceRegex, " ")
 
-/** [normalizeName]을 거친 이름의 길이를 검증하고, 규칙에 맞으면 `null`을 반환하는 함수. */
-fun validateNameLength(
-    normalizedName: String,
-): NameLengthError? = when {
-    normalizedName.length < NAME_MIN_LENGTH -> NameLengthError.TOO_SHORT
-    normalizedName.length > NAME_MAX_LENGTH -> NameLengthError.TOO_LONG
-    else -> null
-}
+/** 닉네임, 모임 이름, 공약 제목이 함께 쓰는 길이 규칙. [normalizeName]으로 다듬은 뒤 1~15자다. */
+val NameLengthRule = TextLengthRule(min = 1, max = 15, normalize = ::normalizeName)
 
 /** 이모지가 포함되어 있는지 여부. 보조 평면 문자(서로게이트 쌍)는 모두 이모지로 간주한다. */
 fun containsEmoji(

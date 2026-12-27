@@ -13,8 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
+import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailDeleteBottomSheet
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoCard
@@ -30,6 +35,9 @@ import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDe
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.toImmutableMap
+import org.jetbrains.compose.resources.getString
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 
 private val HorizontalPadding = 20.dp
 
@@ -37,7 +45,7 @@ private val HorizontalPadding = 20.dp
 internal fun CrewPromiseDetailRoute(
     promiseId: String,
     navigateUp: () -> Unit,
-    navigateToHistory: (String) -> Unit,
+    navigateToHistory: () -> Unit,
     navigateToReminder: (String) -> Unit,
     navigateToEdit: (String) -> Unit,
     navigateToVerificationDetail: (String) -> Unit,
@@ -47,6 +55,25 @@ internal fun CrewPromiseDetailRoute(
         },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadVerifications()
+    }
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is CrewPromiseDetailSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            is CrewPromiseDetailSideEffect.CloseWithToast -> {
+                globalUiEventTrigger.showToast(getString(sideEffect.message))
+                navigateUp()
+            }
+            CrewPromiseDetailSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
+            }
+        }
+    }
 
     CrewPromiseDetailScreen(
         uiState = uiState,
@@ -54,14 +81,15 @@ internal fun CrewPromiseDetailRoute(
             when (action) {
                 CrewPromiseDetailAction.BackClick -> navigateUp()
                 is CrewPromiseDetailAction.MoreMenuClick -> when (action.menu) {
-                    CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory(promiseId)
+                    CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory()
                     CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
                     CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
-                    CrewPromiseDetailMoreMenu.DELETE -> Unit
+                    CrewPromiseDetailMoreMenu.DELETE -> viewModel.openDeleteSheet()
                 }
-                // TODO: 서버 연동 시 삭제 요청을 보내고 성공하면 이동
-                CrewPromiseDetailAction.DeleteConfirm -> navigateUp()
+                CrewPromiseDetailAction.DeleteSheetDismiss -> viewModel.dismissDeleteSheet()
+                CrewPromiseDetailAction.DeleteConfirm -> viewModel.deletePromise()
                 is CrewPromiseDetailAction.VerificationClick -> navigateToVerificationDetail(action.verificationId)
+                CrewPromiseDetailAction.VerificationLoadMore -> viewModel.loadMoreVerifications()
             }
         },
     )
@@ -102,7 +130,7 @@ private fun CrewPromiseDetailScreen(
 
             CrewPromiseDetailInfoTab(
                 selectedTab = screenState.selectedTab,
-                verificationCount = uiState.verifications.size,
+                verificationCount = uiState.verifiedCount,
                 cheerCount = uiState.cheerTotalCount,
                 onSelectTab = screenState::selectTab,
             )
@@ -120,7 +148,11 @@ private fun CrewPromiseDetailScreen(
 
             CrewPromiseDetailTab.VERIFICATION -> CrewPromiseDetailInfoTabVerificationContent(
                 verifications = uiState.verifications,
+                ownerNickname = uiState.ownerNickname,
+                isMine = uiState.isMine,
+                isLoadingMore = uiState.isLoadingMoreVerifications,
                 onClickVerification = { onAction(CrewPromiseDetailAction.VerificationClick(it)) },
+                onLoadMore = { onAction(CrewPromiseDetailAction.VerificationLoadMore) },
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = HorizontalPadding),
@@ -140,16 +172,14 @@ private fun CrewPromiseDetailScreen(
         }
     }
 
-    if (screenState.isDeleteSheetVisible) {
+    uiState.deletePreview?.let { preview ->
         CrewPromiseDetailDeleteBottomSheet(
-            promiseName = uiState.promiseName,
+            promiseName = preview.promiseName,
+            verificationCount = preview.verificationCount,
             isChecked = screenState.isDeleteChecked,
             onToggleCheck = screenState::toggleDeleteCheck,
-            onConfirm = {
-                screenState.closeDeleteSheet()
-                onAction(CrewPromiseDetailAction.DeleteConfirm)
-            },
-            onDismiss = screenState::closeDeleteSheet,
+            onConfirm = { onAction(CrewPromiseDetailAction.DeleteConfirm) },
+            onDismiss = { onAction(CrewPromiseDetailAction.DeleteSheetDismiss) },
         )
     }
 
@@ -157,10 +187,10 @@ private fun CrewPromiseDetailScreen(
         CrewPromiseDetailInfoMoreBottomSheet(
             promiseName = uiState.promiseName,
             info = uiState.info,
-            verificationCount = uiState.verifications.size,
+            verificationCount = uiState.verifiedCount,
             onClickMenu = {
                 screenState.closeMoreSheet()
-                if (it == CrewPromiseDetailMoreMenu.DELETE) screenState.openDeleteSheet()
+                if (it == CrewPromiseDetailMoreMenu.DELETE) screenState.resetDeleteCheck()
                 onAction(CrewPromiseDetailAction.MoreMenuClick(it))
             },
             onDismiss = screenState::closeMoreSheet,
@@ -180,6 +210,7 @@ private fun CrewPromiseDetailScreenPreview() {
                 verifiedCount = 12,
                 streakDays = 5,
                 goalCount = 20,
+                ownerNickname = "달리는 판다",
                 isMine = true,
                 info = CrewPromiseDetailInfoUiModel.fake(),
                 verifications = CrewPromiseDetailVerificationUiModel.fakes(),

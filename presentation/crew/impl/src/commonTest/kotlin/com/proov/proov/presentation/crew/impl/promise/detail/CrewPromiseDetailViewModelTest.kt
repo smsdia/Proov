@@ -1,20 +1,37 @@
 package com.proov.proov.presentation.crew.impl.promise.detail
 
+import com.proov.proov.core.model.exception.ProovException
+import com.proov.proov.domain.promise.model.CursorPage
+import com.proov.proov.domain.promise.model.PromiseException
+import com.proov.proov.presentation.crew.impl.promise.FakePromiseRepository
+import com.proov.proov.presentation.crew.impl.promise.FakeVerificationRepository
 import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
+import com.proov.proov.presentation.crew.impl.promise.record
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_completed
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_failed
+import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CrewPromiseDetailViewModelTest {
+    private val promiseRepository = FakePromiseRepository()
+    private val verificationRepository = FakeVerificationRepository()
+
     @BeforeTest
     fun setUp() {
         // init에서 viewModelScope로 알림 시간을 구독하므로 Main 디스패처를 테스트용으로 바꾼다
@@ -43,6 +60,13 @@ class CrewPromiseDetailViewModelTest {
     }
 
     @Test
+    fun `내 공약인지 알 수 없는 서버 공약은 더보기를 켜지 않는다`() {
+        val state = createViewModel(promiseId = "0KZ8Q3V7R2M4V").uiState.value
+
+        assertFalse(state.isMine)
+    }
+
+    @Test
     fun `응원 탭의 개수는 응원 종류별 횟수의 합이다`() {
         val state = createViewModel(promiseId = "1").uiState.value
 
@@ -59,8 +83,128 @@ class CrewPromiseDetailViewModelTest {
         assertEquals(null, viewModel.uiState.value.info.reminderTime)
     }
 
+    @Test
+    fun `인증 내역은 첫 페이지를 받고 커서로 이어 붙이며 마지막 페이지 뒤에는 요청하지 않는다`() {
+        verificationRepository.promiseVerifications = { cursor ->
+            when (cursor) {
+                null -> Result.success(CursorPage(listOf(record("V1"), record("V2")), nextCursor = "C2"))
+                else -> Result.success(CursorPage(listOf(record("V2"), record("V3")), nextCursor = null))
+            }
+        }
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadVerifications()
+        viewModel.loadMoreVerifications()
+        viewModel.loadMoreVerifications()
+
+        assertEquals(listOf("V1", "V2", "V3"), viewModel.uiState.value.verifications.map { it.verificationId })
+        assertEquals(listOf<String?>(null, "C2"), verificationRepository.promiseVerificationRequests.map { it.second })
+        assertFalse(viewModel.uiState.value.isLoadingMoreVerifications)
+    }
+
+    @Test
+    fun `다시 불러오면 첫 페이지부터 바꾼다`() {
+        var page = 0
+        verificationRepository.promiseVerifications = {
+            page++
+            Result.success(CursorPage(listOf(record("V$page")), nextCursor = null))
+        }
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadVerifications()
+        viewModel.loadVerifications()
+
+        assertEquals(listOf("V2"), viewModel.uiState.value.verifications.map { it.verificationId })
+    }
+
+    @Test
+    fun `다음 페이지를 못 받으면 목록을 두고 안내한다`() = runTest {
+        verificationRepository.promiseVerifications = { cursor ->
+            if (cursor == null) {
+                Result.success(CursorPage(listOf(record("V1")), nextCursor = "C2"))
+            } else {
+                Result.failure(ProovException.NetworkUnavailable())
+            }
+        }
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.loadVerifications()
+
+        viewModel.loadMoreVerifications()
+
+        assertEquals(listOf("V1"), viewModel.uiState.value.verifications.map { it.verificationId })
+        assertFalse(viewModel.uiState.value.isLoadingMoreVerifications)
+        assertIs<CrewPromiseDetailSideEffect.ShowToast>(viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `공약이 사라졌으면 안내하고 닫는다`() = runTest {
+        verificationRepository.promiseVerifications = { Result.failure(PromiseException.PromiseNotFound()) }
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadVerifications()
+
+        assertEquals(
+            CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted),
+            viewModel.sideEffect.first(),
+        )
+    }
+
+    @Test
+    fun `삭제 미리보기를 받은 뒤 삭제 시트를 연다`() {
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.openDeleteSheet()
+
+        val preview = viewModel.uiState.value.deletePreview
+        assertEquals(CrewPromiseDeletePreviewUiModel(promiseName = "아침 달리기", verificationCount = 2), preview)
+    }
+
+    @Test
+    fun `삭제하면 완료 안내와 함께 화면을 닫는다`() = runTest {
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.openDeleteSheet()
+
+        viewModel.deletePromise()
+
+        assertEquals(1, promiseRepository.deleteCount)
+        assertEquals(
+            CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_detail_delete_completed),
+            viewModel.sideEffect.first(),
+        )
+    }
+
+    @Test
+    fun `삭제에 실패하면 시트를 닫고 실패를 안내한다`() = runTest {
+        promiseRepository.deleted = Result.failure(ProovException.Unknown(status = 500))
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.openDeleteSheet()
+
+        viewModel.deletePromise()
+
+        assertNull(viewModel.uiState.value.deletePreview)
+        assertEquals(
+            CrewPromiseDetailSideEffect.ShowToast(Res.string.crew_promise_detail_delete_failed),
+            viewModel.sideEffect.first(),
+        )
+    }
+
+    @Test
+    fun `남의 공약을 지우려 하면 참여자가 아닌 것으로 보고 닫는다`() = runTest {
+        promiseRepository.deletionPreview = Result.failure(PromiseException.NotMember())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.openDeleteSheet()
+
+        assertEquals(CrewPromiseDetailSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
+    }
+
     private fun createViewModel(
         promiseId: String,
         reminderStore: CrewPromiseReminderStore = CrewPromiseReminderStore(),
-    ) = CrewPromiseDetailViewModel(promiseId = promiseId, reminderStore = reminderStore)
+    ) = CrewPromiseDetailViewModel(
+        promiseId = promiseId,
+        reminderStore = reminderStore,
+        promiseRepository = promiseRepository,
+        verificationRepository = verificationRepository,
+    )
 }

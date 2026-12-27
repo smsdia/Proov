@@ -1,9 +1,7 @@
 package com.proov.proov.presentation.crew.impl.promise.detail.history.component
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,51 +24,16 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.history.model.CrewPromiseHistoryEntryUiModel
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.datetime.number
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_history_group_count
+import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_date
 
-/** 헤더만 보이다가 클릭하면 [items]가 펼쳐지는 인증 내역 그룹. */
+/** 인증 내역 그룹의 헤더. 누르면 그 공약의 기록을 펼치거나 접는다. */
 @Composable
-internal fun CrewPromiseHistoryExpandableGroup(
-    promiseName: String,
-    items: ImmutableList<CrewPromiseHistoryEntryUiModel>,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-    ) {
-        CrewPromiseHistoryGroupHeader(
-            promiseName = promiseName,
-            verificationCount = items.size,
-            modifier = Modifier.clickable { expanded = !expanded },
-        )
-        AnimatedVisibility(visible = expanded) {
-            Column(
-                modifier = Modifier
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items.forEach {
-                    CrewPromiseHistoryGroupItem(
-                        verificationDate = it.date,
-                        verificationContent = it.content,
-                        cheers = it.cheers,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CrewPromiseHistoryGroupHeader(
+internal fun CrewPromiseHistoryGroupHeader(
     promiseName: String,
     verificationCount: Int,
     modifier: Modifier = Modifier,
@@ -112,11 +71,10 @@ private fun CrewPromiseHistoryGroupHeader(
     }
 }
 
+/** 펼친 그룹 안의 인증 기록 한 건. 날짜는 `12월 15일`처럼 보여 준다. */
 @Composable
-private fun CrewPromiseHistoryGroupItem(
-    verificationDate: String,
-    verificationContent: String,
-    cheers: ImmutableMap<CrewCheerType, Int>,
+internal fun CrewPromiseHistoryGroupItem(
+    entry: CrewPromiseHistoryEntryUiModel,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -134,7 +92,11 @@ private fun CrewPromiseHistoryGroupItem(
             .padding(14.dp),
     ) {
         Text(
-            text = verificationDate,
+            text = stringResource(
+                Res.string.crew_promise_verification_detail_date,
+                entry.date.month.number,
+                entry.date.day
+            ),
             style = Proov.typography.label.l16,
             color = Proov.colors.neutral.n900,
             maxLines = 1,
@@ -143,18 +105,20 @@ private fun CrewPromiseHistoryGroupItem(
 
         Spacer(modifier = Modifier.height(3.dp))
 
-        Text(
-            text = verificationContent,
-            style = Proov.typography.body.b14,
-            color = Proov.colors.neutral.n500,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (entry.content != null) {
+            Text(
+                text = entry.content,
+                style = Proov.typography.body.b14,
+                color = Proov.colors.neutral.n500,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
 
         Spacer(modifier = Modifier.height(3.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            cheers.forEach { (cheerType, cheerValue) ->
+            entry.cheers.forEach { (cheerType, cheerValue) ->
                 CrewPromiseHistoryGroupItemCheerCard(
                     cheerType = cheerType,
                     cheerValue = cheerValue,
@@ -209,11 +173,11 @@ private fun CrewPromiseHistoryGroupItemCheerCard(
 
 @Preview
 @Composable
-private fun CrewPromiseHistoryExpandableGroupPreview() {
+private fun CrewPromiseHistoryGroupPreview() {
     ProovTheme {
-        CrewPromiseHistoryExpandableGroup(
-            promiseName = "매일 30분 독서",
-            items = CrewPromiseHistoryEntryUiModel.fakes(),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CrewPromiseHistoryGroupHeader(promiseName = "매일 30분 독서", verificationCount = 2)
+            CrewPromiseHistoryEntryUiModel.fakes().forEach { CrewPromiseHistoryGroupItem(entry = it) }
+        }
     }
 }

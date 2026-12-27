@@ -2,9 +2,9 @@ package com.proov.proov.presentation.auth.signup.impl
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.NameLengthRule
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.common.util.normalizeName
-import com.proov.proov.core.common.util.validateNameLength
 import com.proov.proov.presentation.auth.signup.impl.model.SignupProfileImageSource
 import org.jetbrains.compose.resources.StringResource
 
@@ -31,9 +31,9 @@ internal data class SignupUiState(
         get() = normalizeName(nickname.text)
 
     val nicknameError: SignupNicknameError?
-        get() = when (validateNameLength(normalizedNickname)) {
-            NameLengthError.TOO_SHORT -> SignupNicknameError.TOO_SHORT
-            NameLengthError.TOO_LONG -> SignupNicknameError.TOO_LONG
+        get() = when (NameLengthRule.validate(normalizedNickname)) {
+            TextLengthError.TOO_SHORT -> SignupNicknameError.TOO_SHORT
+            TextLengthError.TOO_LONG -> SignupNicknameError.TOO_LONG
             null -> if (normalizedNickname == duplicatedNickname) SignupNicknameError.DUPLICATED else null
         }
 }

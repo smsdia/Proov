@@ -27,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.common.extension.noRippleClickable
 import com.proov.proov.core.common.util.NameInputTransformation
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.designsystem.component.bottomsheet.ProovTimePickerBottomSheet
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
@@ -161,7 +161,7 @@ private fun SectionTitle(
 private fun TitleSection(
     title: TextFieldState,
     normalizedLength: Int,
-    error: NameLengthError?,
+    error: TextLengthError?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -424,9 +424,9 @@ private fun ValueBox(
     }
 }
 
-private fun NameLengthError.messageRes(): StringResource = when (this) {
-    NameLengthError.TOO_SHORT -> Res.string.crew_promise_input_title_too_short_error
-    NameLengthError.TOO_LONG -> Res.string.crew_promise_input_title_too_long_error
+private fun TextLengthError.messageRes(): StringResource = when (this) {
+    TextLengthError.TOO_SHORT -> Res.string.crew_promise_input_title_too_short_error
+    TextLengthError.TOO_LONG -> Res.string.crew_promise_input_title_too_long_error
 }
 
 @Preview(showBackground = true)

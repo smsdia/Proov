@@ -2,9 +2,9 @@ package com.proov.proov.presentation.crew.impl.create
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.NameLengthRule
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.common.util.normalizeName
-import com.proov.proov.core.common.util.validateNameLength
 import com.proov.proov.presentation.crew.impl.create.invite.extractInviteCode
 import com.proov.proov.presentation.crew.impl.create.invite.isValidInviteCode
 import com.proov.proov.presentation.crew.impl.create.model.CrewCreatedUiModel
@@ -42,12 +42,12 @@ internal data class CrewCreateUiState(
         get() = normalizeName(crewName.text)
 
     /** 입력이 있을 때만 오류로 본다. 처음부터 빈 칸에 오류를 보이지 않기 위해서다. */
-    val crewNameError: NameLengthError?
-        get() = if (crewName.text.isEmpty()) null else validateNameLength(normalizedCrewName)
+    val crewNameError: TextLengthError?
+        get() = if (crewName.text.isEmpty()) null else NameLengthRule.validate(normalizedCrewName)
 
     /** 빈 칸은 오류를 보이지 않을 뿐 규칙에 맞지 않으므로 만들기를 막는다. */
     val isCreateEnabled: Boolean
-        get() = validateNameLength(normalizedCrewName) == null && !isCreatingCrew
+        get() = NameLengthRule.validate(normalizedCrewName) == null && !isCreatingCrew
 
     val normalizedInviteCode: String
         get() = extractInviteCode(inviteCode.text)

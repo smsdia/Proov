@@ -4,10 +4,8 @@ import com.proov.proov.core.navigation.Navigator
 import com.proov.proov.core.navigation.Route
 import kotlinx.serialization.Serializable
 
-/** 공약 상세에서 여는 인증 기록 화면. [promiseId]로 어떤 공약인지 구분한다. */
+/** 공약 상세에서 여는 나의 인증 기록 화면. 내 모든 공약의 인증을 공약별로 묶어 보여 준다. */
 @Serializable
-data class CrewPromiseHistory(val promiseId: String) : Route
+data object CrewPromiseHistory : Route
 
-fun Navigator.navigateToCrewPromiseHistory(
-    promiseId: String,
-) = navigate(CrewPromiseHistory(promiseId))
+fun Navigator.navigateToCrewPromiseHistory() = navigate(CrewPromiseHistory)

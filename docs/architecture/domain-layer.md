@@ -12,7 +12,7 @@
 
 ## Dependencies
 
-- Allowed: Kotlin stdlib, coroutines, `core:model`, and Metro annotation APIs (`@Inject` and similar). Metro annotations are compile-time declarations, so no DI container code enters `domain`.
+- Allowed: Kotlin stdlib, coroutines, `kotlinx-datetime` (for calendar dates such as `LocalDate`; instants use the stdlib `kotlin.time.Instant`), `core:model`, and Metro annotation APIs (`@Inject` and similar). Metro annotations are compile-time declarations, so no DI container code enters `domain`.
 - Forbidden: Compose, Ktor, serialization of transport types, platform APIs, `expect`/`actual`, other `domain:*` modules.
 - `@DependencyGraph` and `@Provides` modules live only in `app:shared`.
 - Two features sharing a type is the signal to move it to `core:model` (Rule of Three, see [compose](../conventions/compose.md#placement)).

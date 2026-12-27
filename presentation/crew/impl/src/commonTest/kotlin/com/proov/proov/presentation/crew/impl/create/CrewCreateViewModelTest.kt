@@ -2,7 +2,7 @@ package com.proov.proov.presentation.crew.impl.create
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.presentation.crew.impl.FakeCrewRepository
@@ -170,7 +170,7 @@ class CrewCreateViewModelTest {
     fun `공백만 입력하면 너무 짧다는 오류를 보이고 만들기를 막는다`() {
         val state = CrewCreateUiState(crewName = TextFieldState("   "))
 
-        assertEquals(NameLengthError.TOO_SHORT, state.crewNameError)
+        assertEquals(TextLengthError.TOO_SHORT, state.crewNameError)
         assertFalse(state.isCreateEnabled)
     }
 

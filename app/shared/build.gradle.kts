@@ -58,6 +58,8 @@ kotlin {
             implementation(projects.data.auth)
             implementation(projects.domain.crew)
             implementation(projects.data.crew)
+            implementation(projects.domain.promise)
+            implementation(projects.data.promise)
             implementation(projects.presentation.home.api)
             implementation(projects.presentation.home.impl)
             implementation(projects.presentation.crew.api)

@@ -1,7 +1,7 @@
 package com.proov.proov.presentation.crew.impl.promise.input.model
 
 import androidx.compose.foundation.text.input.TextFieldState
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.TextLengthError
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +31,7 @@ class CrewPromiseInputUiModelTest {
 
     @Test
     fun `공백만 입력하면 제목이 너무 짧다는 오류가 보인다`() {
-        assertEquals(NameLengthError.TOO_SHORT, input(title = "   ").titleError)
+        assertEquals(TextLengthError.TOO_SHORT, input(title = "   ").titleError)
     }
 
     @Test
@@ -73,16 +73,15 @@ class CrewPromiseInputUiModelTest {
     }
 
     @Test
-    fun `시작 버튼을 눌러도 날짜가 같으면 기간 변경으로 보지 않는다`() {
+    fun `시작 버튼을 눌러도 날짜가 같으면 보이던 기간으로 확정한다`() {
         val started = input().startPromise(friday).started
 
         assertNotNull(started)
-        assertFalse(started.periodChanged)
         assertEquals(friday, started.period.start)
     }
 
     @Test
-    fun `시작 버튼을 누른 시점에 날짜가 바뀌어 첫 주 보정이 달라지면 확정 기간과 변경 여부를 남긴다`() {
+    fun `시작 버튼을 누른 시점에 날짜가 바뀌어 첫 주 보정이 달라지면 새 날짜로 확정한다`() {
         // 금요일에는 주 3일을 채울 수 있지만 토요일에는 남은 날이 2일뿐이라 다음 주 월요일로 밀린다
         val state = input(frequency = CrewPromiseFrequency.WEEKLY).withWeeklyDays(3)
         assertEquals(friday, state.period.start)
@@ -90,7 +89,6 @@ class CrewPromiseInputUiModelTest {
         val started = state.startPromise(saturday).started
 
         assertNotNull(started)
-        assertTrue(started.periodChanged)
         assertEquals(LocalDate(2026, 11, 16), started.period.start)
         assertEquals(28, started.period.days)
     }
@@ -103,7 +101,6 @@ class CrewPromiseInputUiModelTest {
         val started = state.startPromise(saturday).started
 
         assertNotNull(started)
-        assertTrue(started.periodChanged)
         assertEquals(saturday, started.period.start)
         assertEquals(chosen.days, started.period.days)
     }

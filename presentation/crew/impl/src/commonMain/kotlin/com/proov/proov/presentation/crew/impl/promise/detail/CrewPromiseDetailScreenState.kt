@@ -10,7 +10,8 @@ import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDe
 
 /**
  * 공약 상세 화면에서 ViewModel 없이 화면 안에서만 쓰는 UI 상태.
- * 선택한 탭과 시트의 표시 여부를 가지며, 값은 선택하거나 여닫는 함수로만 바꾼다.
+ * 선택한 탭, 더보기 시트의 표시 여부, 삭제 확인 체크를 가지며, 값은 선택하거나 여닫는 함수로만 바꾼다.
+ * 삭제 시트는 삭제 미리보기를 받아 온 뒤 ViewModel 상태로 연다.
  * [rememberCrewPromiseDetailScreenState]로 만든다.
  */
 @Stable
@@ -19,10 +20,8 @@ internal class CrewPromiseDetailScreenState {
         private set
     var isMoreSheetVisible by mutableStateOf(false)
         private set
-    var isDeleteSheetVisible by mutableStateOf(false)
-        private set
 
-    /** 삭제 바텀시트에서 삭제 내용을 확인했는지 여부. 시트를 열고 닫을 때마다 해제한다. */
+    /** 삭제 바텀시트에서 삭제 내용을 확인했는지 여부. 시트를 열 때마다 해제한다. */
     var isDeleteChecked by mutableStateOf(false)
         private set
 
@@ -40,13 +39,7 @@ internal class CrewPromiseDetailScreenState {
         isMoreSheetVisible = false
     }
 
-    fun openDeleteSheet() {
-        isDeleteSheetVisible = true
-        isDeleteChecked = false
-    }
-
-    fun closeDeleteSheet() {
-        isDeleteSheetVisible = false
+    fun resetDeleteCheck() {
         isDeleteChecked = false
     }
 

@@ -202,10 +202,15 @@ private fun ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiMod
     filter: CrewDetailPromiseFilter,
     promises: CrewPromises?,
 ): ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>> = promises
-    ?.let { toPersistentMap().put(filter, it.promises.map { promise -> promise.toUiModel(filter) }.toImmutableList()) }
+    ?.let { received ->
+        val items = received.promises.map { promise -> promise.toUiModel(filter) }.toImmutableList()
+        toPersistentMap().putting(filter, items)
+    }
     ?: this
 
 private fun ImmutableMap<CrewDetailPromiseFilter, Int>.withCount(
     filter: CrewDetailPromiseFilter,
     promises: CrewPromises?,
-): ImmutableMap<CrewDetailPromiseFilter, Int> = promises?.let { toPersistentMap().put(filter, it.promiseCount) } ?: this
+): ImmutableMap<CrewDetailPromiseFilter, Int> = promises
+    ?.let { toPersistentMap().putting(filter, it.promiseCount) }
+    ?: this

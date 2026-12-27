@@ -1,10 +1,13 @@
 package com.proov.proov.presentation.crew.impl.promise.create.model
 
 import androidx.compose.runtime.Immutable
+import com.proov.proov.domain.promise.model.SavedPromise
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriod
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.toUiModel
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalTime
 
 /**
@@ -24,4 +27,20 @@ internal data class CrewPromiseCompleteUiModel(
     val period: CrewPromisePeriod,
     val verifyMethods: ImmutableList<CrewPromiseVerifyMethod>,
     val reminderTime: LocalTime?,
+)
+
+/** 서버가 저장한 공약으로 완료 요약을 만든다. 알림은 기기에만 저장하므로 화면에서 고른 [reminderTime]을 받는다. */
+internal fun SavedPromise.toCompleteUiModel(
+    reminderTime: LocalTime?,
+): CrewPromiseCompleteUiModel = CrewPromiseCompleteUiModel(
+    title = title,
+    crewName = crewName,
+    frequency = CrewPromiseFrequency.from(weeklyTargetDays, dailyTargetCount),
+    weeklyDays = weeklyTargetDays,
+    dailyCount = dailyTargetCount,
+    period = CrewPromisePeriod(start = startsOn, end = endsOn),
+    verifyMethods = CrewPromiseVerifyMethod.entries
+        .filter { method -> verificationMethods.any { it.toUiModel() == method } }
+        .toImmutableList(),
+    reminderTime = reminderTime,
 )
