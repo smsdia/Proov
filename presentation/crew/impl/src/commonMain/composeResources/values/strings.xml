@@ -210,6 +210,12 @@
     <string name="crew_promise_detail_stat_days">%1$d일</string>
     <string name="crew_promise_detail_info_status">현재 상태</string>
     <string name="crew_promise_detail_verification_nickname_me">%1$s(나)</string>
+    <string name="crew_promise_detail_verification_date">%1$s %2$s</string>
+    <string name="crew_promise_detail_delete_verification_count">인증 기록 %1$d건이 함께 삭제돼요.</string>
+    <string name="crew_promise_detail_delete_completed">공약이 삭제되었어요.</string>
+    <string name="crew_promise_detail_delete_failed">공약 삭제에 실패했어요. 다시 시도해 주세요.</string>
+    <string name="crew_promise_error_deleted">삭제된 공약이에요.</string>
+    <string name="crew_promise_verification_error_deleted">삭제된 인증이에요.</string>
     <string name="crew_promise_verification_today_progress">%1$s, 오늘 %2$d번 중 %3$d번 인증</string>
     <string name="crew_promise_verification_photo_title">사진 촬영</string>
     <string name="crew_promise_verification_photo_placeholder">클릭하여 사진을 촬영하세요.</string>
@@ -223,6 +229,12 @@
     <string name="crew_promise_verification_camera_permission_settings">설정으로 이동</string>
     <string name="crew_promise_verification_camera_permission_cancel">취소</string>
     <string name="crew_promise_verification_submit">인증 등록하기</string>
+    <string name="crew_promise_verification_text_too_short_error">%1$d자 이상 인증해야 해요</string>
+    <string name="crew_promise_verification_text_too_long_error">%1$d자까지 인증할 수 있어요</string>
+    <string name="crew_promise_verification_error_outside_period">공약 기간이 아니라 인증할 수 없어요.</string>
+    <string name="crew_promise_verification_error_photo_unsupported">사진 인증은 아직 준비 중이에요.</string>
+    <string name="crew_promise_verification_error_crew_ended">이미 종료된 모임이라 인증할 수 없어요.</string>
+    <string name="crew_promise_verification_error_failed">인증 등록에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_promise_verification_complete_title">인증이 등록됐어요</string>
     <string name="crew_promise_verification_complete_description">진행률에 바로 반영했어요</string>
     <string name="crew_promise_verification_complete_time_label">인증 완료 시각</string>
@@ -235,6 +247,7 @@
     <string name="crew_promise_verification_complete_crew_action">모임에서 보기</string>
     <string name="crew_promise_verification_complete_exit_action">나가기</string>
     <string name="crew_promise_verification_detail_nickname_me">%1$s(나)</string>
+    <string name="crew_promise_verification_detail_date">%1$d월 %2$d일</string>
     <string name="crew_promise_verification_detail_uploaded_promise">%1$s에 올린 %2$s</string>
     <string name="crew_promise_verification_detail_cheer_title">받은 응원</string>
     <string name="crew_promise_verification_detail_cheer_count">%1$d개</string>

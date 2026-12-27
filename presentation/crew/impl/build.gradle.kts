@@ -10,6 +10,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.domain.crew)
+            implementation(projects.domain.promise)
             implementation(projects.core.common)
             implementation(projects.core.trigger)
 
