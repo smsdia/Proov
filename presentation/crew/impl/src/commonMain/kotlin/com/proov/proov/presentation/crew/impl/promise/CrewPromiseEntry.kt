@@ -63,6 +63,7 @@ internal fun EntryProviderScope<NavKey>.crewPromiseEntries(
 
     entry<CrewPromiseVerification> { key ->
         CrewPromiseVerificationRoute(
+            promiseId = key.promiseId,
             navigateUp = navigator::goBack,
             // 완료 화면이 백스택에 남아 다시 돌아오지 않도록 인증 화면을 닫고 이동한다
             navigateToMyVerification = { verificationId ->

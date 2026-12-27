@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
@@ -33,6 +34,8 @@ import com.proov.proov.core.designsystem.platform.rememberCameraCapturer
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
+import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.crew.impl.promise.verification.complete.CrewPromiseVerificationCompleteScreen
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationCamera
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationCameraBottomSheet
@@ -41,27 +44,30 @@ import com.proov.proov.presentation.crew.impl.promise.verification.component.Cre
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationTopbar
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationImageSource
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationPromiseUiModel
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_camera_permission_cancel
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_camera_permission_description
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_camera_permission_settings
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_camera_permission_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_submit
-import kotlin.time.Clock
 
 @Composable
 internal fun CrewPromiseVerificationRoute(
+    promiseId: String,
     navigateUp: () -> Unit,
     navigateToMyVerification: (String) -> Unit,
     navigateToCrew: () -> Unit,
-    viewModel: CrewPromiseVerificationViewModel = metroViewModel(),
+    viewModel: CrewPromiseVerificationViewModel =
+        assistedMetroViewModel<CrewPromiseVerificationViewModel, CrewPromiseVerificationViewModel.Factory> {
+            create(promiseId)
+        },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
     val completed = uiState.completed
     var isPermissionDialogVisible by remember { mutableStateOf(false) }
 
@@ -71,6 +77,22 @@ internal fun CrewPromiseVerificationRoute(
         onPermissionDenied = { isPermissionDialogVisible = true },
     )
     val appSettingsOpener = rememberAppSettingsOpener()
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is CrewPromiseVerificationSideEffect.ShowToast -> globalUiEventTrigger.showToast(
+                getString(sideEffect.message)
+            )
+            CrewPromiseVerificationSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
+            }
+            is CrewPromiseVerificationSideEffect.CloseWithToast -> {
+                globalUiEventTrigger.showToast(getString(sideEffect.message))
+                navigateUp()
+            }
+        }
+    }
 
     // 등록 후 뒤로 가면 같은 인증을 다시 등록할 수 있는 폼으로 돌아가므로 화면을 나간다
     NavigationBackHandler(
@@ -104,14 +126,11 @@ internal fun CrewPromiseVerificationRoute(
                     isPermissionDialogVisible = false
                     appSettingsOpener.open()
                 }
-                CrewPromiseVerificationAction.SubmitClick -> viewModel.submit(currentLocalTime())
+                CrewPromiseVerificationAction.SubmitClick -> viewModel.submit()
             }
         },
     )
 }
-
-/** 기기 시간대 기준의 현재 시각. */
-private fun currentLocalTime(): LocalTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time
 
 @Composable
 private fun CrewPromiseVerificationScreen(
@@ -122,6 +141,7 @@ private fun CrewPromiseVerificationScreen(
 ) {
     var isImageSourceSheetVisible by remember { mutableStateOf(false) }
     // 글은 TextFieldState라 입력마다 바뀌므로 버튼 활성 여부가 바뀔 때만 다시 그린다
+    // TODO: Compose runtime 1.13 이상으로 올리면 캐시가 필요 없는 가벼운 계산이므로 computedStateOf로 바꾼다
     val isSubmitEnabled by remember(uiState) { derivedStateOf { uiState.isSubmitEnabled } }
 
     Column(
@@ -156,6 +176,9 @@ private fun CrewPromiseVerificationScreen(
 
             CrewPromiseVerificationText(
                 textFieldState = uiState.text,
+                // 글자마다 바뀌는 값이라 람다로 넘겨 입력 영역에서만 읽게 한다
+                textLength = { uiState.textLength },
+                error = { uiState.textError },
             )
         }
 
