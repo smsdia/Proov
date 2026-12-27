@@ -2,13 +2,12 @@ package com.proov.proov.presentation.mypage.impl.withdraw
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
+import com.proov.proov.core.common.util.TextLengthError
+import com.proov.proov.core.common.util.TextLengthRule
 import com.proov.proov.presentation.mypage.impl.withdraw.model.MyPageWithdrawReason
 
-/** 기타 사유의 최소 글자 수. */
-internal const val OTHER_REASON_MIN_LENGTH = 15
-
-/** 기타 사유의 최대 글자 수. 입력창이 이 길이에서 입력을 막는다. */
-internal const val OTHER_REASON_MAX_LENGTH = 300
+/** 기타 사유 길이 규칙. 공백과 특수문자도 그대로 세어 15~300자다. 입력은 막지 않고 벗어나면 오류를 보여 준다. */
+internal val OtherReasonRule = TextLengthRule(min = 15, max = 300)
 
 /**
  * 탈퇴 화면이 그리는 값.
@@ -23,15 +22,15 @@ internal data class MyPageWithdrawUiState(
     val otherReason: TextFieldState = TextFieldState(),
     val isNoticeChecked: Boolean = false,
 ) {
-    /** 기타 사유를 적기 시작했지만 [OTHER_REASON_MIN_LENGTH]자가 안 될 때 `true`. 비어 있을 때는 오류로 보이지 않는다. */
-    val isOtherReasonTooShort: Boolean
-        get() = otherReason.text.length in 1 until OTHER_REASON_MIN_LENGTH
+    /** 기타 사유 길이 오류. 비어 있을 때는 오류로 보이지 않는다. */
+    val otherReasonError: TextLengthError?
+        get() = OtherReasonRule.validate(otherReason.text, allowEmpty = true)
 
-    /** 사유를 고르고(기타면 [OTHER_REASON_MIN_LENGTH]자 이상 적고) 안내를 확인했을 때만 탈퇴 버튼을 켠다. */
+    /** 사유를 고르고(기타면 [OtherReasonRule]에 맞게 적고) 안내를 확인했을 때만 탈퇴 버튼을 켠다. */
     val isWithdrawEnabled: Boolean
         get() = when (selectedReason) {
             null -> false
-            MyPageWithdrawReason.OTHER -> otherReason.text.length >= OTHER_REASON_MIN_LENGTH
+            MyPageWithdrawReason.OTHER -> OtherReasonRule.validate(otherReason.text) == null
             else -> true
         } &&
             isNoticeChecked

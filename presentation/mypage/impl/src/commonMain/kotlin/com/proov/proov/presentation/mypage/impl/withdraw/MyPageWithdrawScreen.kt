@@ -122,7 +122,7 @@ private fun MyPageWithdrawScreen(
                 MyPageWithdrawReasonCard(
                     selectedReason = uiState.selectedReason,
                     otherReason = uiState.otherReason,
-                    isOtherReasonTooShort = uiState.isOtherReasonTooShort,
+                    otherReasonError = uiState.otherReasonError,
                     onReasonSelect = { onAction(MyPageWithdrawAction.ReasonSelect(it)) },
                 )
 

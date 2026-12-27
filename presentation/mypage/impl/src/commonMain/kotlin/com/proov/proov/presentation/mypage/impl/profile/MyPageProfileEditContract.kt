@@ -2,9 +2,9 @@ package com.proov.proov.presentation.mypage.impl.profile
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.NameLengthRule
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.common.util.normalizeName
-import com.proov.proov.core.common.util.validateNameLength
 import com.proov.proov.presentation.mypage.impl.profile.model.MyPageNicknameError
 import com.proov.proov.presentation.mypage.impl.profile.model.MyPageProfileImageSource
 
@@ -26,9 +26,9 @@ internal data class MyPageProfileEditUiState(
         get() = normalizeName(nickname.text)
 
     val nicknameError: MyPageNicknameError?
-        get() = when (validateNameLength(normalizedNickname)) {
-            NameLengthError.TOO_SHORT -> MyPageNicknameError.TOO_SHORT
-            NameLengthError.TOO_LONG -> MyPageNicknameError.TOO_LONG
+        get() = when (NameLengthRule.validate(normalizedNickname)) {
+            TextLengthError.TOO_SHORT -> MyPageNicknameError.TOO_SHORT
+            TextLengthError.TOO_LONG -> MyPageNicknameError.TOO_LONG
             null -> if (normalizedNickname == duplicatedNickname) MyPageNicknameError.DUPLICATED else null
         }
 }

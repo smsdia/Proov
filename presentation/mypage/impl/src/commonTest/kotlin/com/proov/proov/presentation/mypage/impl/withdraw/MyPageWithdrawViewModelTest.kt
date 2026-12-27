@@ -1,12 +1,14 @@
 package com.proov.proov.presentation.mypage.impl.withdraw
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.presentation.mypage.impl.withdraw.model.MyPageWithdrawReason
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MyPageWithdrawViewModelTest {
@@ -32,23 +34,29 @@ class MyPageWithdrawViewModelTest {
         viewModel.toggleNoticeCheck()
         assertFalse(viewModel.uiState.value.isWithdrawEnabled)
 
-        viewModel.uiState.value.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OTHER_REASON_MIN_LENGTH - 1))
+        viewModel.uiState.value.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OtherReasonRule.min - 1))
         assertFalse(viewModel.uiState.value.isWithdrawEnabled)
 
-        viewModel.uiState.value.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OTHER_REASON_MIN_LENGTH))
+        viewModel.uiState.value.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OtherReasonRule.min))
         assertTrue(viewModel.uiState.value.isWithdrawEnabled)
+
+        viewModel.uiState.value.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OtherReasonRule.max + 1))
+        assertFalse(viewModel.uiState.value.isWithdrawEnabled)
     }
 
     @Test
-    fun `기타 사유는 비어 있으면 오류가 아니고 1자부터 14자까지 오류다`() {
+    fun `기타 사유는 비어 있으면 오류가 아니고 14자 이하는 짧음, 300자 초과는 김 오류다`() {
         val state = MyPageWithdrawUiState(selectedReason = MyPageWithdrawReason.OTHER)
-        assertFalse(state.isOtherReasonTooShort)
+        assertNull(state.otherReasonError)
 
         state.otherReason.setTextAndPlaceCursorAtEnd("짧아요")
-        assertTrue(state.isOtherReasonTooShort)
+        assertEquals(TextLengthError.TOO_SHORT, state.otherReasonError)
 
-        state.otherReason.setTextAndPlaceCursorAtEnd(" ".repeat(OTHER_REASON_MIN_LENGTH))
-        assertFalse(state.isOtherReasonTooShort)
+        state.otherReason.setTextAndPlaceCursorAtEnd(" ".repeat(OtherReasonRule.min))
+        assertNull(state.otherReasonError)
+
+        state.otherReason.setTextAndPlaceCursorAtEnd("가".repeat(OtherReasonRule.max + 1))
+        assertEquals(TextLengthError.TOO_LONG, state.otherReasonError)
     }
 
     @Test

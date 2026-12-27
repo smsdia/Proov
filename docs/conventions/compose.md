@@ -33,7 +33,7 @@ Splitting improves readability and encapsulation, and a narrow parameter list le
 
 A bottom sheet, dialog, or popup menu is an overlay. Call it **after** the screen's main layout (below the root `Column`/`Box`), gated by its visibility state, so the body reads top to bottom: layout first, overlays last. Do not put overlays above the main layout.
 
-- Visibility comes from `XxxScreenState` or `UiState` ([presentation](../architecture/presentation.md#screenstate-ui-only-state)); open and close through its functions, and pass them as method references (`screenState::closeDeleteSheet`).
+- Visibility comes from `XxxScreenState` or `UiState` ([presentation](../architecture/presentation.md#screenstate-ui-only-state)); open and close through its functions, and pass them as method references (`screenState::closeMoreSheet`).
 - When one overlay opens another (a menu that opens a confirm sheet), close the first and open the second in the same callback.
 - Reference: `CrewPromiseDetailScreen` (`CrewPromiseDetailDeleteBottomSheet` and `CrewPromiseDetailInfoMoreBottomSheet` below the main `Column`).
 
@@ -64,6 +64,15 @@ Text that must keep its meaning stays on one line in a fixed cell; use an auto-s
 
 - Button labels stay on one line (`maxLines = 1`, `softWrap = false`); the button grows to fit its label.
 - Put buttons that sit side by side in a `FlowRow`, not a `Row`, so a button moves to the next line when the width runs out. Screens are designed at 402dp but devices can be 360dp or narrower, and font scale makes labels wider. Do not scale padding by screen width or density, and do not shrink or ellipsize the label.
+
+## Input length
+
+A text field with a length limit never blocks or truncates input (no `InputTransformation.maxLength`). When the text is too short or too long, the field shows the error below it in `danger800`, turns its border and counter red, and the submit button stays off.
+
+- Every length check uses `TextLengthRule` from `core:common` and reports `TextLengthError` (`TOO_SHORT`, `TOO_LONG`). Do not declare a feature-specific length enum.
+- The feature that owns the text declares its rule as a constant and chooses how to trim (`normalize`) and how to count (`count`, for example `codePointLength` so an emoji counts as one). Names use `NameLengthRule`; verification text uses `VerificationTextRule`; the withdraw reason uses `OtherReasonRule`.
+- An optional field passes `allowEmpty = true` so empty text is not an error. The counter shows `rule.length(text)`.
+- `UiState` getters call the rule, so a ViewModel test pins it. When the screen reads a length or error that changes on every keystroke, pass it as a lambda so only the field recomposes (`CrewPromiseVerificationText`).
 
 ## Previews
 

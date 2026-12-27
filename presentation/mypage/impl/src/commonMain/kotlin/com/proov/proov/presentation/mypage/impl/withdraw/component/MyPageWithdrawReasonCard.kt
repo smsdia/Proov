@@ -16,10 +16,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,16 +27,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.common.extension.bottomBorder
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.designsystem.component.textfield.ProovTextSelection
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.proov.proov.presentation.mypage.impl.withdraw.OTHER_REASON_MAX_LENGTH
-import com.proov.proov.presentation.mypage.impl.withdraw.OTHER_REASON_MIN_LENGTH
+import com.proov.proov.presentation.mypage.impl.withdraw.OtherReasonRule
 import com.proov.proov.presentation.mypage.impl.withdraw.model.MyPageWithdrawReason
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.mypage.impl.generated.resources.Res
 import proov.presentation.mypage.impl.generated.resources.mypage_withdraw_other_reason_count
 import proov.presentation.mypage.impl.generated.resources.mypage_withdraw_other_reason_placeholder
+import proov.presentation.mypage.impl.generated.resources.mypage_withdraw_other_reason_too_long_error
 import proov.presentation.mypage.impl.generated.resources.mypage_withdraw_other_reason_too_short_error
 
 private val TextFieldShape = RoundedCornerShape(12.dp)
@@ -48,13 +47,13 @@ private val TextFieldShape = RoundedCornerShape(12.dp)
  *
  * @param selectedReason 고른 사유. 아직 고르지 않았으면 `null`.
  * @param otherReason 기타 사유 입력 상태.
- * @param isOtherReasonTooShort 기타 사유가 최소 글자 수보다 짧아 오류를 보여 줄지 여부.
+ * @param otherReasonError 기타 사유 길이 오류. 없으면 `null`.
  */
 @Composable
 internal fun MyPageWithdrawReasonCard(
     selectedReason: MyPageWithdrawReason?,
     otherReason: TextFieldState,
-    isOtherReasonTooShort: Boolean,
+    otherReasonError: TextLengthError?,
     onReasonSelect: (MyPageWithdrawReason) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,7 +79,7 @@ internal fun MyPageWithdrawReasonCard(
         if (selectedReason == MyPageWithdrawReason.OTHER) {
             MyPageWithdrawOtherReasonField(
                 state = otherReason,
-                isError = isOtherReasonTooShort,
+                error = otherReasonError,
                 modifier = Modifier
                     .padding(bottom = 16.dp),
             )
@@ -139,13 +138,14 @@ private fun MyPageWithdrawReasonItem(
     }
 }
 
-/** 기타 사유 입력창. 입력이 늘면 칸도 함께 늘고, [OTHER_REASON_MAX_LENGTH]자에서 입력을 막는다. */
+/** 기타 사유 입력창. 입력이 늘면 칸도 함께 늘고, 길이가 어긋나면 [error]를 빨간색으로 보여 준다. */
 @Composable
 private fun MyPageWithdrawOtherReasonField(
     state: TextFieldState,
-    isError: Boolean,
+    error: TextLengthError?,
     modifier: Modifier = Modifier,
 ) {
+    val isError = error != null
     val accentColor = if (isError) Proov.colors.system.danger800 else Proov.colors.neutral.n300
     val cursorColor = if (isError) Proov.colors.system.danger800 else Proov.colors.primary.green400
 
@@ -170,7 +170,6 @@ private fun MyPageWithdrawOtherReasonField(
                         shape = TextFieldShape,
                     )
                     .padding(vertical = 12.dp, horizontal = 16.dp),
-                inputTransformation = InputTransformation.maxLength(OTHER_REASON_MAX_LENGTH),
                 lineLimits = TextFieldLineLimits.MultiLine(),
                 textStyle = Proov.typography.body.b14.copy(color = Proov.colors.neutral.n900),
                 cursorBrush = SolidColor(cursorColor),
@@ -195,12 +194,18 @@ private fun MyPageWithdrawOtherReasonField(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.Top,
         ) {
-            if (isError) {
+            if (error != null) {
                 Text(
-                    text = stringResource(
-                        Res.string.mypage_withdraw_other_reason_too_short_error,
-                        OTHER_REASON_MIN_LENGTH,
-                    ),
+                    text = when (error) {
+                        TextLengthError.TOO_SHORT -> stringResource(
+                            Res.string.mypage_withdraw_other_reason_too_short_error,
+                            OtherReasonRule.min,
+                        )
+                        TextLengthError.TOO_LONG -> stringResource(
+                            Res.string.mypage_withdraw_other_reason_too_long_error,
+                            OtherReasonRule.max,
+                        )
+                    },
                     style = Proov.typography.caption.c12,
                     color = Proov.colors.system.danger800,
                     maxLines = 1,
@@ -214,7 +219,7 @@ private fun MyPageWithdrawOtherReasonField(
                 text = stringResource(
                     Res.string.mypage_withdraw_other_reason_count,
                     state.text.length,
-                    OTHER_REASON_MAX_LENGTH,
+                    OtherReasonRule.max,
                 ),
                 style = Proov.typography.caption.c12,
                 color = accentColor,
@@ -231,7 +236,7 @@ private fun MyPageWithdrawReasonCardPreview() {
         MyPageWithdrawReasonCard(
             selectedReason = MyPageWithdrawReason.OTHER,
             otherReason = TextFieldState("앱을 잘 안 쓰게 됐어요"),
-            isOtherReasonTooShort = false,
+            otherReasonError = null,
             onReasonSelect = {},
             modifier = Modifier
                 .background(Proov.colors.neutral.n50)
@@ -247,7 +252,7 @@ private fun MyPageWithdrawReasonCardErrorPreview() {
         MyPageWithdrawReasonCard(
             selectedReason = MyPageWithdrawReason.OTHER,
             otherReason = TextFieldState("짧아요"),
-            isOtherReasonTooShort = true,
+            otherReasonError = TextLengthError.TOO_SHORT,
             onReasonSelect = {},
             modifier = Modifier
                 .background(Proov.colors.neutral.n50)

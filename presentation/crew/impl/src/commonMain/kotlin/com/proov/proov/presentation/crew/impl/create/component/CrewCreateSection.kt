@@ -30,7 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.proov.proov.core.common.util.NameInputTransformation
-import com.proov.proov.core.common.util.NameLengthError
+import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
@@ -135,7 +135,7 @@ internal fun CrewImageSection(
 internal fun CrewNameSection(
     name: TextFieldState,
     normalizedLength: Int,
-    error: NameLengthError?,
+    error: TextLengthError?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -234,9 +234,9 @@ internal fun CrewMemberSection(
     }
 }
 
-private fun NameLengthError.messageRes(): StringResource = when (this) {
-    NameLengthError.TOO_SHORT -> Res.string.crew_create_name_too_short_error
-    NameLengthError.TOO_LONG -> Res.string.crew_create_name_too_long_error
+private fun TextLengthError.messageRes(): StringResource = when (this) {
+    TextLengthError.TOO_SHORT -> Res.string.crew_create_name_too_short_error
+    TextLengthError.TOO_LONG -> Res.string.crew_create_name_too_long_error
 }
 
 @Preview(showBackground = true)
@@ -271,7 +271,7 @@ private fun CrewNameSectionErrorPreview() {
             CrewNameSection(
                 name = TextFieldState(initialText = "모임 이름이 열다섯 글자를 넘는 경우"),
                 normalizedLength = 20,
-                error = NameLengthError.TOO_LONG,
+                error = TextLengthError.TOO_LONG,
             )
         }
     }

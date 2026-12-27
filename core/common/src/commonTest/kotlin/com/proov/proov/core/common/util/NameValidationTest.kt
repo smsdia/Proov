@@ -22,10 +22,10 @@ class NameValidationTest {
     }
 
     @Test
-    fun `1자 미만과 15자 초과는 길이 오류가 된다`() {
-        assertEquals(NameLengthError.TOO_SHORT, validateNameLength(normalizeName("   ")))
-        assertNull(validateNameLength("루"))
-        assertNull(validateNameLength("a".repeat(15)))
-        assertEquals(NameLengthError.TOO_LONG, validateNameLength("a".repeat(16)))
+    fun `공백만 있거나 15자를 넘으면 길이 오류가 된다`() {
+        assertEquals(TextLengthError.TOO_SHORT, NameLengthRule.validate("   "))
+        assertNull(NameLengthRule.validate("루"))
+        assertNull(NameLengthRule.validate("  ${"a".repeat(15)}  "))
+        assertEquals(TextLengthError.TOO_LONG, NameLengthRule.validate("a".repeat(16)))
     }
 }
