@@ -14,9 +14,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
+import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailCheerBottomSheet
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationCamera
 import com.proov.proov.presentation.crew.impl.promise.verification.detail.component.CrewPromiseVerificationDetailCheerCard
@@ -25,6 +30,9 @@ import com.proov.proov.presentation.crew.impl.promise.verification.detail.compon
 import com.proov.proov.presentation.crew.impl.promise.verification.detail.component.CrewPromiseVerificationUserInfo
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationDetailUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import org.jetbrains.compose.resources.getString
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
 
 @Composable
 internal fun CrewPromiseVerificationDetailRoute(
@@ -36,6 +44,26 @@ internal fun CrewPromiseVerificationDetailRoute(
         },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadDetail()
+    }
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is CrewPromiseVerificationDetailSideEffect.ShowToast ->
+                globalUiEventTrigger.showToast(getString(sideEffect.message))
+            is CrewPromiseVerificationDetailSideEffect.CloseWithToast -> {
+                globalUiEventTrigger.showToast(getString(sideEffect.message))
+                navigateUp()
+            }
+            CrewPromiseVerificationDetailSideEffect.CloseAsNotMember -> {
+                globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
+                navigateUp()
+            }
+        }
+    }
 
     CrewPromiseVerificationDetailScreen(
         uiState = uiState,
@@ -87,17 +115,21 @@ private fun CrewPromiseVerificationDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            CrewPromiseVerificationCamera(
-                image = detail.imageUrl,
-            )
+            if (detail.imageUrl != null) {
+                CrewPromiseVerificationCamera(
+                    image = detail.imageUrl,
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
-            CrewPromiseVerificationText(
-                verificationText = detail.verificationText,
-            )
+            if (detail.verificationText != null) {
+                CrewPromiseVerificationText(
+                    verificationText = detail.verificationText,
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             CrewPromiseVerificationDetailCheerCard(
                 isMe = detail.isMe,

@@ -17,20 +17,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_mascot_image_picker
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_date
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_nickname_me
 import proov.presentation.crew.impl.generated.resources.crew_promise_verification_detail_uploaded_promise
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
-/** 인증 상세 상단의 인증자 정보. [isMe]가 참이면 닉네임 뒤에 `(나)`를 붙인다. */
+/** 인증 상세 상단의 인증자 정보. [isMe]가 참이면 닉네임 뒤에 `(나)`를 붙이고, [promiseDate]는 `12월 18일`처럼 보여 준다. */
 @Composable
 internal fun CrewPromiseVerificationUserInfo(
     nickname: String,
     isMe: Boolean,
-    promiseDate: String,
+    promiseDate: LocalDate?,
     promiseName: String,
     modifier: Modifier = Modifier,
 ) {
@@ -73,7 +76,9 @@ internal fun CrewPromiseVerificationUserInfo(
             Text(
                 text = stringResource(
                     Res.string.crew_promise_verification_detail_uploaded_promise,
-                    promiseDate,
+                    promiseDate?.let {
+                        stringResource(Res.string.crew_promise_verification_detail_date, it.month.number, it.day)
+                    }.orEmpty(),
                     promiseName,
                 ),
                 style = Proov.typography.body.b14,
@@ -90,7 +95,7 @@ private fun CrewPromiseVerificationUserInfoPreview() {
         CrewPromiseVerificationUserInfo(
             nickname = "성실한 수달",
             isMe = true,
-            promiseDate = "12월 18일",
+            promiseDate = LocalDate(2026, 12, 18),
             promiseName = "매일 아침 6시 기상",
         )
     }

@@ -3,6 +3,7 @@ package com.proov.proov.presentation.crew.impl.promise.verification.detail
 import androidx.compose.runtime.Immutable
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationDetailUiModel
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * 인증 상세 화면이 그리는 값.
@@ -16,6 +17,17 @@ internal data class CrewPromiseVerificationDetailUiState(
     val isCheerBottomSheetVisible: Boolean = false,
     val selectedCheerType: CrewCheerType? = null,
 )
+
+/** 인증 상세 화면에 한 번만 전달하는 이벤트. */
+internal sealed interface CrewPromiseVerificationDetailSideEffect {
+    data class ShowToast(val message: StringResource) : CrewPromiseVerificationDetailSideEffect
+
+    /** 인증이나 공약이 사라져 [message]를 토스트로 띄우고 화면을 닫는다. */
+    data class CloseWithToast(val message: StringResource) : CrewPromiseVerificationDetailSideEffect
+
+    /** 더 이상 모임 참여자가 아니어서 안내 스낵바를 띄우고 화면을 닫는다. */
+    data object CloseAsNotMember : CrewPromiseVerificationDetailSideEffect
+}
 
 /** 인증 상세 화면에서 Route로 올라가는 사용자 입력. */
 internal sealed interface CrewPromiseVerificationDetailAction {
