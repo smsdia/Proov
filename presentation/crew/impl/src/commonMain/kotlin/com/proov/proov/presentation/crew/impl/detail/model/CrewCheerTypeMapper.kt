@@ -1,15 +1,11 @@
 package com.proov.proov.presentation.crew.impl.detail.model
 
-import com.proov.proov.domain.promise.model.CheerType
+import com.proov.proov.domain.promise.cheer.model.CheerType
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
 
-internal fun CheerType.toCrewCheerType(): CrewCheerType = when (this) {
-    CheerType.GREAT_JOB -> CrewCheerType.GREAT
-    CheerType.CONGRATULATIONS -> CrewCheerType.CONGRATULATION
-    CheerType.KEEP_GOING -> CrewCheerType.ALMOST
-    CheerType.CHEER_UP -> CrewCheerType.FIGHTING
-}
+/** 서버 응원 종류에 대응하는 화면의 응원 종류. */
+internal fun CheerType.toCrewCheerType(): CrewCheerType = CrewCheerType.entries.first { it.cheerType == this }
 
 /** 서버의 응원 종류별 횟수를 화면 노출 순서([CrewCheerType] 선언 순서)로 정렬한 맵. 받은 적 없는 종류는 빠진다. */
 internal fun Map<CheerType, Int>.toCheerCounts(): ImmutableMap<CrewCheerType, Int> {

@@ -1,6 +1,8 @@
 package com.proov.proov.data.promise
 
 import com.proov.proov.core.network.di.createHttpClient
+import com.proov.proov.data.promise.cheer.remote.service.CheerService
+import com.proov.proov.data.promise.cheer.repository.CheerRepositoryImpl
 import com.proov.proov.data.promise.remote.service.PromiseService
 import com.proov.proov.data.promise.repository.PromiseRepositoryImpl
 import com.proov.proov.data.promise.repository.VerificationRepositoryImpl
@@ -15,15 +17,17 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 
+private fun client(
+    handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+) = createHttpClient(
+    baseUrl = "https://test.proov/",
+    engine = MockEngine(handler),
+    retryBaseDelayMillis = 1,
+)
+
 private fun service(
     handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
-): PromiseService = PromiseService(
-    createHttpClient(
-        baseUrl = "https://test.proov/",
-        engine = MockEngine(handler),
-        retryBaseDelayMillis = 1,
-    ),
-)
+): PromiseService = PromiseService(client(handler))
 
 /** 실제 앱과 같은 실패 매핑을 거치는 공약 Repository. [handler]는 요청 경로로 응답을 고른다. */
 internal fun promiseRepository(
@@ -34,6 +38,11 @@ internal fun promiseRepository(
 internal fun verificationRepository(
     handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ): VerificationRepositoryImpl = VerificationRepositoryImpl(service(handler))
+
+/** 실제 앱과 같은 실패 매핑을 거치는 응원 Repository. [handler]는 요청 경로로 응답을 고른다. */
+internal fun cheerRepository(
+    handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+): CheerRepositoryImpl = CheerRepositoryImpl(CheerService(client(handler)))
 
 internal fun MockRequestHandleScope.ok(
     data: String,

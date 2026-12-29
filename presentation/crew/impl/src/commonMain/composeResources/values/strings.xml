@@ -270,4 +270,8 @@
     <string name="crew_detail_promise_frequency_daily">매일 하루 %1$d회 인증</string>
     <string name="crew_detail_promise_frequency_weekly">주 %1$d일 인증</string>
     <string name="crew_detail_promise_frequency_weekly_daily">주 %1$d일 하루 %2$d회 인증</string>
+    <string name="crew_cheer_error_already_sent_today">오늘은 이미 응원을 보냈어요.</string>
+    <string name="crew_cheer_error_already_sent">이미 응원을 보낸 인증이에요.</string>
+    <string name="crew_cheer_error_crew_ended">이미 종료된 모임이라 응원할 수 없어요.</string>
+    <string name="crew_cheer_error_failed">응원 보내기에 실패했어요. 다시 시도해 주세요.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.proov.proov.data.promise.remote.dto.response
 
-import com.proov.proov.domain.promise.model.CheerType
+import com.proov.proov.data.promise.cheer.remote.dto.response.toCheerTypeOrNull
+import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
 import com.proov.proov.domain.promise.model.RegisteredVerification
@@ -125,5 +126,5 @@ internal data class MyVerificationGroupResponse(
 
 /** 모르는 응원 종류는 보여 줄 수 없으므로 뺀다. */
 private fun List<CheerCountResponse>.toCheerCounts(): Map<CheerType, Int> = mapNotNull { cheer ->
-    CheerType.entries.firstOrNull { it.name == cheer.cheerType }?.let { it to cheer.count.toInt() }
+    cheer.cheerType.toCheerTypeOrNull()?.let { it to cheer.count.toInt() }
 }.toMap()

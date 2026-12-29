@@ -1,6 +1,6 @@
 package com.proov.proov.data.promise
 
-import com.proov.proov.domain.promise.model.CheerType
+import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.model.PromiseException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
