@@ -6,6 +6,7 @@ import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.repository.CrewRepository
 import com.proov.proov.presentation.crew.impl.detail.member.model.toUiModel
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
+import com.proov.proov.presentation.crew.impl.util.CloseOnce
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -38,7 +39,7 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
 
     private var loadJob: Job? = null
     private var inviteJob: Job? = null
-    private var isClosedAsNotMember = false
+    private val closeOnce = CloseOnce(sideEffectChannel)
 
     /** 모임 상세의 구성원을 다시 불러온다. 실패하면 이전 목록을 두고, 참여자가 아니면 화면을 닫는다. */
     internal fun loadMembers() {
@@ -106,11 +107,7 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
         error: Throwable,
     ) {
         when (error) {
-            is CrewException.NotFound -> {
-                if (isClosedAsNotMember) return
-                isClosedAsNotMember = true
-                sideEffectChannel.send(CrewMemberSideEffect.CloseAsNotMember)
-            }
+            is CrewException.NotFound -> closeOnce.send(CrewMemberSideEffect.CloseAsNotMember)
             is CrewException.Ended ->
                 sideEffectChannel.send(CrewMemberSideEffect.ShowToast(Res.string.crew_invite_code_error_ended))
             else -> sideEffectChannel.send(CrewMemberSideEffect.ShowToast(error.toCrewErrorMessage()))

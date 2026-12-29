@@ -1,15 +1,24 @@
 package com.proov.proov.presentation.crew.impl.promise.detail
 
 import com.proov.proov.core.model.exception.ProovException
+import com.proov.proov.domain.promise.cheer.model.CheerException
+import com.proov.proov.domain.promise.cheer.model.CheerType
+import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
 import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseException
+import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
+import com.proov.proov.presentation.crew.impl.promise.FakeCheerRepository
 import com.proov.proov.presentation.crew.impl.promise.FakePromiseRepository
 import com.proov.proov.presentation.crew.impl.promise.FakeVerificationRepository
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
 import com.proov.proov.presentation.crew.impl.promise.record
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -31,6 +40,7 @@ import kotlin.test.assertTrue
 class CrewPromiseDetailViewModelTest {
     private val promiseRepository = FakePromiseRepository()
     private val verificationRepository = FakeVerificationRepository()
+    private val cheerRepository = FakeCheerRepository()
 
     @BeforeTest
     fun setUp() {
@@ -67,10 +77,70 @@ class CrewPromiseDetailViewModelTest {
     }
 
     @Test
-    fun `응원 탭의 개수는 응원 종류별 횟수의 합이다`() {
-        val state = createViewModel(promiseId = "1").uiState.value
+    fun `받은 응원은 서버 순서대로 채우고 탭 개수는 횟수의 합이다`() {
+        cheerRepository.received = Result.success(
+            listOf(ReceivedCheer(CheerType.CHEER_UP, 3), ReceivedCheer(CheerType.GREAT_JOB, 2)),
+        )
+        val gate = CompletableDeferred<Unit>()
+        cheerRepository.receivedGate = gate
+        val viewModel = createViewModel(promiseId = "P1")
+        assertTrue(viewModel.uiState.value.isLoadingCheers)
 
-        assertEquals(state.cheers.values.sum(), state.cheerTotalCount)
+        viewModel.loadCheers()
+        assertTrue(viewModel.uiState.value.isLoadingCheers)
+        assertEquals(0, viewModel.uiState.value.cheerTotalCount)
+        gate.complete(Unit)
+
+        val state = viewModel.uiState.value
+        assertEquals<List<CrewReceivedCheerUiModel>>(
+            listOf(
+                CrewReceivedCheerUiModel(CrewCheerType.FIGHTING, 3),
+                CrewReceivedCheerUiModel(CrewCheerType.GREAT, 2),
+            ),
+            state.cheers,
+        )
+        assertEquals(5, state.cheerTotalCount)
+        assertFalse(state.isLoadingCheers)
+    }
+
+    @Test
+    fun `받은 응원을 못 받으면 안내 없이 이전 값을 둔다`() = runTest {
+        cheerRepository.received = Result.success(listOf(ReceivedCheer(CheerType.GREAT_JOB, 1)))
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.loadCheers()
+        val effects = mutableListOf<CrewPromiseDetailSideEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.sideEffect.toList(effects) }
+
+        cheerRepository.received = Result.failure(ProovException.NetworkUnavailable())
+        viewModel.loadCheers()
+
+        assertEquals(1, viewModel.uiState.value.cheerTotalCount)
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `처음 받은 응원을 못 받아도 받는 중을 끝내고 빈 목록을 보여 준다`() {
+        cheerRepository.received = Result.failure(ProovException.NetworkUnavailable())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadCheers()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoadingCheers)
+        assertEquals(emptyList(), state.cheers)
+    }
+
+    @Test
+    fun `받은 응원을 읽다 공약이 사라졌으면 안내하고 닫는다`() = runTest {
+        cheerRepository.received = Result.failure(CheerException.TargetNotFound())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadCheers()
+
+        assertEquals(
+            CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted),
+            viewModel.sideEffect.first(),
+        )
     }
 
     @Test
@@ -206,5 +276,6 @@ class CrewPromiseDetailViewModelTest {
         reminderStore = reminderStore,
         promiseRepository = promiseRepository,
         verificationRepository = verificationRepository,
+        cheerRepository = cheerRepository,
     )
 }

@@ -34,10 +34,12 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewEmpty
 import com.proov.proov.presentation.crew.impl.component.CrewLoadingFooter
+import com.proov.proov.presentation.crew.impl.component.CrewLoadingIndicator
 import com.proov.proov.presentation.crew.impl.component.LoadMoreEffect
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromisePeriod
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
@@ -48,9 +50,7 @@ import com.proov.proov.presentation.crew.impl.promise.input.util.crewPromiseVeri
 import com.proov.proov.presentation.crew.impl.promise.input.util.toMonthDayText
 import com.proov.proov.presentation.crew.impl.promise.input.util.toReminderTimeText
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -321,13 +321,24 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
 
 private val ProfileShape = RoundedCornerShape(6.dp)
 
-/** 받은 응원 탭. [cheers]의 응원 종류별 받은 횟수를 순서대로 한 줄씩 보여 준다. */
+/**
+ * 받은 응원 탭. [cheers]의 응원 종류별 받은 횟수를 순서대로 한 줄씩 보여 준다.
+ * 보여 줄 응원이 없을 때 [isLoading]이면 가운데에 로딩 표시를, 아니면 빈 상태를 보여 준다.
+ */
 @Composable
 internal fun CrewPromiseDetailInfoTabCheerContent(
-    cheers: ImmutableMap<CrewCheerType, Int>,
+    cheers: ImmutableList<CrewReceivedCheerUiModel>,
+    isLoading: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (cheers.values.sum() == 0) {
+    if (cheers.isEmpty() && isLoading) {
+        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CrewLoadingIndicator()
+        }
+        return
+    }
+
+    if (cheers.isEmpty()) {
         CrewEmpty(
             title = stringResource(Res.string.crew_promise_detail_cheer_empty_title),
             modifier = modifier,
@@ -336,10 +347,10 @@ internal fun CrewPromiseDetailInfoTabCheerContent(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        cheers.forEach { (cheerType, count) ->
+        cheers.forEach { cheer ->
             CrewPromiseDetailInfoTabCheerItem(
-                cheerType = cheerType,
-                cheerCount = count
+                cheerType = cheer.type,
+                cheerCount = cheer.count,
             )
         }
     }
@@ -424,7 +435,8 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
             )
 
             CrewPromiseDetailInfoTabCheerContent(
-                cheers = CrewCheerType.entries.associateWith { 12 }.toImmutableMap(),
+                cheers = CrewReceivedCheerUiModel.fakes(),
+                isLoading = false,
             )
         }
     }

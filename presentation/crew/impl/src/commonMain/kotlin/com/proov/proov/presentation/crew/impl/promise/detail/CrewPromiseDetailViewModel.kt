@@ -2,11 +2,12 @@ package com.proov.proov.presentation.crew.impl.promise.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.proov.proov.domain.promise.cheer.model.CheerException
+import com.proov.proov.domain.promise.cheer.repository.CheerRepository
 import com.proov.proov.domain.promise.model.PromiseException
 import com.proov.proov.domain.promise.model.VerificationRecord
 import com.proov.proov.domain.promise.repository.PromiseRepository
 import com.proov.proov.domain.promise.repository.VerificationRepository
-import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.model.CrewUiModel
@@ -14,7 +15,9 @@ import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
 import com.proov.proov.presentation.crew.impl.paging.CursorPager
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.toDetailUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.toUiModels
 import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
+import com.proov.proov.presentation.crew.impl.util.CloseOnce
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -23,7 +26,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +52,7 @@ class CrewPromiseDetailViewModel(
     reminderStore: CrewPromiseReminderStore,
     private val promiseRepository: PromiseRepository,
     private val verificationRepository: VerificationRepository,
+    private val cheerRepository: CheerRepository,
 ) : ViewModel() {
     // TODO: 공약 상세 조회 배포 후 promiseId로 공약 상세를 조회해 상단 요약, 상세 정보, isMine을 채우고 제거
     private val promise = CrewPromiseUiModel.fakes().firstOrNull { it.promiseId == promiseId }
@@ -77,8 +80,9 @@ class CrewPromiseDetailViewModel(
         },
         onError = { handleFailure(it) },
     )
+    private var cheersJob: Job? = null
     private var deleteJob: Job? = null
-    private var isClosed = false
+    private val closeOnce = CloseOnce(sideEffectChannel)
 
     init {
         // 수정, 알림 설정 화면에서 저장한 알림 시간을 상세 정보에 바로 보여 준다
@@ -99,12 +103,31 @@ class CrewPromiseDetailViewModel(
         ownerNickname = "달리는 판다",
         isMine = promise?.filter == CrewDetailPromiseFilter.MINE,
         info = CrewPromiseDetailInfoUiModel.fake(),
-        cheers = CrewCheerType.entries.associateWith { 1 }.toImmutableMap(),
+        // 첫 화면에서 빈 상태가 먼저 보이지 않도록 ON_START에서 받기 전부터 받는 중으로 둔다
+        isLoadingCheers = true,
     )
 
     /** 인증 내역을 첫 페이지부터 다시 불러온다. 실패하면 이전 목록을 둔다. */
     internal fun loadVerifications() {
         verificationPager.refresh()
+    }
+
+    /**
+     * 받은 응원을 다시 불러온다. 받는 동안만 로딩 상태로 둔다. 공약이 사라졌으면 화면을 닫고,
+     * 그 외 실패는 부가 정보라 안내 없이 이전 값(처음이면 빈 목록)을 보여 준다.
+     */
+    internal fun loadCheers() {
+        cheersJob?.cancel()
+        cheersJob = viewModelScope.launch {
+            uiStateFlow.update { it.copy(isLoadingCheers = true) }
+            val result = cheerRepository.getReceivedCheers(promiseId)
+            uiStateFlow.update { state ->
+                state.copy(cheers = result.getOrNull()?.toUiModels() ?: state.cheers, isLoadingCheers = false)
+            }
+            if (result.exceptionOrNull() is CheerException.TargetNotFound) {
+                closeOnce.send(CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted))
+            }
+        }
     }
 
     /** 인증 내역의 다음 페이지를 이어 붙인다. 마지막 페이지이거나 이미 받는 중이면 무시한다. */
@@ -141,7 +164,9 @@ class CrewPromiseDetailViewModel(
         deleteJob = viewModelScope.launch {
             promiseRepository.deletePromise(promiseId)
                 .onSuccess {
-                    close(CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_detail_delete_completed))
+                    closeOnce.send(
+                        CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_detail_delete_completed)
+                    )
                 }
                 .onFailure { handleFailure(it, Res.string.crew_promise_detail_delete_failed) }
             dismissDeleteSheet()
@@ -155,19 +180,10 @@ class CrewPromiseDetailViewModel(
     ) {
         when (error) {
             is PromiseException.PromiseNotFound ->
-                close(CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted))
-            is PromiseException.NotMember -> close(CrewPromiseDetailSideEffect.CloseAsNotMember)
+                closeOnce.send(CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted))
+            is PromiseException.NotMember -> closeOnce.send(CrewPromiseDetailSideEffect.CloseAsNotMember)
             else -> sideEffectChannel.send(CrewPromiseDetailSideEffect.ShowToast(message ?: error.toCrewErrorMessage()))
         }
-    }
-
-    /** 목록과 시트 요청이 함께 실패해도 화면을 두 번 닫지 않도록 한 번만 보낸다. */
-    private suspend fun close(
-        sideEffect: CrewPromiseDetailSideEffect,
-    ) {
-        if (isClosed) return
-        isClosed = true
-        sideEffectChannel.send(sideEffect)
     }
 
     @AssistedFactory

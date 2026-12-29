@@ -59,10 +59,18 @@ internal fun CrewLoadingFooter(
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(24.dp),
-            color = Proov.colors.primary.green400,
-            strokeWidth = 2.dp,
-        )
+        CrewLoadingIndicator()
     }
+}
+
+/** 모임 화면이 받는 중에 보여 주는 `green400` 원형 로딩 표시. 놓을 자리는 부르는 쪽이 정한다. */
+@Composable
+internal fun CrewLoadingIndicator(
+    modifier: Modifier = Modifier,
+) {
+    CircularProgressIndicator(
+        modifier = modifier.size(24.dp),
+        color = Proov.colors.primary.green400,
+        strokeWidth = 2.dp,
+    )
 }

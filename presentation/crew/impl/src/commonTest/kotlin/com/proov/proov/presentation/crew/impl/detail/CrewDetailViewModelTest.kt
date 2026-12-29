@@ -4,12 +4,16 @@ import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewRole
+import com.proov.proov.domain.promise.cheer.model.CheerException
+import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.presentation.crew.impl.FakeCrewRepository
 import com.proov.proov.presentation.crew.impl.crewDetail
 import com.proov.proov.presentation.crew.impl.crewPromise
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
+import com.proov.proov.presentation.crew.impl.promise.FakeCheerRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -20,7 +24,12 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_cheer_error_already_sent_today
+import proov.presentation.crew.impl.generated.resources.crew_cheer_error_crew_ended
+import proov.presentation.crew.impl.generated.resources.crew_cheer_error_failed
+import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -38,6 +47,8 @@ class CrewDetailViewModelTest {
         )
     }
 
+    private val cheerRepository = FakeCheerRepository()
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -48,9 +59,10 @@ class CrewDetailViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun loadedViewModel() = CrewDetailViewModel(crewId = "G1", crewRepository = repository).apply {
-        loadDetail()
-    }
+    private fun loadedViewModel() =
+        CrewDetailViewModel(crewId = "G1", crewRepository = repository, cheerRepository = cheerRepository).apply {
+            loadDetail()
+        }
 
     @Test
     fun `불러오면 모임 정보와 탭별 공약과 서버 개수를 채운다`() {
@@ -114,7 +126,8 @@ class CrewDetailViewModelTest {
         repository.detail = Result.failure(CrewException.NotFound())
         repository.inviteCode = Result.failure(CrewException.NotFound())
         val effects = mutableListOf<CrewDetailSideEffect>()
-        val viewModel = CrewDetailViewModel(crewId = "G1", crewRepository = repository)
+        val viewModel =
+            CrewDetailViewModel(crewId = "G1", crewRepository = repository, cheerRepository = cheerRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.sideEffect.toList(effects) }
 
         viewModel.loadDetail()
@@ -186,4 +199,173 @@ class CrewDetailViewModelTest {
         assertEquals(4, summary?.verificationCount)
         assertEquals(5, summary?.cheerCount)
     }
+
+    @Test
+    fun `응원을 보내면 바텀시트를 닫고 오늘 응원한 공약으로 바꾸고 스낵바를 띄운다`() = runTest {
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("F1" to CheerType.GREAT_JOB), cheerRepository.sentPromiseCheers)
+        assertFalse(state.isCheerBottomSheetVisible)
+        assertTrue(state.friendPromise("F1").isCheeredToday)
+        assertEquals(CrewDetailSideEffect.ShowCheerSentSnackbar(CrewCheerType.GREAT), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `보내는 중에 다시 누르면 한 번만 보낸다`() {
+        cheerRepository.sendGate = CompletableDeferred()
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+        viewModel.sendCheer()
+
+        assertEquals(1, cheerRepository.sentPromiseCheers.size)
+    }
+
+    @Test
+    fun `오늘 이미 응원했으면 응원한 공약으로 바꾸고 안내한다`() = runTest {
+        cheerRepository.sent = Result.failure(CheerException.AlreadySent())
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isCheerBottomSheetVisible)
+        assertTrue(state.friendPromise("F1").isCheeredToday)
+        assertEquals(
+            CrewDetailSideEffect.ShowToast(Res.string.crew_cheer_error_already_sent_today),
+            viewModel.sideEffect.first(),
+        )
+    }
+
+    @Test
+    fun `응원할 공약이 사라졌으면 안내하고 상세를 다시 불러온다`() = runTest {
+        cheerRepository.sent = Result.failure(CheerException.TargetNotFound())
+        val viewModel = selectedViewModel()
+        repository.friendPromises = Result.success(CrewPromises(listOf(crewPromise("F2")), promiseCount = 1))
+
+        viewModel.sendCheer()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isCheerBottomSheetVisible)
+        assertEquals(listOf("F2"), state.promisesByFilter[CrewDetailPromiseFilter.FRIEND]?.map { it.promiseId })
+        assertEquals(
+            CrewDetailSideEffect.ShowToast(Res.string.crew_promise_error_deleted),
+            viewModel.sideEffect.first()
+        )
+    }
+
+    @Test
+    fun `응원하다 모임 참여자가 아니면 상세를 닫는다`() = runTest {
+        cheerRepository.sent = Result.failure(CheerException.NotMember())
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+
+        assertEquals(CrewDetailSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `종료된 모임이면 바텀시트를 닫고 안내한다`() = runTest {
+        cheerRepository.sent = Result.failure(CheerException.CrewEnded())
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isCheerBottomSheetVisible)
+        assertFalse(state.friendPromise("F1").isCheeredToday)
+        assertEquals(
+            CrewDetailSideEffect.ShowToast(Res.string.crew_cheer_error_crew_ended),
+            viewModel.sideEffect.first()
+        )
+    }
+
+    @Test
+    fun `알 수 없는 실패는 고른 응원을 둔 채 안내하고 오프라인이면 네트워크 문구를 쓴다`() = runTest {
+        cheerRepository.sent = Result.failure(ProovException.Api(500, "INTERNAL_SERVER_ERROR", null))
+        val viewModel = selectedViewModel()
+
+        viewModel.sendCheer()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isCheerBottomSheetVisible)
+        assertEquals(CrewCheerType.GREAT, state.selectedCheerType)
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_cheer_error_failed), viewModel.sideEffect.first())
+
+        cheerRepository.sent = Result.failure(ProovException.NetworkUnavailable())
+        viewModel.sendCheer()
+
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_error_network), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `보내는 중에 다른 공약의 바텀시트를 열면 그 바텀시트는 두고 바로 보낼 수 있다`() {
+        repository.friendPromises = Result.success(
+            CrewPromises(listOf(crewPromise("F1"), crewPromise("F3")), promiseCount = 2),
+        )
+        val gate = CompletableDeferred<Unit>()
+        cheerRepository.sendGate = gate
+        val viewModel = selectedViewModel()
+        viewModel.sendCheer()
+
+        viewModel.dismissCheerBottomSheet()
+        viewModel.openCheerBottomSheet(promiseId = "F3")
+        viewModel.selectCheer(CrewCheerType.FIGHTING)
+        viewModel.sendCheer()
+        gate.complete(Unit)
+
+        assertEquals(
+            listOf("F1" to CheerType.GREAT_JOB, "F3" to CheerType.CHEER_UP),
+            cheerRepository.sentPromiseCheers,
+        )
+        val state = viewModel.uiState.value
+        assertTrue(state.friendPromise("F1").isCheeredToday)
+        assertTrue(state.friendPromise("F3").isCheeredToday)
+        assertFalse(state.isCheerBottomSheetVisible)
+    }
+
+    @Test
+    fun `앞선 응원의 결과는 그새 연 다른 공약의 바텀시트를 닫지 않는다`() {
+        repository.friendPromises = Result.success(
+            CrewPromises(listOf(crewPromise("F1"), crewPromise("F3")), promiseCount = 2),
+        )
+        val gate = CompletableDeferred<Unit>()
+        cheerRepository.sendGate = gate
+        val viewModel = selectedViewModel()
+        viewModel.sendCheer()
+
+        viewModel.dismissCheerBottomSheet()
+        viewModel.openCheerBottomSheet(promiseId = "F3")
+        gate.complete(Unit)
+
+        val state = viewModel.uiState.value
+        assertEquals("F3", state.cheerTargetPromise?.promiseId)
+        assertTrue(state.friendPromise("F1").isCheeredToday)
+    }
+
+    @Test
+    fun `보내는 중에 바텀시트를 닫고 같은 공약을 다시 열어도 한 번만 보낸다`() {
+        cheerRepository.sendGate = CompletableDeferred()
+        val viewModel = selectedViewModel()
+        viewModel.sendCheer()
+
+        viewModel.dismissCheerBottomSheet()
+        viewModel.openCheerBottomSheet(promiseId = "F1")
+        viewModel.selectCheer(CrewCheerType.FIGHTING)
+        viewModel.sendCheer()
+
+        assertEquals(listOf("F1" to CheerType.GREAT_JOB), cheerRepository.sentPromiseCheers)
+    }
+
+    private fun selectedViewModel() = loadedViewModel().apply {
+        openCheerBottomSheet(promiseId = "F1")
+        selectCheer(CrewCheerType.GREAT)
+    }
+
+    private fun CrewDetailUiState.friendPromise(
+        promiseId: String,
+    ) = promisesByFilter.getValue(CrewDetailPromiseFilter.FRIEND).first { it.promiseId == promiseId }
 }

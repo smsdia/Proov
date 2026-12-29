@@ -1,5 +1,8 @@
 package com.proov.proov.presentation.crew.impl.promise
 
+import com.proov.proov.domain.promise.cheer.model.CheerType
+import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
+import com.proov.proov.domain.promise.cheer.repository.CheerRepository
 import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseDeletionPreview
 import com.proov.proov.domain.promise.model.PromiseSettings
@@ -144,4 +147,44 @@ internal class FakeVerificationRepository : VerificationRepository {
         size: Int,
         recordSize: Int,
     ): Result<CursorPage<PromiseVerificationGroup>> = myVerifications(cursor)
+}
+
+/** 함수마다 돌려줄 결과를 바꿔 끼우는 [CheerRepository]. 보낸 응원을 기록한다. */
+internal class FakeCheerRepository : CheerRepository {
+    var sent: Result<Unit> = Result.success(Unit)
+    var received: Result<List<ReceivedCheer>> = Result.success(emptyList())
+
+    /** 값이 있으면 응원 보내기가 이 신호를 받을 때까지 멈춘다. 보내는 중 상태를 시험할 때 쓴다. */
+    var sendGate: CompletableDeferred<Unit>? = null
+
+    /** 값이 있으면 받은 응원 조회가 이 신호를 받을 때까지 멈춘다. 받는 중 상태를 시험할 때 쓴다. */
+    var receivedGate: CompletableDeferred<Unit>? = null
+
+    val sentPromiseCheers = mutableListOf<Pair<String, CheerType>>()
+    val sentVerificationCheers = mutableListOf<Pair<String, CheerType>>()
+
+    override suspend fun sendPromiseCheer(
+        promiseId: String,
+        type: CheerType,
+    ): Result<Unit> {
+        sentPromiseCheers += promiseId to type
+        sendGate?.await()
+        return sent
+    }
+
+    override suspend fun sendVerificationCheer(
+        verificationId: String,
+        type: CheerType,
+    ): Result<Unit> {
+        sentVerificationCheers += verificationId to type
+        sendGate?.await()
+        return sent
+    }
+
+    override suspend fun getReceivedCheers(
+        promiseId: String,
+    ): Result<List<ReceivedCheer>> {
+        receivedGate?.await()
+        return received
+    }
 }

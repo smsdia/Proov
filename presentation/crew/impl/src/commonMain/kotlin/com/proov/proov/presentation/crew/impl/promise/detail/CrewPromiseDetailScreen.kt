@@ -20,7 +20,6 @@ import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
-import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailDeleteBottomSheet
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoCard
 import com.proov.proov.presentation.crew.impl.promise.detail.component.CrewPromiseDetailInfoMoreBottomSheet
@@ -33,8 +32,8 @@ import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDe
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailMoreMenu
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailTab
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import kotlinx.collections.immutable.toImmutableMap
 import org.jetbrains.compose.resources.getString
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_not_member
@@ -59,6 +58,7 @@ internal fun CrewPromiseDetailRoute(
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         viewModel.loadVerifications()
+        viewModel.loadCheers()
     }
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
@@ -160,9 +160,10 @@ private fun CrewPromiseDetailScreen(
 
             CrewPromiseDetailTab.CHEER -> CrewPromiseDetailInfoTabCheerContent(
                 cheers = uiState.cheers,
-                // 비어 있으면 인증 내역 탭처럼 남은 영역의 가운데에 빈 상태를 보인다
+                isLoading = uiState.isLoadingCheers,
+                // 받는 중이거나 비어 있으면 인증 내역 탭처럼 남은 영역의 가운데에 보인다
                 modifier = (
-                    if (uiState.cheerTotalCount == 0) {
+                    if (uiState.cheers.isEmpty()) {
                         Modifier.weight(1f)
                     } else {
                         Modifier.verticalScroll(rememberScrollState())
@@ -214,7 +215,7 @@ private fun CrewPromiseDetailScreenPreview() {
                 isMine = true,
                 info = CrewPromiseDetailInfoUiModel.fake(),
                 verifications = CrewPromiseDetailVerificationUiModel.fakes(),
-                cheers = CrewCheerType.entries.associateWith { 3 }.toImmutableMap(),
+                cheers = CrewReceivedCheerUiModel.fakes(),
             ),
             onAction = {},
         )
