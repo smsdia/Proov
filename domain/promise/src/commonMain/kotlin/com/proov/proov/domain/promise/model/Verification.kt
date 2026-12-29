@@ -1,10 +1,8 @@
 package com.proov.proov.domain.promise.model
 
+import com.proov.proov.domain.promise.cheer.model.CheerType
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
-
-/** 인증에 보낼 수 있는 응원 종류. */
-enum class CheerType { GREAT_JOB, CONGRATULATIONS, KEEP_GOING, CHEER_UP }
 
 /**
  * 방금 등록한 인증.
