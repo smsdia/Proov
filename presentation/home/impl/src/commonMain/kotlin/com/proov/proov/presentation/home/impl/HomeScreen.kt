@@ -19,47 +19,87 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.navigation.LocalBottomBarInset
+import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
+import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.home.impl.component.HomeTopbar
-import com.proov.proov.presentation.home.impl.component.calendar.HomeCalendarHeader
-import com.proov.proov.presentation.home.impl.component.calendar.HomeCalendarWeek
-import com.proov.proov.presentation.home.impl.component.crew.homeCrewSection
+import com.proov.proov.presentation.home.impl.component.calendar.HomeCalendar
+import com.proov.proov.presentation.home.impl.component.promise.homePromiseSection
 import com.proov.proov.presentation.home.impl.component.promiseinfo.HomeUserPromiseInfoCard
 import com.proov.proov.presentation.home.impl.component.tutorial.HomeTutorialCard
-import com.proov.proov.presentation.home.impl.model.calendar.HomeCalendarUiModel
-import com.proov.proov.presentation.home.impl.model.crew.HomeCrewFilter
-import com.proov.proov.presentation.home.impl.model.crew.HomeCrewUiModel
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseFilter
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseUiModel
 import com.proov.proov.presentation.home.impl.model.promiseinfo.HomeUserPromiseInfoUiModel
 import com.proov.proov.presentation.home.impl.model.promiseinfo.PromiseType
+import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialAction
 import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialStep
 import com.proov.proov.presentation.home.impl.model.tutorial.HomeTutorialUiModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.getString
+import proov.presentation.home.impl.generated.resources.Res
+import proov.presentation.home.impl.generated.resources.home_load_retry
 
 private val HorizontalPadding = 20.dp
 
+/**
+ * 홈 탭. 화면이 보일 때마다 전체를 다시 불러온다.
+ *
+ * @param navigateToCrewCreate 모임 만들기로 간다. 인자가 `true`이면 초대 코드 입력 다이얼로그로 시작한다
+ */
 @Composable
 internal fun HomeRoute(
-    onNotificationClick: () -> Unit,
+    navigateToNotification: () -> Unit,
+    navigateToCrewDetail: (crewId: String) -> Unit,
+    navigateToCrewCreate: (startWithInviteCode: Boolean) -> Unit,
+    navigateToPromiseCreate: () -> Unit,
+    navigateToCrewTab: () -> Unit,
     viewModel: HomeViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.load()
+    }
+
+    viewModel.sideEffect.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is HomeSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            is HomeSideEffect.ShowRetrySnackbar -> globalUiEventTrigger.showSnackbar(
+                SnackbarState.Error(
+                    message = getString(sideEffect.message),
+                    actionLabel = getString(Res.string.home_load_retry),
+                    onAction = viewModel::load,
+                ),
+            )
+        }
+    }
 
     HomeScreen(
         uiState = uiState,
         bottomBarInset = LocalBottomBarInset.current,
         onAction = { action ->
             when (action) {
-                HomeAction.NotificationClick -> onNotificationClick()
-                // TODO: 주 선택 UI 확정 후 연결
-                HomeAction.WeekClick -> Unit
-                is HomeAction.CrewFilterSelect -> viewModel.selectCrewFilter(action.filter)
-                is HomeAction.TutorialActionClick -> viewModel.onClickTutorialAction(action.action)
-                // TODO: 공약 생성 화면 연결
-                HomeAction.CreatePledgeClick -> Unit
+                HomeAction.NotificationClick -> navigateToNotification()
+                is HomeAction.CalendarHeaderClick -> viewModel.toggleCalendarMode(action.visibleMonday)
+                is HomeAction.CalendarRangeShow -> viewModel.showCalendarRange(action.range)
+                is HomeAction.PromiseFilterSelect -> viewModel.selectPromiseFilter(action.filter)
+                is HomeAction.PromiseClick -> navigateToCrewDetail(action.crewId)
+                is HomeAction.TutorialActionClick -> when (action.action) {
+                    HomeTutorialAction.CREATE_CREW -> navigateToCrewCreate(false)
+                    HomeTutorialAction.ENTER_INVITE_CODE -> navigateToCrewCreate(true)
+                    HomeTutorialAction.CREATE_PLEDGE -> navigateToPromiseCreate()
+                    HomeTutorialAction.VERIFY -> navigateToCrewTab()
+                }
+                HomeAction.CreatePledgeClick -> navigateToPromiseCreate()
             }
         },
     )
@@ -94,7 +134,8 @@ private fun HomeScreen(
                 PromiseType.entries.forEach { type ->
                     HomeUserPromiseInfoCard(
                         promiseType = type,
-                        userPromiseInfoUiModel = HomeUserPromiseInfoUiModel(),
+                        today = uiState.today,
+                        userPromiseInfoUiModel = uiState.promiseInfo,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -116,15 +157,14 @@ private fun HomeScreen(
         ) {
             item(key = "calendar") {
                 Column {
-                    HomeCalendarHeader(
-                        month = uiState.calendar.month,
-                        weekOfMonth = uiState.calendar.weekOfMonth,
-                        onClickWeek = { onAction(HomeAction.WeekClick) },
+                    HomeCalendar(
+                        today = uiState.today,
+                        mode = uiState.calendarMode,
+                        expandedMonth = uiState.expandedMonth,
+                        rates = uiState.achievementRates,
+                        onClickHeader = { onAction(HomeAction.CalendarHeaderClick(it)) },
+                        onShowRange = { onAction(HomeAction.CalendarRangeShow(it)) },
                     )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    HomeCalendarWeek(days = uiState.calendar.days)
 
                     Spacer(modifier = Modifier.height(14.dp))
                 }
@@ -138,12 +178,13 @@ private fun HomeScreen(
                     )
                 }
             } else {
-                homeCrewSection(
-                    selectedFilter = uiState.selectedCrewFilter,
-                    counts = uiState.crewCounts,
-                    listType = uiState.crewListType,
-                    crews = uiState.crews,
-                    onSelectFilter = { onAction(HomeAction.CrewFilterSelect(it)) },
+                homePromiseSection(
+                    selectedFilter = uiState.selectedPromiseFilter,
+                    counts = uiState.promiseCounts,
+                    listType = uiState.promiseListType,
+                    promises = uiState.promises,
+                    onSelectFilter = { onAction(HomeAction.PromiseFilterSelect(it)) },
+                    onClickPromise = { onAction(HomeAction.PromiseClick(it.crewId)) },
                     onClickCreatePledge = { onAction(HomeAction.CreatePledgeClick) },
                 )
             }
@@ -151,19 +192,30 @@ private fun HomeScreen(
     }
 }
 
+private val PreviewToday = LocalDate(2026, 12, 3)
+
 @Composable
 @Preview(showBackground = true)
 private fun HomeScreenPreview() {
     ProovTheme {
         HomeScreen(
             uiState = HomeUiState(
-                calendar = HomeCalendarUiModel.from(LocalDate(2026, 12, 3)),
-                crewCounts = persistentMapOf(
-                    HomeCrewFilter.ALL to 2,
-                    HomeCrewFilter.BEFORE_VERIFICATION to 1,
-                    HomeCrewFilter.COMPLETED to 1,
+                today = PreviewToday,
+                promiseInfo = HomeUserPromiseInfoUiModel(
+                    weeklyAchievementRate = 43,
+                    todayVerifiedPromiseCount = 1,
                 ),
-                crews = HomeCrewUiModel.fakes(),
+                achievementRates = persistentMapOf(LocalDate(2026, 11, 30) to 100, LocalDate(2026, 12, 1) to 50),
+                promiseCounts = persistentMapOf(
+                    HomePromiseFilter.ALL to 2,
+                    HomePromiseFilter.BEFORE_VERIFICATION to 1,
+                    HomePromiseFilter.COMPLETED to 1,
+                ),
+                allPromises = persistentListOf(
+                    HomePromiseUiModel("1", "책 읽기", "1", "매일 한 걸음", isCompleted = false),
+                    HomePromiseUiModel("2", "아침 러닝", "2", "매일 6시 기상", isCompleted = true),
+                ),
+                isOnboardingLoaded = true,
             ),
             onAction = {},
         )
@@ -175,10 +227,7 @@ private fun HomeScreenPreview() {
 private fun HomeScreenLoadingPreview() {
     ProovTheme {
         HomeScreen(
-            uiState = HomeUiState(
-                calendar = HomeCalendarUiModel.from(LocalDate(2026, 12, 3)),
-                isCrewLoading = true,
-            ),
+            uiState = HomeUiState(today = PreviewToday),
             onAction = {},
         )
     }
@@ -190,7 +239,8 @@ private fun HomeScreenTutorialPreview() {
     ProovTheme {
         HomeScreen(
             uiState = HomeUiState(
-                calendar = HomeCalendarUiModel.from(LocalDate(2026, 12, 3)),
+                today = PreviewToday,
+                isOnboardingLoaded = true,
                 tutorials = HomeTutorialUiModel.listFrom(HomeTutorialStep.CREATE_PLEDGE),
             ),
             onAction = {},
@@ -204,7 +254,9 @@ private fun HomeScreenEmptyPreview() {
     ProovTheme {
         HomeScreen(
             uiState = HomeUiState(
-                calendar = HomeCalendarUiModel.from(LocalDate(2026, 12, 3)),
+                today = PreviewToday,
+                allPromises = persistentListOf(),
+                isOnboardingLoaded = true,
             ),
             onAction = {},
         )

@@ -54,6 +54,8 @@ include(
     ":data:crew",
     ":domain:promise",
     ":data:promise",
+    ":domain:home",
+    ":data:home",
 )
 include(
     ":presentation:home:api",

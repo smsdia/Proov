@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.home.impl.component.crew
+package com.proov.proov.presentation.home.impl.component.promise
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,16 +24,17 @@ import com.proov.proov.core.designsystem.theme.ProovTheme
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.presentation.home.impl.generated.resources.Res
-import proov.presentation.home.impl.generated.resources.home_crew_empty_action
-import proov.presentation.home.impl.generated.resources.home_crew_empty_description
-import proov.presentation.home.impl.generated.resources.home_crew_empty_title
+import proov.presentation.home.impl.generated.resources.home_promise_empty_action
+import proov.presentation.home.impl.generated.resources.home_promise_empty_description
+import proov.presentation.home.impl.generated.resources.home_promise_empty_title
 import proov.presentation.home.impl.generated.resources.ic_empty
 
 private val IconSize = 44.dp
 private val IconShape = RoundedCornerShape(12.dp)
 
+/** 오늘 공약이 하나도 없을 때의 빈 상태. 버튼을 누르면 [onClickCreatePledge]로 공약 만들기에 간다. */
 @Composable
-internal fun HomeCrewEmpty(
+internal fun HomePromiseEmpty(
     onClickCreatePledge: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +59,7 @@ internal fun HomeCrewEmpty(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = stringResource(Res.string.home_crew_empty_title),
+            text = stringResource(Res.string.home_promise_empty_title),
             style = Proov.typography.title.t18,
             color = Proov.colors.neutral.n900,
         )
@@ -66,7 +67,7 @@ internal fun HomeCrewEmpty(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = stringResource(Res.string.home_crew_empty_description),
+            text = stringResource(Res.string.home_promise_empty_description),
             style = Proov.typography.body.b14,
             color = Proov.colors.neutral.n400,
         )
@@ -74,7 +75,7 @@ internal fun HomeCrewEmpty(
         Spacer(modifier = Modifier.height(20.dp))
 
         ProovButton(
-            text = stringResource(Res.string.home_crew_empty_action),
+            text = stringResource(Res.string.home_promise_empty_action),
             onClick = onClickCreatePledge,
             size = ProovButtonSize.Large,
         )
@@ -83,8 +84,8 @@ internal fun HomeCrewEmpty(
 
 @Preview(showBackground = true)
 @Composable
-private fun HomeCrewEmptyPreview() {
+private fun HomePromiseEmptyPreview() {
     ProovTheme {
-        HomeCrewEmpty(onClickCreatePledge = {})
+        HomePromiseEmpty(onClickCreatePledge = {})
     }
 }

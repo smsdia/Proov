@@ -1,41 +1,52 @@
 package com.proov.proov.presentation.home.impl
 
-import com.proov.proov.presentation.home.impl.model.calendar.HomeCalendarUiModel
-import com.proov.proov.presentation.home.impl.model.crew.HomeCrewListType
-import com.proov.proov.presentation.home.impl.model.crew.HomeCrewUiModel
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseFilter
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseListType
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseUiModel
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class HomeUiStateTest {
-    private val calendar = HomeCalendarUiModel.from(LocalDate(2026, 12, 3))
+    private val promise = HomePromiseUiModel("P1", "책 읽기", "G1", "매일 한 걸음", isCompleted = false)
 
     @Test
-    fun `로딩 중이면 공약이 있어도 로딩 상태이다`() {
-        val state = HomeUiState(
-            calendar = calendar,
-            crews = persistentListOf(HomeCrewUiModel(crewId = "1")),
-            isCrewLoading = true,
-        )
+    fun `온보딩을 정하기 전에는 공약이 있어도 로딩 상태이다`() {
+        val state = HomeUiState(today = serverToday, allPromises = persistentListOf(promise))
 
-        assertEquals(HomeCrewListType.LOADING, state.crewListType)
+        assertEquals(HomePromiseListType.LOADING, state.promiseListType)
     }
 
     @Test
-    fun `로딩이 끝났고 공약이 없으면 빈 상태이다`() {
-        val state = HomeUiState(calendar = calendar)
+    fun `공약을 불러오기 전에는 로딩 상태이다`() {
+        val state = HomeUiState(today = serverToday, isOnboardingLoaded = true)
 
-        assertEquals(HomeCrewListType.EMPTY, state.crewListType)
+        assertEquals(HomePromiseListType.LOADING, state.promiseListType)
     }
 
     @Test
-    fun `로딩이 끝났고 공약이 있으면 목록 상태이다`() {
+    fun `불러왔고 공약이 없으면 빈 상태이다`() {
+        val state = HomeUiState(today = serverToday, allPromises = persistentListOf(), isOnboardingLoaded = true)
+
+        assertEquals(HomePromiseListType.EMPTY, state.promiseListType)
+    }
+
+    @Test
+    fun `공약은 있지만 고른 탭이 비었으면 탭이 빈 상태이다`() {
         val state = HomeUiState(
-            calendar = calendar,
-            crews = persistentListOf(HomeCrewUiModel(crewId = "1")),
+            today = serverToday,
+            selectedPromiseFilter = HomePromiseFilter.COMPLETED,
+            allPromises = persistentListOf(promise),
+            isOnboardingLoaded = true,
         )
 
-        assertEquals(HomeCrewListType.CONTENT, state.crewListType)
+        assertEquals(HomePromiseListType.FILTER_EMPTY, state.promiseListType)
+    }
+
+    @Test
+    fun `불러왔고 공약이 있으면 목록 상태이다`() {
+        val state = HomeUiState(today = serverToday, allPromises = persistentListOf(promise), isOnboardingLoaded = true)
+
+        assertEquals(HomePromiseListType.CONTENT, state.promiseListType)
     }
 }

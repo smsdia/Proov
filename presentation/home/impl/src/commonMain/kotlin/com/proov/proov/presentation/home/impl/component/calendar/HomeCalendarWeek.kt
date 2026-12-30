@@ -16,10 +16,12 @@ import org.jetbrains.compose.resources.stringArrayResource
 import proov.presentation.home.impl.generated.resources.Res
 import proov.presentation.home.impl.generated.resources.home_day_of_week
 
+/** 월요일부터 일요일까지 한 줄. 월 캘린더의 둘째 줄부터는 [showWeekday]를 끄고 요일을 생략한다. */
 @Composable
 internal fun HomeCalendarWeek(
     days: ImmutableList<HomeCalendarDayUiModel>,
     modifier: Modifier = Modifier,
+    showWeekday: Boolean = true,
 ) {
     val weekdays = stringArrayResource(Res.array.home_day_of_week)
 
@@ -31,9 +33,10 @@ internal fun HomeCalendarWeek(
         days.forEachIndexed { index, day ->
             HomeCalendarItem(
                 isSelected = day.isToday,
-                weekday = weekdays[index],
+                weekday = weekdays[index].takeIf { showWeekday },
                 date = day.dayOfMonth.toString(),
                 level = day.level,
+                isDimmed = !day.isInMonth,
             )
         }
     }

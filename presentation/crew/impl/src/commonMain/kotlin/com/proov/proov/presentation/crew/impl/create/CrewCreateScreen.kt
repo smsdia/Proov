@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +20,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -69,6 +74,7 @@ import proov.core.designsystem.generated.resources.Res as DesignRes
 @Composable
 internal fun CrewCreateRoute(
     isOnboarding: Boolean,
+    startWithInviteCode: Boolean,
     navigateUp: () -> Unit,
     navigateToHome: () -> Unit,
     navigateToCrewDetail: (String) -> Unit,
@@ -87,6 +93,18 @@ internal fun CrewCreateRoute(
         }
     }
 
+    // 초대 코드 진입에서 생성 폼을 고른 여부
+    var hasChosenCreate by rememberSaveable { mutableStateOf(false) }
+    // 첫 진입과 프로세스 복원 시 다이얼로그 열기
+    if (startWithInviteCode && !hasChosenCreate) {
+        LaunchedEffect(Unit) {
+            val state = viewModel.uiState.value
+            if (!state.isInviteCodeDialogVisible && state.invitePreview == null) viewModel.showInviteCodeDialog()
+        }
+    }
+    val exitsOnInviteClose = startWithInviteCode && !hasChosenCreate
+    val closeInvitePreview = if (exitsOnInviteClose) navigateUp else viewModel::closeInvitePreview
+
     // 생성 폼과 미리보기 모두에서 열리므로 화면 분기 밖에 둔다
     if (uiState.isInviteCodeDialogVisible) {
         CrewInviteCodeDialog(
@@ -94,7 +112,10 @@ internal fun CrewCreateRoute(
             isError = uiState.isInviteCodeError,
             isConfirmEnabled = uiState.isInviteCodeConfirmEnabled,
             onConfirm = viewModel::openInvitePreview,
-            onDismissRequest = viewModel::dismissInviteCodeDialog,
+            onDismissRequest = {
+                viewModel.dismissInviteCodeDialog()
+                if (exitsOnInviteClose && invitePreview == null) navigateUp()
+            },
         )
     }
 
@@ -102,7 +123,7 @@ internal fun CrewCreateRoute(
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         isBackEnabled = createdCrew != null || invitePreview != null,
-        onBackCompleted = if (createdCrew != null) navigateToHome else viewModel::closeInvitePreview,
+        onBackCompleted = if (createdCrew != null) navigateToHome else closeInvitePreview,
     )
 
     if (createdCrew != null) {
@@ -118,14 +139,27 @@ internal fun CrewCreateRoute(
     if (invitePreview != null) {
         CrewInvitePreviewScreen(
             preview = invitePreview,
-            onClickBack = viewModel::closeInvitePreview,
+            onClickBack = closeInvitePreview,
             onClickInviteCode = viewModel::showInviteCodeDialog,
             onClickEnter = viewModel::joinInvitedCrew,
-            onClickCreate = viewModel::closeInvitePreview,
+            onClickCreate = {
+                hasChosenCreate = true
+                viewModel.closeInvitePreview()
+            },
         )
         if (uiState.isJoiningCrew) {
             CrewJoinLoadingDialog()
         }
+        return
+    }
+
+    // 초대 코드 진입의 다이얼로그 배경
+    if (exitsOnInviteClose) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Proov.colors.neutral.n70),
+        )
         return
     }
 

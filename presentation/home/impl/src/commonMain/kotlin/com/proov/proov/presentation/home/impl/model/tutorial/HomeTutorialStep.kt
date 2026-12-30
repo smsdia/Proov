@@ -1,5 +1,6 @@
 package com.proov.proov.presentation.home.impl.model.tutorial
 
+import com.proov.proov.domain.home.model.OnboardingStep
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
@@ -44,8 +45,11 @@ internal enum class HomeTutorialStep(
         description = Res.string.home_tutorial_first_verification_description,
         actions = persistentListOf(HomeTutorialAction.VERIFY),
     ),
-    ;
+}
 
-    /** 다음 단계. 마지막 단계이면 null이다. */
-    fun next(): HomeTutorialStep? = entries.getOrNull(ordinal + 1)
+/** 서버가 이어서 안내하라는 온보딩 단계에 해당하는 튜토리얼 단계. */
+internal fun OnboardingStep.toTutorialStep(): HomeTutorialStep = when (this) {
+    OnboardingStep.JOIN_OR_CREATE_CREW -> HomeTutorialStep.CREATE_CREW
+    OnboardingStep.CREATE_FIRST_PROMISE -> HomeTutorialStep.CREATE_PLEDGE
+    OnboardingStep.MAKE_FIRST_VERIFICATION -> HomeTutorialStep.FIRST_VERIFICATION
 }
