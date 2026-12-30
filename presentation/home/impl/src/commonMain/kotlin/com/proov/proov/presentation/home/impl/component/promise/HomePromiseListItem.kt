@@ -1,6 +1,7 @@
-package com.proov.proov.presentation.home.impl.component.crew
+package com.proov.proov.presentation.home.impl.component.promise
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,22 +16,25 @@ import androidx.compose.ui.unit.dp
 import com.proov.proov.core.common.extension.bottomBorder
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
-import com.proov.proov.presentation.home.impl.model.crew.HomeCrewUiModel
+import com.proov.proov.presentation.home.impl.model.promise.HomePromiseUiModel
 import org.jetbrains.compose.resources.vectorResource
 import proov.presentation.home.impl.generated.resources.Res
 import proov.presentation.home.impl.generated.resources.img_state_active
 import proov.presentation.home.impl.generated.resources.img_state_default
 
+/** 오늘 공약 한 줄. 제목과 모임 이름, 오늘 완료 여부 그림을 보여 주고 누르면 [onClick]을 부른다. */
 @Composable
-internal fun HomeCrewListItem(
-    homeCrewUiModel: HomeCrewUiModel,
+internal fun HomePromiseListItem(
+    promise: HomePromiseUiModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val stateImage = if (homeCrewUiModel.isCompleted) Res.drawable.img_state_active else Res.drawable.img_state_default
+    val stateImage = if (promise.isCompleted) Res.drawable.img_state_active else Res.drawable.img_state_default
 
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 12.dp)
             .bottomBorder(
                 color = Proov.colors.neutral.n200
@@ -43,13 +47,13 @@ internal fun HomeCrewListItem(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = homeCrewUiModel.title,
+                text = promise.title,
                 style = Proov.typography.label.l16,
                 color = Proov.colors.neutral.n900,
             )
 
             Text(
-                text = homeCrewUiModel.subtitle,
+                text = promise.crewName,
                 style = Proov.typography.body.b14,
                 color = Proov.colors.neutral.n500,
             )
@@ -66,22 +70,29 @@ internal fun HomeCrewListItem(
 
 @Preview(showBackground = true)
 @Composable
-private fun HomeCrewListItemPreview() {
+private fun HomePromiseListItemPreview() {
     ProovTheme {
         Column {
-            HomeCrewListItem(
-                homeCrewUiModel = HomeCrewUiModel(
-                    title = "푸루루루부",
-                    subtitle = "개발하는 방"
-                )
+            HomePromiseListItem(
+                promise = HomePromiseUiModel(
+                    promiseId = "1",
+                    title = "책 읽기",
+                    crewId = "1",
+                    crewName = "매일 한 걸음",
+                    isCompleted = false,
+                ),
+                onClick = {},
             )
 
-            HomeCrewListItem(
-                homeCrewUiModel = HomeCrewUiModel(
-                    title = "푸루루루부",
-                    subtitle = "개발하는 방",
-                    isCompleted = true
-                )
+            HomePromiseListItem(
+                promise = HomePromiseUiModel(
+                    promiseId = "2",
+                    title = "아침 러닝",
+                    crewId = "2",
+                    crewName = "매일 6시 기상",
+                    isCompleted = true,
+                ),
+                onClick = {},
             )
         }
     }

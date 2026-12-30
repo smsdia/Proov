@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.theme.Proov
@@ -30,16 +31,16 @@ private const val SHIMMER_DURATION_MILLIS = 1200
 
 /**
  * 스켈레톤 로딩용 반짝임 배경. 적용한 요소의 영역 전체를 칠하므로 `clip(shape)` 뒤에 붙여 모양을 정한다.
- * [enabled]가 false이면 아무것도 그리지 않는다.
+ * [enabled]가 false이면 아무것도 그리지 않는다. 어두운 배경 위에서는 [baseColor]와 [highlightColor]를 배경에 맞춰 넘긴다.
  */
 @Composable
 fun Modifier.proovShimmer(
     enabled: Boolean = true,
+    baseColor: Color = Proov.colors.neutral.n200,
+    highlightColor: Color = Proov.colors.neutral.n100,
 ): Modifier {
     if (!enabled) return this
 
-    val baseColor = Proov.colors.neutral.n200
-    val highlightColor = Proov.colors.neutral.n100
     val progress by rememberInfiniteTransition(label = "proovShimmer").animateFloat(
         initialValue = 0f,
         targetValue = 1f,

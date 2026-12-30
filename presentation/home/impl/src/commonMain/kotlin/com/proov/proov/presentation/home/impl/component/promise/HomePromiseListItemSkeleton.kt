@@ -1,4 +1,4 @@
-package com.proov.proov.presentation.home.impl.component.crew
+package com.proov.proov.presentation.home.impl.component.promise
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +29,9 @@ private const val TITLE_BAR_WIDTH_FRACTION = 0.48f
 private const val SUBTITLE_BAR_WIDTH_FRACTION = 0.32f
 private val BarShape = RoundedCornerShape(4.dp)
 
-/** [HomeCrewListItem]이 로딩 중일 때 같은 높이와 구분선으로 자리를 잡는 스켈레톤. */
+/** [HomePromiseListItem]이 로딩 중일 때 같은 높이와 구분선으로 자리를 잡는 스켈레톤. */
 @Composable
-internal fun HomeCrewListItemSkeleton(
+internal fun HomePromiseListItemSkeleton(
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -95,11 +95,11 @@ private fun SkeletonTextBar(
 
 @Preview(showBackground = true)
 @Composable
-private fun HomeCrewListItemSkeletonPreview() {
+private fun HomePromiseListItemSkeletonPreview() {
     ProovTheme {
         Column {
-            HomeCrewListItemSkeleton()
-            HomeCrewListItemSkeleton()
+            HomePromiseListItemSkeleton()
+            HomePromiseListItemSkeleton()
         }
     }
 }
