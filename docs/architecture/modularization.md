@@ -9,8 +9,8 @@ app/        androidApp, iosApp, shared
 core/       common, crypto, designsystem, localstorage, model, navigation, network, trigger
 presentation/<feature>/   api, impl   (home, crew, mypage, notification, splash)
 presentation/auth/<feature>/   api, impl   (login, signup; `auth` is only a folder, not a module)
-domain/<feature>          (auth, crew, promise; others are created with the first feature that needs them)
-data/<feature>            (auth, crew, promise; others are created with the first feature that needs them)
+domain/<feature>          (auth, crew, promise, home; others are created with the first feature that needs them)
+data/<feature>            (auth, crew, promise, home; others are created with the first feature that needs them)
 ```
 
 `core:*` holds modules that more than one feature uses. `domain` and `data` are top-level groups, not part of `core`, so a path pattern (`:domain:*`, `:data:*`) is enough to enforce rules.
@@ -38,6 +38,8 @@ data/<feature>            (auth, crew, promise; others are created with the firs
 | `data:crew` | Crew implementations. `GroupService` (`@AuthHttpClient`; the server calls a crew a group, and that name stays inside the DTOs and the Service) and a stateless `CrewRepositoryImpl` with `CrewExceptionMapper` |
 | `domain:promise` | Promise and verification business types: `PromiseRepository` (create, update, deletion preview, delete), `VerificationRepository` (register, a promise's verifications, detail, my verifications grouped by promise), the models (`PromiseSettings`, `SavedPromise`, `PromiseDeletionPreview`, `VerificationMethod`, `RegisteredVerification`, `VerificationRecord`, `VerificationDetail`, `PromiseVerificationGroup`, `CursorPage`), and `PromiseException` (`data:promise` maps server codes to it). Verification lives here, not in its own module, because its endpoints sit under a promise and a later use case combines both repositories. The `cheer` package holds `CheerRepository` (send to a promise, send to a verification, received cheers), `CheerType`, `ReceivedCheer`, and `CheerException`. Cheer is a separate server domain that refers to promises and verifications only by id, so the `cheer` package never imports promise or verification code; promise read models may use `CheerType`. It stays in this module because splitting it would force `CheerType` into `core:model` (`domain:*` modules never depend on each other); move the package to its own module if it grows. Depends on `core:model` and `kotlinx-datetime` (calendar dates are `LocalDate`) |
 | `data:promise` | Promise and verification implementations. One `PromiseService` (`@AuthHttpClient`) for both, stateless `PromiseRepositoryImpl` and `VerificationRepositoryImpl`, and `PromiseExceptionMapper`. The `cheer` package has its own `CheerService`, `CheerRepositoryImpl`, and `CheerExceptionMapper` under the same rule as `domain:promise` |
+| `domain:home` | Home screen read models: `HomeRepository` (onboarding step, today's promises, today's verification, daily achievements and average achievement for a date range of up to 31 days), `OnboardingStep`, `TodayPromises`, `TodayPromise`, `TodayVerification`, `DailyAchievement`. These are read models for the home tab only and refer to crews and promises by id. There is no `HomeException`: no home screen reacts to a specific server code. Depends on `core:model` and `kotlinx-datetime` |
+| `data:home` | Home implementations. `HomeService` (`@AuthHttpClient`) and a stateless `HomeRepositoryImpl`. The server's group naming (`groupId`, `JOIN_OR_CREATE_GROUP`) stays inside the DTOs |
 
 `core:network` depends on `core:model` (api, for `ProovException`) and `core:crypto` (for `TokenManager`). `core:network`, `core:crypto`, and `core:localstorage` are infrastructure: they set things up and do not fetch feature data. Only `data:*` and `app:shared` may depend on them.
 
