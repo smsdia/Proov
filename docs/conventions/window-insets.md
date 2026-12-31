@@ -1,6 +1,6 @@
 # Window insets
 
-Principles that hold on Android and iOS. The app is always edge-to-edge (`enableEdgeToEdge()` on Android).
+Principles that hold on Android and iOS. The app is always edge-to-edge (`enableEdgeToEdge()` on Android). `MainActivity` declares `android:windowSoftInputMode="adjustResize"`: without it Android pans the whole window up when the keyboard opens, and `imePadding()` then lifts a bottom button a second time (a large gap above the keyboard and the top bar pushed under the status bar).
 
 ## Principles
 
