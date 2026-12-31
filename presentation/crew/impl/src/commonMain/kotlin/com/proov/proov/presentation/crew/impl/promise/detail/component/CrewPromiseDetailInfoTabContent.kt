@@ -1,5 +1,6 @@
 package com.proov.proov.presentation.crew.impl.promise.detail.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,6 +56,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import proov.core.designsystem.generated.resources.img_mascot_image_picker
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_frequency_label
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_period_days
@@ -68,6 +70,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_detail_stat
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_date
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_empty_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_nickname_me
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 private const val LOADING_FOOTER_KEY = "loading"
 
@@ -266,9 +269,9 @@ private fun CrewPromiseDetailInfoTabVerificationItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // TODO: 서버가 프로필 사진을 내려주면 작성자 사진으로 교체
-            AsyncImage(
-                model = null,
+            // TODO: 서버가 프로필 사진을 내려주면 작성자 사진으로 교체하고, 사진이 없을 때만 기본 마스코트를 보여 준다
+            Image(
+                imageVector = vectorResource(DesignRes.drawable.img_mascot_image_picker),
                 contentDescription = null,
                 modifier = Modifier
                     .size(22.dp)
