@@ -45,6 +45,7 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
@@ -124,26 +125,30 @@ internal fun SignupRoute(
         }
     }
 
-    SignupScreen(
-        uiState = uiState,
-        isPermissionDialogVisible = isPermissionDialogVisible,
-        onAction = { action ->
-            when (action) {
-                SignupAction.BackClick -> navigateUp()
-                SignupAction.NextClick -> viewModel.submit()
-                is SignupAction.ImageSourceSelect -> when (action.source) {
-                    SignupProfileImageSource.GALLERY -> imagePicker.launch()
-                    SignupProfileImageSource.CAMERA -> cameraCapturer.launch()
-                    SignupProfileImageSource.DEFAULT -> viewModel.clearImage()
+    Box(modifier = Modifier.fillMaxSize()) {
+        SignupScreen(
+            uiState = uiState,
+            isPermissionDialogVisible = isPermissionDialogVisible,
+            onAction = { action ->
+                when (action) {
+                    SignupAction.BackClick -> navigateUp()
+                    SignupAction.NextClick -> viewModel.submit()
+                    is SignupAction.ImageSourceSelect -> when (action.source) {
+                        SignupProfileImageSource.GALLERY -> imagePicker.launch()
+                        SignupProfileImageSource.CAMERA -> cameraCapturer.launch()
+                        SignupProfileImageSource.DEFAULT -> viewModel.clearImage()
+                    }
+                    SignupAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
+                    SignupAction.PermissionSettingsClick -> {
+                        isPermissionDialogVisible = false
+                        appSettingsOpener.open()
+                    }
                 }
-                SignupAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
-                SignupAction.PermissionSettingsClick -> {
-                    isPermissionDialogVisible = false
-                    appSettingsOpener.open()
-                }
-            }
-        },
-    )
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isSubmitting)
+    }
 }
 
 @Composable

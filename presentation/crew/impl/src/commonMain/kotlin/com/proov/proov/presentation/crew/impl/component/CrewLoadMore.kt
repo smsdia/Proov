@@ -3,9 +3,7 @@ package com.proov.proov.presentation.crew.impl.component
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,7 +12,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.proov.proov.core.designsystem.theme.Proov
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingIndicator
 import kotlinx.coroutines.flow.filter
 
 /**
@@ -59,18 +57,6 @@ internal fun CrewLoadingFooter(
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        CrewLoadingIndicator()
+        ProovLoadingIndicator(size = 24.dp)
     }
-}
-
-/** 모임 화면이 받는 중에 보여 주는 `green400` 원형 로딩 표시. 놓을 자리는 부르는 쪽이 정한다. */
-@Composable
-internal fun CrewLoadingIndicator(
-    modifier: Modifier = Modifier,
-) {
-    CircularProgressIndicator(
-        modifier = modifier.size(24.dp),
-        color = Proov.colors.primary.green400,
-        strokeWidth = 2.dp,
-    )
 }

@@ -154,6 +154,7 @@ class CrewPromiseDetailViewModel(
     /** 함께 사라질 기록 수를 받아 온 뒤 삭제 바텀시트를 연다. */
     internal fun openDeleteSheet() {
         if (deleteJob?.isActive == true) return
+        uiStateFlow.update { it.copy(isDeleting = true) }
         deleteJob = viewModelScope.launch {
             promiseRepository.getDeletionPreview(promiseId)
                 .onSuccess { preview ->
@@ -167,6 +168,7 @@ class CrewPromiseDetailViewModel(
                     }
                 }
                 .onFailure { handleFailure(it) }
+            uiStateFlow.update { it.copy(isDeleting = false) }
         }
     }
 
@@ -174,9 +176,12 @@ class CrewPromiseDetailViewModel(
         uiStateFlow.update { it.copy(deletePreview = null) }
     }
 
-    /** 공약을 지우고 화면을 닫는다. 실패하면 시트를 닫고 안내한다. */
+    /** 시트를 닫고 공약을 지운 뒤 화면을 닫는다. 실패하면 안내한다. */
     internal fun deletePromise() {
         if (deleteJob?.isActive == true) return
+        // 시트는 별도 창이라 로딩 오버레이가 덮지 못하므로 먼저 닫는다
+        dismissDeleteSheet()
+        uiStateFlow.update { it.copy(isDeleting = true) }
         deleteJob = viewModelScope.launch {
             promiseRepository.deletePromise(promiseId)
                 .onSuccess {
@@ -184,8 +189,10 @@ class CrewPromiseDetailViewModel(
                         CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_detail_delete_completed)
                     )
                 }
-                .onFailure { handleFailure(it, Res.string.crew_promise_detail_delete_failed) }
-            dismissDeleteSheet()
+                .onFailure {
+                    uiStateFlow.update { state -> state.copy(isDeleting = false) }
+                    handleFailure(it, Res.string.crew_promise_detail_delete_failed)
+                }
         }
     }
 

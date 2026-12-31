@@ -24,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
@@ -91,32 +92,36 @@ internal fun CrewDetailRoute(
         }
     }
 
-    CrewDetailScreen(
-        uiState = uiState,
-        onAction = { action ->
-            when (action) {
-                CrewDetailAction.BackClick -> navigateUp()
-                CrewDetailAction.MemberManageClick -> navigateToMember(crewId)
-                CrewDetailAction.EndCrewConfirm -> viewModel.endCrew()
-                CrewDetailAction.LeaveConfirm -> viewModel.leaveCrew()
-                is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
-                is CrewDetailAction.OngoingOnlyToggle -> viewModel.toggleOngoingOnly(action.checked)
-                is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
-                is CrewDetailAction.TodayHistoryClick -> navigateToVerificationDetail(action.verificationId)
-                is CrewDetailAction.VerifyClick -> navigateToPromiseVerification(action.promiseId)
-                // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
-                CrewDetailAction.CrewPromiseCreateClick -> navigateToPromiseCreate()
-                is CrewDetailAction.CheerClick -> viewModel.openCheerBottomSheet(action.promiseId)
-                is CrewDetailAction.CheerSelect -> viewModel.selectCheer(action.cheerType)
-                CrewDetailAction.CheerBottomSheetDismiss -> viewModel.dismissCheerBottomSheet()
-                CrewDetailAction.CheerSendClick -> viewModel.sendCheer()
-                CrewDetailAction.InviteClick -> viewModel.openInviteSheet()
-                CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
-                CrewDetailAction.LeaveClick -> viewModel.openLeaveSheet()
-                CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
-            }
-        },
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewDetailScreen(
+            uiState = uiState,
+            onAction = { action ->
+                when (action) {
+                    CrewDetailAction.BackClick -> navigateUp()
+                    CrewDetailAction.MemberManageClick -> navigateToMember(crewId)
+                    CrewDetailAction.EndCrewConfirm -> viewModel.endCrew()
+                    CrewDetailAction.LeaveConfirm -> viewModel.leaveCrew()
+                    is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
+                    is CrewDetailAction.OngoingOnlyToggle -> viewModel.toggleOngoingOnly(action.checked)
+                    is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
+                    is CrewDetailAction.TodayHistoryClick -> navigateToVerificationDetail(action.verificationId)
+                    is CrewDetailAction.VerifyClick -> navigateToPromiseVerification(action.promiseId)
+                    // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
+                    CrewDetailAction.CrewPromiseCreateClick -> navigateToPromiseCreate()
+                    is CrewDetailAction.CheerClick -> viewModel.openCheerBottomSheet(action.promiseId)
+                    is CrewDetailAction.CheerSelect -> viewModel.selectCheer(action.cheerType)
+                    CrewDetailAction.CheerBottomSheetDismiss -> viewModel.dismissCheerBottomSheet()
+                    CrewDetailAction.CheerSendClick -> viewModel.sendCheer()
+                    CrewDetailAction.InviteClick -> viewModel.openInviteSheet()
+                    CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
+                    CrewDetailAction.LeaveClick -> viewModel.openLeaveSheet()
+                    CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
+                }
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isManaging)
+    }
 }
 
 @Composable

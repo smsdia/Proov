@@ -30,11 +30,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.proov.proov.core.common.extension.bottomBorder
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingIndicator
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.presentation.crew.impl.component.CrewEmpty
 import com.proov.proov.presentation.crew.impl.component.CrewLoadingFooter
-import com.proov.proov.presentation.crew.impl.component.CrewLoadingIndicator
 import com.proov.proov.presentation.crew.impl.component.LoadMoreEffect
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
@@ -81,7 +81,7 @@ internal fun CrewPromiseDetailInfoTabInfoContent(
 ) {
     if (info == null) {
         Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CrewLoadingIndicator()
+            ProovLoadingIndicator()
         }
         return
     }
@@ -346,7 +346,7 @@ internal fun CrewPromiseDetailInfoTabCheerContent(
 ) {
     if (cheers.isEmpty() && isLoading) {
         Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CrewLoadingIndicator()
+            ProovLoadingIndicator()
         }
         return
     }

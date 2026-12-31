@@ -19,6 +19,7 @@ import org.jetbrains.compose.resources.StringResource
  * @property isLoadingMoreVerifications 인증 내역의 다음 페이지를 받는 중인지 여부.
  * @property cheers 응원 종류별 받은 횟수. 최근에 받은 종류가 앞이며 받은 적 없는 종류는 없다.
  * @property isLoadingCheers 받은 응원을 받는 중인지 여부. 보여 줄 응원이 없을 때만 로딩 표시를 띄운다.
+ * @property isDeleting 삭제 미리보기나 삭제를 요청 중인지 여부. 요청 중에는 로딩 오버레이를 띄운다.
  * @property deletePreview 삭제 바텀시트에 보여 줄, 함께 사라질 기록. 시트를 열 때 받아 오며 `null`이면 시트를 닫는다.
  */
 @Immutable
@@ -31,6 +32,7 @@ internal data class CrewPromiseDetailUiState(
     val isLoadingMoreVerifications: Boolean = false,
     val cheers: ImmutableList<CrewReceivedCheerUiModel> = persistentListOf(),
     val isLoadingCheers: Boolean = false,
+    val isDeleting: Boolean = false,
     val deletePreview: CrewPromiseDeletePreviewUiModel? = null,
 ) {
     /** 내 공약이고 설정을 받았을 때만 상단 더보기 메뉴를 연다. */

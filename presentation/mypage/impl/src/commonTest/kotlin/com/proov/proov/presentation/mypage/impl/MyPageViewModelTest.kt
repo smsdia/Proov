@@ -1,6 +1,7 @@
 package com.proov.proov.presentation.mypage.impl
 
 import com.proov.proov.core.model.exception.ProovException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -86,5 +87,19 @@ class MyPageViewModelTest {
 
         assertTrue(authRepository.loggedOut)
         assertEquals(MyPageSideEffect.LoggedOut, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `로그아웃 중에는 다시 눌러도 한 번만 보내고 로그인 화면으로 떠날 때까지 로그아웃 중으로 둔다`() {
+        authRepository.logoutGate = CompletableDeferred()
+        val viewModel = createViewModel()
+
+        viewModel.logout()
+        viewModel.logout()
+        assertTrue(viewModel.uiState.value.isLoggingOut)
+
+        authRepository.logoutGate?.complete(Unit)
+        assertEquals(1, authRepository.logoutCount)
+        assertTrue(viewModel.uiState.value.isLoggingOut)
     }
 }

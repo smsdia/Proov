@@ -70,8 +70,11 @@ class MyPageViewModel(
 
     /** 서버 로그아웃 결과와 관계없이 기기의 토큰을 지우므로 항상 로그인 화면으로 이동한다. */
     internal fun logout() {
+        if (uiStateFlow.value.isLoggingOut) return
+        uiStateFlow.update { it.copy(isLoggingOut = true) }
         viewModelScope.launch {
             authRepository.logout()
+            // 로그인 화면으로 백스택을 비우므로 로그아웃 중으로 둔 채 이동한다
             sideEffectChannel.send(MyPageSideEffect.LoggedOut)
         }
     }

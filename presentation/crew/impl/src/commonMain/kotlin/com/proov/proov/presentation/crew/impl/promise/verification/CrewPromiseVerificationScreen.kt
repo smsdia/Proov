@@ -2,6 +2,7 @@ package com.proov.proov.presentation.crew.impl.promise.verification
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.platform.rememberAppSettingsOpener
 import com.proov.proov.core.designsystem.platform.rememberCameraCapturer
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
@@ -113,25 +115,29 @@ internal fun CrewPromiseVerificationRoute(
         return
     }
 
-    CrewPromiseVerificationScreen(
-        uiState = uiState,
-        isPermissionDialogVisible = isPermissionDialogVisible,
-        onAction = { action ->
-            when (action) {
-                CrewPromiseVerificationAction.BackClick -> navigateUp()
-                is CrewPromiseVerificationAction.ImageSourceSelect -> when (action.source) {
-                    CrewPromiseVerificationImageSource.CAMERA -> cameraCapturer.launch()
-                    CrewPromiseVerificationImageSource.GALLERY -> imagePicker.launch()
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewPromiseVerificationScreen(
+            uiState = uiState,
+            isPermissionDialogVisible = isPermissionDialogVisible,
+            onAction = { action ->
+                when (action) {
+                    CrewPromiseVerificationAction.BackClick -> navigateUp()
+                    is CrewPromiseVerificationAction.ImageSourceSelect -> when (action.source) {
+                        CrewPromiseVerificationImageSource.CAMERA -> cameraCapturer.launch()
+                        CrewPromiseVerificationImageSource.GALLERY -> imagePicker.launch()
+                    }
+                    CrewPromiseVerificationAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
+                    CrewPromiseVerificationAction.PermissionSettingsClick -> {
+                        isPermissionDialogVisible = false
+                        appSettingsOpener.open()
+                    }
+                    CrewPromiseVerificationAction.SubmitClick -> viewModel.submit()
                 }
-                CrewPromiseVerificationAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
-                CrewPromiseVerificationAction.PermissionSettingsClick -> {
-                    isPermissionDialogVisible = false
-                    appSettingsOpener.open()
-                }
-                CrewPromiseVerificationAction.SubmitClick -> viewModel.submit()
-            }
-        },
-    )
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isSubmitting)
+    }
 }
 
 @Composable

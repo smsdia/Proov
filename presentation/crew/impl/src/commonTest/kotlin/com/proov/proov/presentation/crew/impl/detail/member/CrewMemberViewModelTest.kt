@@ -200,4 +200,17 @@ class CrewMemberViewModelTest {
         assertEquals(listOf("M2", "M3"), repository.kickedMemberIds)
         assertNull(viewModel.uiState.value.kickTarget)
     }
+
+    @Test
+    fun `내보내는 중에는 내보내기 중으로 두고 끝나면 해제한다`() {
+        repository.manageGate = CompletableDeferred()
+        val viewModel = loadedViewModel()
+        viewModel.openKickDialog("M2")
+
+        viewModel.kickMember()
+        assertTrue(viewModel.uiState.value.isKicking)
+
+        repository.manageGate?.complete(Unit)
+        assertFalse(viewModel.uiState.value.isKicking)
+    }
 }

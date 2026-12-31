@@ -24,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.navigation.LocalBottomBarInset
@@ -75,32 +76,36 @@ internal fun MyPageRoute(
         }
     }
 
-    MyPageScreen(
-        uiState = uiState,
-        isLogoutDialogVisible = isLogoutDialogVisible,
-        bottomBarInset = LocalBottomBarInset.current,
-        onAction = { action ->
-            when (action) {
-                MyPageAction.EditClick -> navigateToProfileEdit()
-                is MyPageAction.MenuClick -> when (action.menu) {
-                    MyPageMenu.NOTIFICATION -> navigateToAlarmSetting()
-                    MyPageMenu.LOGOUT -> isLogoutDialogVisible = true
-                    MyPageMenu.WITHDRAW -> navigateToWithdraw()
-                    // TODO: 문의하기 화면이 정해지면 연결
-                    MyPageMenu.INQUIRY -> Unit
+    Box(modifier = Modifier.fillMaxSize()) {
+        MyPageScreen(
+            uiState = uiState,
+            isLogoutDialogVisible = isLogoutDialogVisible,
+            bottomBarInset = LocalBottomBarInset.current,
+            onAction = { action ->
+                when (action) {
+                    MyPageAction.EditClick -> navigateToProfileEdit()
+                    is MyPageAction.MenuClick -> when (action.menu) {
+                        MyPageMenu.NOTIFICATION -> navigateToAlarmSetting()
+                        MyPageMenu.LOGOUT -> isLogoutDialogVisible = true
+                        MyPageMenu.WITHDRAW -> navigateToWithdraw()
+                        // TODO: 문의하기 화면이 정해지면 연결
+                        MyPageMenu.INQUIRY -> Unit
+                    }
+                    MyPageAction.LogoutConfirm -> {
+                        isLogoutDialogVisible = false
+                        viewModel.logout()
+                    }
+                    MyPageAction.LogoutDialogDismiss -> isLogoutDialogVisible = false
+                    // TODO: 약관 문서 확정 후 연결
+                    MyPageAction.PrivacyPolicyClick,
+                    MyPageAction.TermsOfServiceClick,
+                    -> Unit
                 }
-                MyPageAction.LogoutConfirm -> {
-                    isLogoutDialogVisible = false
-                    viewModel.logout()
-                }
-                MyPageAction.LogoutDialogDismiss -> isLogoutDialogVisible = false
-                // TODO: 약관 문서 확정 후 연결
-                MyPageAction.PrivacyPolicyClick,
-                MyPageAction.TermsOfServiceClick,
-                -> Unit
-            }
-        },
-    )
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isLoggingOut)
+    }
 }
 
 @Composable

@@ -68,9 +68,12 @@ class SignupViewModel(private val authRepository: AuthRepository) : ViewModel() 
         viewModelScope.launch {
             // TODO: S3 사진 업로드 API가 배포되면 imageUrl을 올려 프로필 사진으로 등록
             authRepository.signUp(nickname)
+                // 성공하면 백스택을 비우고 떠나므로 가입 중으로 둔 채 이동한다
                 .onSuccess { sideEffectChannel.send(SignupSideEffect.NavigateToCrewCreate) }
-                .onFailure { handleFailure(it, nickname) }
-            uiStateFlow.update { it.copy(isSubmitting = false) }
+                .onFailure {
+                    uiStateFlow.update { state -> state.copy(isSubmitting = false) }
+                    handleFailure(it, nickname)
+                }
         }
     }
 

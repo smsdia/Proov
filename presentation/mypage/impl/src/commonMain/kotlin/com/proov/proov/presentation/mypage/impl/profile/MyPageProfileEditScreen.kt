@@ -2,6 +2,7 @@ package com.proov.proov.presentation.mypage.impl.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,7 @@ import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.dialog.ProovCancelAction
 import com.proov.proov.core.designsystem.component.dialog.ProovConfirmAction
 import com.proov.proov.core.designsystem.component.dialog.ProovDialog
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.component.textfield.ProovTextField
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
@@ -111,26 +113,30 @@ internal fun MyPageProfileEditRoute(
     )
     val appSettingsOpener = rememberAppSettingsOpener()
 
-    MyPageProfileEditScreen(
-        uiState = uiState,
-        isPermissionDialogVisible = isPermissionDialogVisible,
-        onAction = { action ->
-            when (action) {
-                MyPageProfileEditAction.BackClick -> navigateUp()
-                MyPageProfileEditAction.SaveClick -> viewModel.saveProfile()
-                is MyPageProfileEditAction.ImageSourceSelect -> when (action.source) {
-                    MyPageProfileImageSource.GALLERY -> imagePicker.launch()
-                    MyPageProfileImageSource.CAMERA -> cameraCapturer.launch()
-                    MyPageProfileImageSource.DEFAULT -> viewModel.clearImage()
+    Box(modifier = Modifier.fillMaxSize()) {
+        MyPageProfileEditScreen(
+            uiState = uiState,
+            isPermissionDialogVisible = isPermissionDialogVisible,
+            onAction = { action ->
+                when (action) {
+                    MyPageProfileEditAction.BackClick -> navigateUp()
+                    MyPageProfileEditAction.SaveClick -> viewModel.saveProfile()
+                    is MyPageProfileEditAction.ImageSourceSelect -> when (action.source) {
+                        MyPageProfileImageSource.GALLERY -> imagePicker.launch()
+                        MyPageProfileImageSource.CAMERA -> cameraCapturer.launch()
+                        MyPageProfileImageSource.DEFAULT -> viewModel.clearImage()
+                    }
+                    MyPageProfileEditAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
+                    MyPageProfileEditAction.PermissionSettingsClick -> {
+                        isPermissionDialogVisible = false
+                        appSettingsOpener.open()
+                    }
                 }
-                MyPageProfileEditAction.PermissionDialogDismiss -> isPermissionDialogVisible = false
-                MyPageProfileEditAction.PermissionSettingsClick -> {
-                    isPermissionDialogVisible = false
-                    appSettingsOpener.open()
-                }
-            }
-        },
-    )
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isSaving)
+    }
 }
 
 @Composable

@@ -24,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class FakeLoginProviderSupport(override val providers: ImmutableList<SocialLoginProvider>) :
     LoginProviderSupport
@@ -54,13 +55,13 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `기존 회원이면 홈으로 이동한다`() = runTest {
+    fun `기존 회원이면 화면을 떠날 때까지 로그인 중으로 두고 홈으로 이동한다`() = runTest {
         val viewModel = createViewModel()
 
         viewModel.login(SocialLoginProvider.KAKAO)
 
         assertEquals(LoginSideEffect.NavigateToHome, viewModel.sideEffect.first())
-        assertFalse(viewModel.uiState.value.isLoggingIn)
+        assertTrue(viewModel.uiState.value.isLoggingIn)
     }
 
     @Test
