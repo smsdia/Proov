@@ -121,7 +121,7 @@
     <string name="crew_detail_ongoing_only">진행 중인 공약만</string>
     <string name="crew_detail_promise_ended_badge">종료된 공약</string>
     <string name="crew_promise_create_title">공약 만들기</string>
-    <string name="crew_promise_select_title_line1">"어느 모임에서\n"</string>
+    <string name="crew_promise_select_title_line1">어느 모임에서\n</string>
     <string name="crew_promise_select_title_badge">공약</string>
     <string name="crew_promise_select_title_suffix">을 만들까요?</string>
     <string name="crew_promise_select_subtitle">모임을 만들면 초대코드가 생성돼요.</string>
