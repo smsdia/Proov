@@ -33,6 +33,7 @@ import com.proov.proov.presentation.mypage.impl.withdraw.component.MyPageWithdra
 import com.proov.proov.presentation.mypage.impl.withdraw.component.MyPageWithdrawNoticeCheck
 import com.proov.proov.presentation.mypage.impl.withdraw.component.MyPageWithdrawReasonCard
 import com.proov.proov.presentation.mypage.impl.withdraw.component.MyPageWithdrawTopbar
+import com.proov.proov.presentation.mypage.impl.withdraw.component.OtherReasonFieldMinHeight
 import com.proov.proov.presentation.mypage.impl.withdraw.model.MyPageWithdrawReason
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.getString
@@ -98,8 +99,8 @@ private fun MyPageWithdrawScreen(
             },
         )
 
-        // 포커스된 입력 칸 아래 오류 문구까지 키보드를 따라 함께 올라가게 한다
-        ProovFieldScrollMargin {
+        // 여러 줄인 기타 사유 칸은 커서 줄 아래 남은 칸과 글자 수 줄까지 키보드를 따라 함께 올라가게 한다
+        ProovFieldScrollMargin(bottomMargin = OtherReasonFieldMinHeight) {
             Column(
                 modifier = Modifier
                     .weight(1f)
