@@ -1,10 +1,10 @@
 package com.proov.proov.presentation.crew.impl.promise.detail
 
 import com.proov.proov.core.model.exception.ProovException
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.promise.cheer.model.CheerException
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
-import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseException
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
 import com.proov.proov.presentation.crew.impl.promise.FakeCheerRepository

@@ -1,7 +1,7 @@
 package com.proov.proov.presentation.crew.impl.paging
 
 import com.proov.proov.core.model.exception.ProovException
-import com.proov.proov.domain.promise.model.CursorPage
+import com.proov.proov.core.model.paging.CursorPage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
