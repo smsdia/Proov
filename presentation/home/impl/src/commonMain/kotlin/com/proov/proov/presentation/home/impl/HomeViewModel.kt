@@ -238,7 +238,7 @@ class HomeViewModel(private val homeRepository: HomeRepository, clock: Clock) : 
             onSuccess = { days ->
                 uiStateFlow.update { state ->
                     val loaded = days.associate { it.date to it.achievementRate }
-                    val rates = state.achievementRates.toPersistentMap().putAll(loaded)
+                    val rates = state.achievementRates.toPersistentMap().puttingAll(loaded)
                     state.copy(achievementRates = rates)
                 }
                 null
