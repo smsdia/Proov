@@ -1,5 +1,6 @@
 package com.proov.proov.presentation.crew.impl.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,9 @@ import coil3.compose.AsyncImage
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import org.jetbrains.compose.resources.vectorResource
+import proov.core.designsystem.generated.resources.img_mascot_image_picker
+import proov.core.designsystem.generated.resources.Res as DesignRes
 
 /**
  * 왼쪽에 이미지, 가운데에 [name]과 [description], 오른쪽에 [trailing]을 두는 정보 아이템.
@@ -57,11 +61,19 @@ internal fun CrewInfoItem(
                     shape = RoundedCornerShape(16.dp),
                 ),
         ) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-            )
+            if (imageUrl.isBlank()) {
+                Image(
+                    imageVector = vectorResource(DesignRes.drawable.img_mascot_image_picker),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
 
         Column(
