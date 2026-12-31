@@ -3,7 +3,7 @@ package com.proov.proov.data.promise.cheer.remote.service
 import com.proov.proov.core.network.di.AuthHttpClient
 import com.proov.proov.core.network.model.BaseResponse
 import com.proov.proov.data.promise.cheer.remote.dto.request.SendCheerRequest
-import com.proov.proov.data.promise.cheer.remote.dto.response.ReceivedCheerResponse
+import com.proov.proov.data.promise.cheer.remote.dto.response.ReceivedCheerListResponse
 import dev.zacsweers.metro.Inject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -33,7 +33,7 @@ internal class CheerService(@AuthHttpClient private val client: HttpClient) {
 
     suspend fun getReceivedCheers(
         promiseId: String,
-    ): List<ReceivedCheerResponse> = client.get("api/v1/promises/$promiseId/cheers")
-        .body<BaseResponse<List<ReceivedCheerResponse>>>()
+    ): ReceivedCheerListResponse = client.get("api/v1/promises/$promiseId/cheers")
+        .body<BaseResponse<ReceivedCheerListResponse>>()
         .requireData()
 }

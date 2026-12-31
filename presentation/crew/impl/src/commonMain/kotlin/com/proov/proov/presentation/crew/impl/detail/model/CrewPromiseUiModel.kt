@@ -85,7 +85,7 @@ internal fun CrewPromise.toUiModel(
     title = title,
     weeklyDays = weeklyTargetDays,
     dailyCount = dailyTargetCount,
-    achievementRate = achievementRate,
+    achievementRate = achievementRate ?: 0,
     filter = filter,
     isCheeredToday = cheeredToday,
 )

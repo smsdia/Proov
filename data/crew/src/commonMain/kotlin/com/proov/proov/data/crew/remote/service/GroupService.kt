@@ -24,10 +24,15 @@ import io.ktor.client.request.setBody
 /** 모임(서버 용어 group) 엔드포인트. 모두 로그인 후 호출하므로 `@AuthHttpClient`를 쓴다. 계약은 `docs/server/crew.md`. */
 @Inject
 internal class GroupService(@AuthHttpClient private val client: HttpClient) {
-    // TODO: 서버 페이지네이션 필요
     suspend fun getGroups(
         status: String,
-    ): GroupsResponse = client.get("api/v1/groups") { parameter("status", status) }
+        cursor: String?,
+        size: Int,
+    ): GroupsResponse = client.get("api/v1/groups") {
+        parameter("status", status)
+        parameter("cursor", cursor)
+        parameter("size", size)
+    }
         .body<BaseResponse<GroupsResponse>>()
         .requireData()
 

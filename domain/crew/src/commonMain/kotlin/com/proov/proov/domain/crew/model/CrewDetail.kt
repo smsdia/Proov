@@ -11,6 +11,7 @@ enum class CrewRole { OWNER, MEMBER }
  * @property ownerNickname 모임장 닉네임. 모임장 참여가 없으면 `null`
  * @property memberCount 모임장을 포함한 현재 인원
  * @property maxMemberCount 모임장을 포함한 정원
+ * @property averageAchievementRate 공약 달성률 평균(0~100). 종료된 모임은 `null`
  * @property endedAt 종료 시각. 진행 중이면 `null`
  * @property myMemberId 내 모임 참여 ID. [members]에서 나를 찾을 때 쓴다
  * @property members 모임장이 맨 앞이고 나머지는 참여 순이다
@@ -21,7 +22,7 @@ data class CrewDetail(
     val ownerNickname: String?,
     val memberCount: Int,
     val maxMemberCount: Int,
-    val averageAchievementRate: Int,
+    val averageAchievementRate: Int?,
     val endedAt: Instant?,
     val myRole: CrewRole,
     val myMemberId: String,
@@ -39,7 +40,7 @@ data class CrewPromises(val promises: List<CrewPromise>, val promiseCount: Int)
  *
  * @property weeklyTargetDays 일주일 중 인증할 날 수. 7이면 매일이다
  * @property dailyTargetCount 인증하는 날마다 인증할 횟수
- * @property achievementRate 누적 달성률(0~100)
+ * @property achievementRate 누적 달성률(0~100). 종료된 모임의 공약은 `null`
  * @property cheeredToday 내가 오늘 이 공약에 응원했는지 여부. 내 공약은 항상 `false`
  */
 data class CrewPromise(
@@ -48,7 +49,7 @@ data class CrewPromise(
     val authorNickname: String,
     val weeklyTargetDays: Int,
     val dailyTargetCount: Int,
-    val achievementRate: Int,
+    val achievementRate: Int?,
     val cheeredToday: Boolean,
 )
 

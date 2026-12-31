@@ -43,6 +43,11 @@ internal class CursorPager<T>(
         replace(items, nextCursor)
     }
 
+    /** 이미 받은 첫 [page]로 시작한다. */
+    fun seed(
+        page: CursorPage<T>,
+    ) = seed(page.items, page.nextCursor)
+
     /** 다음 페이지를 이어 붙인다. 마지막 페이지이거나 이미 받는 중이면 무시한다. */
     fun loadMore() {
         val cursor = nextCursor ?: return

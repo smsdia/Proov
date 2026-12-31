@@ -4,7 +4,7 @@ Owned by the `cheer` package of `domain:promise` and `data:promise` (`CheerRepos
 
 ## Endpoints
 
-Implemented (Notion `Progress` is `dev 배포`):
+Implemented:
 
 | Method | Path | Use | Screen |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Errors: `400 INVALID_INPUT`, `403 CHEER_TO_SELF_NOT_ALLOWED`, `404 GROUP_NOT_FOU
 
 ### `GET /api/v1/promises/{promiseId}/cheers`
 
-Response `data`: an array of `cheerType`, `receivedCount`, `lastReceivedAt`, ordered by `lastReceivedAt` newest first (ties in `GREAT_JOB`, `CONGRATULATIONS`, `KEEP_GOING`, `CHEER_UP` order). Types never received are absent; no cheers is `[]`. Promise and verification cheers are summed. Current members of an ended crew can still read it. Errors: `404 PROMISE_NOT_FOUND`.
+Response `data`: `receivedCheerCount` (Long, total) and `cheers[]` of `cheerType`, `receivedCount`, `lastReceivedAt`, ordered by `lastReceivedAt` newest first (ties in `GREAT_JOB`, `CONGRATULATIONS`, `KEEP_GOING`, `CHEER_UP` order). Types never received are absent; no cheers is `cheers: []`. The app reads only `cheers` and sums the types it can show for the tab label, so it ignores `receivedCheerCount`. Promise and verification cheers are summed. Current members of an ended crew can still read it. Errors: `404 PROMISE_NOT_FOUND`.
 
 `cheerType` values are listed in [promise.md](promise.md). Unknown values are dropped.
 

@@ -9,6 +9,7 @@ import com.proov.proov.domain.crew.model.CrewCreated
 import com.proov.proov.domain.crew.model.CrewDetail
 import com.proov.proov.domain.crew.model.CrewInvitation
 import com.proov.proov.domain.crew.model.CrewLeavePreview
+import com.proov.proov.domain.crew.model.CrewPage
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewStatus
 import com.proov.proov.domain.crew.model.CrewTodayVerification
@@ -20,13 +21,34 @@ import dev.zacsweers.metro.Inject
 // 모임 화면은 오늘의 인증을 최신 10건만 보여 준다
 private const val TODAY_VERIFICATION_SIZE = 10
 
+// 모임 탭은 서버 기본값으로 한 페이지씩 읽는다
+private const val CREW_PAGE_SIZE = 20
+
+// 전체를 모을 때는 요청 수를 줄이려고 서버 최대값으로 읽는다
+private const val CREW_ALL_PAGE_SIZE = 100
+
 /** 상태를 갖지 않고 매번 서버에서 읽는다. */
 @Inject
 @ContributesBinding(AppScope::class)
 class CrewRepositoryImpl internal constructor(private val service: GroupService) : CrewRepository {
     override suspend fun getCrews(
         status: CrewStatus,
-    ): Result<List<Crew>> = request { service.getGroups(status.name).toDomain() }
+    ): Result<List<Crew>> = request {
+        buildList {
+            var cursor: String? = null
+            do {
+                val page = service.getGroups(status.name, cursor, CREW_ALL_PAGE_SIZE).toDomain().crews
+                addAll(page.items)
+                // 서버가 같은 커서를 다시 주면 끝나지 않으므로 거기서 멈춘다
+                cursor = page.nextCursor?.takeIf { it != cursor }
+            } while (cursor != null)
+        }
+    }
+
+    override suspend fun getCrewPage(
+        status: CrewStatus,
+        cursor: String?,
+    ): Result<CrewPage> = request { service.getGroups(status.name, cursor, CREW_PAGE_SIZE).toDomain() }
 
     override suspend fun createCrew(
         name: String,

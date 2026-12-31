@@ -5,6 +5,7 @@ import com.proov.proov.domain.crew.model.CrewCreated
 import com.proov.proov.domain.crew.model.CrewDetail
 import com.proov.proov.domain.crew.model.CrewInvitation
 import com.proov.proov.domain.crew.model.CrewLeavePreview
+import com.proov.proov.domain.crew.model.CrewPage
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewStatus
 import com.proov.proov.domain.crew.model.CrewTodayVerification
@@ -14,10 +15,16 @@ import com.proov.proov.domain.crew.model.CrewTodayVerification
  * `ProovException`으로 전달한다. 현재 참여자가 아니면 조회 계열은 `CrewException.NotFound`로 실패한다.
  */
 interface CrewRepository {
-    /** [status]에 해당하는 내 모임 전체. */
+    /** [status]에 해당하는 내 모임 전체. 모든 페이지를 이어 읽으므로 고르기 목록처럼 전체가 필요할 때만 쓴다. */
     suspend fun getCrews(
         status: CrewStatus,
     ): Result<List<Crew>>
+
+    /** [status]에 해당하는 내 모임을 [cursor]부터 한 페이지 읽는다. `null`이면 첫 페이지다. */
+    suspend fun getCrewPage(
+        status: CrewStatus,
+        cursor: String?,
+    ): Result<CrewPage>
 
     /** [name]과 모임장을 포함한 정원 [capacity]로 모임을 만들고 모임장으로 참여한다. */
     suspend fun createCrew(
