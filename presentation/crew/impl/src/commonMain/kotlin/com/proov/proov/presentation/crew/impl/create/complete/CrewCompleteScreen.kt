@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
+import com.proov.proov.core.designsystem.component.button.ProovButtonSize
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
@@ -154,6 +155,7 @@ internal fun CrewCompleteScreen(
                     .fillMaxWidth()
                     .padding(horizontal = HorizontalPadding),
                 appearance = ProovButtonAppearance.Inverted,
+                size = ProovButtonSize.Large,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
