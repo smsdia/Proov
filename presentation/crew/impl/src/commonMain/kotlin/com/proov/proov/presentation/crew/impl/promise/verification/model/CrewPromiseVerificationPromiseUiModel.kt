@@ -16,8 +16,7 @@ internal data class CrewPromiseVerificationPromiseUiModel(
     val todayVerifiedCount: Int = 0,
 ) {
     companion object {
-        // TODO: 공약 상세 조회 배포 후 상세 응답으로 교체하고 제거
-        /** 미리보기와 서버 연동 전 화면 확인에 쓰는 임시 공약. */
+        /** 미리보기에 쓰는 공약. */
         fun fake(): CrewPromiseVerificationPromiseUiModel = CrewPromiseVerificationPromiseUiModel(
             promiseName = "매일 30분 독서",
             crewName = "아침 독서 크루",

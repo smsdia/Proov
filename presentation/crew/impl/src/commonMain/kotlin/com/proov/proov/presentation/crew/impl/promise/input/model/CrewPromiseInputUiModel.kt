@@ -105,6 +105,9 @@ internal data class CrewPromiseStarted(val period: CrewPromisePeriod)
  * @property weeklyDays 주 n일의 n. [PROMISE_WEEKLY_DAYS_MAX] 이하만 보관한다.
  * @property dailyCount 하루 n회 또는 주 n일 하루 m회의 횟수.
  * @property customPeriod 직접 선택한 기간. 선택 전이면 `null`이다.
+ * @property fixedStart 수정 화면에서 처음 저장된 시작일. 있으면 기간을 이 날부터 계산하고 오늘로 옮기지 않는다.
+ * 생성 화면은 `null`이다.
+ * @property savedEnd 수정 화면에서 저장된 종료일. 지난 날짜여도 그대로 다시 보낼 수 있어 이 날로 끝나는 카드는 끄지 않는다.
  * @property started 시작 버튼으로 확정된 값. 완료 화면이 읽는다.
  */
 @Stable
@@ -116,6 +119,8 @@ internal data class CrewPromiseInputUiModel(
     val dailyCount: Int = PROMISE_DAILY_COUNT_MIN,
     val periodOption: CrewPromisePeriodOption = CrewPromisePeriodOption.FOUR_WEEKS,
     val customPeriod: CrewPromisePeriod? = null,
+    val fixedStart: LocalDate? = null,
+    val savedEnd: LocalDate? = null,
     // TODO: 사진 업로드 API 배포 후 사진 인증을 열면서 기본값을 기획에 맞춰 다시 정한다
     val verifyMethods: ImmutableSet<CrewPromiseVerifyMethod> = persistentSetOf(CrewPromiseVerifyMethod.TEXT),
     val isReminderEnabled: Boolean = true,
@@ -129,6 +134,14 @@ internal data class CrewPromiseInputUiModel(
     val period: CrewPromisePeriod
         get() {
             val weeks = periodOption.weeks
+            if (fixedStart != null) {
+                return when {
+                    weeks != null -> CrewPromisePeriodPolicy.fromFixedStart(fixedStart, weeks)
+                    customPeriod != null -> customPeriod
+                    savedEnd != null -> CrewPromisePeriod(fixedStart, savedEnd)
+                    else -> CrewPromisePeriodPolicy.fromFixedStart(fixedStart, weeks = 4)
+                }
+            }
             val weeklyArg = if (isWeekly) weeklyDays else null
             return when {
                 weeks != null -> CrewPromisePeriodPolicy.fromWeeks(today, weeks, weeklyArg)
@@ -145,7 +158,24 @@ internal data class CrewPromiseInputUiModel(
         get() = if (title.text.isEmpty()) null else NameLengthRule.validate(normalizedTitle)
 
     val periodError: CrewPromisePeriodError?
-        get() = CrewPromisePeriodPolicy.validate(today, period, isWeekly)
+        get() = if (fixedStart != null) {
+            CrewPromisePeriodPolicy.validateEdit(period, isWeekly)
+        } else {
+            CrewPromisePeriodPolicy.validate(today, period, isWeekly)
+        }
+
+    /**
+     * 기간 카드 [option]을 고를 수 있는지 여부. 수정 화면에서는 종료일이 오늘보다 과거가 되는 카드를 끈다.
+     * 저장된 종료일로 끝나는 카드는 그대로 다시 보낼 수 있어 켜 둔다.
+     */
+    fun isPeriodOptionEnabled(
+        option: CrewPromisePeriodOption,
+    ): Boolean {
+        val weeks = option.weeks
+        if (fixedStart == null || weeks == null) return true
+        val end = CrewPromisePeriodPolicy.fromFixedStart(fixedStart, weeks).end
+        return end >= today || end == savedEnd
+    }
 
     val isVerifyMethodError: Boolean
         get() = verifyMethods.isEmpty()

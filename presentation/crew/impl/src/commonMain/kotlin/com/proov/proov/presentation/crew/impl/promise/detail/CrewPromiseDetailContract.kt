@@ -4,15 +4,17 @@ import androidx.compose.runtime.Immutable
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailMoreMenu
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseSummaryUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * @property achievementRate 공약 달성률(0~100).
+ * @property summary 상단 카드의 요약. 아직 받지 못했으면 `null`이고 카드를 스켈레톤으로 그린다.
+ * @property info 상세 정보 탭과 더보기 시트의 설정. 아직 받지 못했으면 `null`이다.
  * @property ownerNickname 공약 주인의 닉네임. 인증 내역의 작성자로 보여 준다.
- * @property isMine 내 공약인지 여부. 내 공약일 때만 상단 더보기 아이콘을 보여 준다.
+ * @property verificationCount 공약의 전체 인증 수. 인증 내역 탭 개수로 보여 준다.
  * @property verifications 지금까지 받은 인증 내역. 최신순이다.
  * @property isLoadingMoreVerifications 인증 내역의 다음 페이지를 받는 중인지 여부.
  * @property cheers 응원 종류별 받은 횟수. 최근에 받은 종류가 앞이며 받은 적 없는 종류는 없다.
@@ -21,21 +23,20 @@ import org.jetbrains.compose.resources.StringResource
  */
 @Immutable
 internal data class CrewPromiseDetailUiState(
-    val crewName: String,
-    val promiseName: String,
-    val achievementRate: Int,
-    val verifiedCount: Int,
-    val streakDays: Int,
-    val goalCount: Int,
-    val ownerNickname: String,
-    val isMine: Boolean,
-    val info: CrewPromiseDetailInfoUiModel,
+    val summary: CrewPromiseSummaryUiModel? = null,
+    val info: CrewPromiseDetailInfoUiModel? = null,
+    val ownerNickname: String = "",
+    val verificationCount: Int = 0,
     val verifications: ImmutableList<CrewPromiseDetailVerificationUiModel> = persistentListOf(),
     val isLoadingMoreVerifications: Boolean = false,
     val cheers: ImmutableList<CrewReceivedCheerUiModel> = persistentListOf(),
     val isLoadingCheers: Boolean = false,
     val deletePreview: CrewPromiseDeletePreviewUiModel? = null,
 ) {
+    /** 내 공약이고 설정을 받았을 때만 상단 더보기 메뉴를 연다. */
+    val canOpenMore: Boolean
+        get() = summary?.isMine == true && info != null
+
     /** 받은 응원의 전체 횟수. 받은 응원 탭의 개수 표시에 쓴다. */
     val cheerTotalCount: Int
         get() = cheers.sumOf { it.count }

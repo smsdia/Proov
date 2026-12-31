@@ -4,9 +4,9 @@ import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.data.promise.remote.dto.request.RegisterVerificationRequest
 import com.proov.proov.data.promise.remote.service.PromiseService
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
+import com.proov.proov.domain.promise.model.PromiseVerificationPage
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.VerificationDetail
-import com.proov.proov.domain.promise.model.VerificationRecord
 import com.proov.proov.domain.promise.repository.VerificationRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -28,7 +28,7 @@ class VerificationRepositoryImpl internal constructor(private val service: Promi
         promiseId: String,
         cursor: String?,
         size: Int,
-    ): Result<CursorPage<VerificationRecord>> = request {
+    ): Result<PromiseVerificationPage> = request {
         service.getPromiseVerifications(promiseId, cursor, size).toDomain()
     }
 

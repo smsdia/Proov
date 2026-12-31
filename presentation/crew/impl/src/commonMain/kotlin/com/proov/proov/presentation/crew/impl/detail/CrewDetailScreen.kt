@@ -257,7 +257,11 @@ private fun CrewDetailContent(
                 items(items = uiState.promises, key = { it.promiseId }) { promise ->
                     CrewPromiseItem(
                         promise = promise,
-                        onClickPromise = { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) },
+                        onClickPromise = if (promise.filter == CrewDetailPromiseFilter.MINE) {
+                            { onAction(CrewDetailAction.PromiseClick(promise.promiseId)) }
+                        } else {
+                            null
+                        },
                         onClickVerify = { onAction(CrewDetailAction.VerifyClick(promise.promiseId)) },
                         onClickCheer = { onAction(CrewDetailAction.CheerClick(promise.promiseId)) },
                     )

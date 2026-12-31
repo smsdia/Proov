@@ -7,11 +7,14 @@ import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
 import com.proov.proov.domain.promise.model.PromiseException
 import com.proov.proov.presentation.crew.impl.detail.model.CrewCheerType
+import com.proov.proov.presentation.crew.impl.fixedClock
+import com.proov.proov.presentation.crew.impl.model.CrewEndedDate
 import com.proov.proov.presentation.crew.impl.promise.FakeCheerRepository
 import com.proov.proov.presentation.crew.impl.promise.FakePromiseRepository
 import com.proov.proov.presentation.crew.impl.promise.FakeVerificationRepository
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
+import com.proov.proov.presentation.crew.impl.promise.promiseSummary
 import com.proov.proov.presentation.crew.impl.promise.record
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +26,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_completed
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_failed
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
@@ -33,6 +39,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -54,26 +61,90 @@ class CrewPromiseDetailViewModelTest {
     }
 
     @Test
-    fun `내 공약이면 공약 이름과 달성률을 보여 주고 더보기를 켠다`() {
-        val state = createViewModel(promiseId = "1").uiState.value
+    fun `불러오기 전에는 요약과 상세 정보가 없어 더보기를 켜지 않는다`() {
+        val state = createViewModel(promiseId = "P1").uiState.value
 
-        assertEquals("매일 30분 독서", state.promiseName)
-        assertEquals(60, state.achievementRate)
-        assertTrue(state.isMine)
+        assertNull(state.summary)
+        assertNull(state.info)
+        assertFalse(state.canOpenMore)
     }
 
     @Test
-    fun `친구 공약이면 더보기를 켜지 않는다`() {
-        val state = createViewModel(promiseId = "3").uiState.value
+    fun `불러오면 요약과 상세 정보를 채우고 내 공약이면 더보기를 켠다`() {
+        val viewModel = createViewModel(promiseId = "P1")
 
-        assertFalse(state.isMine)
+        viewModel.loadPromise()
+
+        val state = viewModel.uiState.value
+        val summary = assertNotNull(state.summary)
+        assertEquals("책 읽기", summary.promiseName)
+        assertEquals(14, summary.progress?.achievementRate)
+        assertEquals(28, summary.progress?.goalCount)
+        assertNull(summary.endedDate)
+        assertEquals(1, state.info?.thisWeekAchievedDays)
+        assertTrue(state.canOpenMore)
     }
 
     @Test
-    fun `내 공약인지 알 수 없는 서버 공약은 더보기를 켜지 않는다`() {
-        val state = createViewModel(promiseId = "0KZ8Q3V7R2M4V").uiState.value
+    fun `종료된 공약은 달성 현황 대신 종료일을 보여 준다`() {
+        promiseRepository.summary = Result.success(promiseSummary(isEnded = true, endsOn = LocalDate(2026, 8, 31)))
+        val viewModel = createViewModel(promiseId = "P1")
 
-        assertFalse(state.isMine)
+        viewModel.loadPromise()
+
+        val summary = assertNotNull(viewModel.uiState.value.summary)
+        assertNull(summary.progress)
+        assertEquals(CrewEndedDate(year = null, month = 8, day = 31), summary.endedDate)
+    }
+
+    @Test
+    fun `상세 정보만 실패하면 요약은 채우고 한 번만 안내한다`() = runTest {
+        promiseRepository.detail = Result.failure(ProovException.NetworkUnavailable())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadPromise()
+
+        assertEquals(CrewPromiseDetailSideEffect.ShowToast(Res.string.crew_error_network), viewModel.sideEffect.first())
+        assertNotNull(viewModel.uiState.value.summary)
+        assertNull(viewModel.uiState.value.info)
+    }
+
+    @Test
+    fun `다시 불러오다 실패하면 받았던 값을 그대로 둔다`() {
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.loadPromise()
+        promiseRepository.summary = Result.failure(ProovException.NetworkUnavailable())
+        promiseRepository.detail = Result.failure(ProovException.NetworkUnavailable())
+
+        viewModel.loadPromise()
+
+        assertNotNull(viewModel.uiState.value.summary)
+        assertNotNull(viewModel.uiState.value.info)
+    }
+
+    @Test
+    fun `요약을 불러올 때 공약이 사라졌으면 닫는다`() = runTest {
+        promiseRepository.summary = Result.failure(PromiseException.PromiseNotFound())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadPromise()
+
+        assertEquals(
+            CrewPromiseDetailSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted),
+            viewModel.sideEffect.first(),
+        )
+    }
+
+    @Test
+    fun `인증 내역 응답의 작성자와 전체 수를 채운다`() {
+        verificationRepository.authorNickname = "달리는 판다"
+        verificationRepository.verificationCount = 12
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.loadVerifications()
+
+        assertEquals("달리는 판다", viewModel.uiState.value.ownerNickname)
+        assertEquals(12, viewModel.uiState.value.verificationCount)
     }
 
     @Test
@@ -146,11 +217,14 @@ class CrewPromiseDetailViewModelTest {
     @Test
     fun `저장소의 알림 시간이 바뀌면 상세 정보에 반영한다`() {
         val reminderStore = CrewPromiseReminderStore()
-        val viewModel = createViewModel(promiseId = "1", reminderStore = reminderStore)
+        reminderStore.save(LocalTime(hour = 8, minute = 0))
+        val viewModel = createViewModel(promiseId = "P1", reminderStore = reminderStore)
+        viewModel.loadPromise()
+        assertEquals(LocalTime(hour = 8, minute = 0), viewModel.uiState.value.info?.reminderTime)
 
         reminderStore.save(null)
 
-        assertEquals(null, viewModel.uiState.value.info.reminderTime)
+        assertEquals(null, viewModel.uiState.value.info?.reminderTime)
     }
 
     @Test
@@ -277,5 +351,6 @@ class CrewPromiseDetailViewModelTest {
         promiseRepository = promiseRepository,
         verificationRepository = verificationRepository,
         cheerRepository = cheerRepository,
+        clock = fixedClock,
     )
 }

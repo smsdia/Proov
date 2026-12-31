@@ -7,7 +7,9 @@ import com.proov.proov.data.promise.remote.dto.request.RegisterVerificationReque
 import com.proov.proov.data.promise.remote.dto.request.UpdatePromiseRequest
 import com.proov.proov.data.promise.remote.dto.response.DeletionPreviewResponse
 import com.proov.proov.data.promise.remote.dto.response.MyVerificationsResponse
+import com.proov.proov.data.promise.remote.dto.response.PromiseDetailResponse
 import com.proov.proov.data.promise.remote.dto.response.PromiseResponse
+import com.proov.proov.data.promise.remote.dto.response.PromiseSummaryResponse
 import com.proov.proov.data.promise.remote.dto.response.RegisteredVerificationResponse
 import com.proov.proov.data.promise.remote.dto.response.VerificationDetailResponse
 import com.proov.proov.data.promise.remote.dto.response.VerificationRecordsResponse
@@ -35,6 +37,18 @@ internal class PromiseService(@AuthHttpClient private val client: HttpClient) {
         request: UpdatePromiseRequest,
     ): PromiseResponse = client.put("api/v1/promises/$promiseId") { setBody(request) }
         .body<BaseResponse<PromiseResponse>>()
+        .requireData()
+
+    suspend fun getPromiseDetail(
+        promiseId: String,
+    ): PromiseDetailResponse = client.get("api/v1/promises/$promiseId")
+        .body<BaseResponse<PromiseDetailResponse>>()
+        .requireData()
+
+    suspend fun getPromiseSummary(
+        promiseId: String,
+    ): PromiseSummaryResponse = client.get("api/v1/promises/$promiseId/summary")
+        .body<BaseResponse<PromiseSummaryResponse>>()
         .requireData()
 
     suspend fun getDeletionPreview(

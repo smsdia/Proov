@@ -23,8 +23,7 @@ internal data class CrewPromiseVerificationCompleteUiModel(
     val achievementRate: Int,
 ) {
     companion object {
-        // TODO: 공약 상세 조회 배포 후 오늘 인증 수, 하루 목표, 달성률을 상세 응답으로 채우고 제거
-        /** 미리보기와 공약 상세 조회 배포 전 화면 확인에 쓰는 임시 인증 결과. [verifiedTime]에 등록한 것으로 만든다. */
+        /** 미리보기에 쓰는 인증 결과. [verifiedTime]에 등록한 것으로 만든다. */
         fun fake(
             verifiedTime: LocalTime,
         ): CrewPromiseVerificationCompleteUiModel = CrewPromiseVerificationCompleteUiModel(

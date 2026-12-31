@@ -1,7 +1,9 @@
 package com.proov.proov.domain.promise.repository
 
 import com.proov.proov.domain.promise.model.PromiseDeletionPreview
+import com.proov.proov.domain.promise.model.PromiseDetail
 import com.proov.proov.domain.promise.model.PromiseSettings
+import com.proov.proov.domain.promise.model.PromiseSummary
 import com.proov.proov.domain.promise.model.SavedPromise
 
 /**
@@ -26,6 +28,16 @@ interface PromiseRepository {
         promiseId: String,
         settings: PromiseSettings,
     ): Result<SavedPromise>
+
+    /** 내 공약의 설정과 이번 주 진행 상황. 작성자가 아니면 `PromiseException.NotMember`. */
+    suspend fun getPromiseDetail(
+        promiseId: String,
+    ): Result<PromiseDetail>
+
+    /** 공약 상세 상단 카드의 요약. */
+    suspend fun getPromiseSummary(
+        promiseId: String,
+    ): Result<PromiseSummary>
 
     /** 내 공약을 지우기 전에 함께 사라질 기록 수. */
     suspend fun getDeletionPreview(

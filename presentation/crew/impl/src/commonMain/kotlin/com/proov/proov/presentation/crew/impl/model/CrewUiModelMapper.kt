@@ -33,11 +33,13 @@ internal fun crewMemberSummary(
 private fun Instant.toEndedDate(
     timeZone: TimeZone,
     today: LocalDate,
-): CrewEndedDate {
-    val date = toLocalDateTime(timeZone).date
-    return CrewEndedDate(
-        year = date.year.takeIf { it != today.year },
-        month = date.month.number,
-        day = date.day,
-    )
-}
+): CrewEndedDate = toLocalDateTime(timeZone).date.toEndedDate(today)
+
+/** 종료일 표시로 바꾼다. [today]와 같은 해면 연도를 생략한다. */
+internal fun LocalDate.toEndedDate(
+    today: LocalDate,
+): CrewEndedDate = CrewEndedDate(
+    year = year.takeIf { it != today.year },
+    month = month.number,
+    day = day,
+)

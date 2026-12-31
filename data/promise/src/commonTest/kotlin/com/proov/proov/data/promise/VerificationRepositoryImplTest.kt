@@ -21,7 +21,8 @@ class VerificationRepositoryImplTest {
             body = request.bodyText
             ok(
                 """{"verificationId":"V1","promiseId":"P1","recordedAtUtc":"2026-12-12T09:00:00Z",
-                    "authorLocalDate":"2026-12-12"}""",
+                    "authorLocalDate":"2026-12-12","todayVerificationCount":2,"dailyTargetCount":2,
+                    "previousAchievementRate":88,"achievementRate":92}""",
                 HttpStatusCode.Created,
             )
         }
@@ -32,6 +33,10 @@ class VerificationRepositoryImplTest {
         assertEquals("""{"content":"오늘은 책을 삼십 분 동안 읽었습니다."}""", body)
         assertEquals(Instant.parse("2026-12-12T09:00:00Z"), registered.recordedAt)
         assertEquals(LocalDate(2026, 12, 12), registered.authorLocalDate)
+        assertEquals(2, registered.todayVerificationCount)
+        assertEquals(2, registered.dailyTargetCount)
+        assertEquals(88, registered.previousAchievementRate)
+        assertEquals(92, registered.achievementRate)
     }
 
     @Test
@@ -41,7 +46,8 @@ class VerificationRepositoryImplTest {
             body = request.bodyText
             ok(
                 """{"verificationId":"V1","promiseId":"P1","recordedAtUtc":"2026-12-12T09:00:00Z",
-                    "authorLocalDate":"2026-12-12"}""",
+                    "authorLocalDate":"2026-12-12","todayVerificationCount":2,"dailyTargetCount":2,
+                    "previousAchievementRate":88,"achievementRate":92}""",
             )
         }
 
@@ -72,14 +78,15 @@ class VerificationRepositoryImplTest {
     }
 
     @Test
-    fun 공약별_인증_기록은_커서와_크기를_보내고_응원을_종류별로_묶는다() = runTest {
+    fun 공약별_인증_기록은_커서와_크기를_보내고_작성자와_전체_수를_함께_매핑한다() = runTest {
         var cursor: String? = null
         var size: String? = null
         val repository = verificationRepository { request ->
             cursor = request.url.parameters["cursor"]
             size = request.url.parameters["size"]
             ok(
-                """{"records":[{"verificationId":"V1","content":null,"recordedAtUtc":"2026-12-12T09:00:00Z",
+                """{"authorNickname":"성실한 수달","isMine":true,"verificationCount":7,
+                    "records":[{"verificationId":"V1","content":null,"recordedAtUtc":"2026-12-12T09:00:00Z",
                     "authorLocalDate":"2026-12-12","cheers":[{"cheerType":"GREAT_JOB","count":2},
                     {"cheerType":"UNKNOWN","count":1}]}],"nextCursor":"C2"}""",
             )
@@ -89,8 +96,11 @@ class VerificationRepositoryImplTest {
 
         assertEquals("C1", cursor)
         assertEquals("20", size)
-        assertEquals("C2", page.nextCursor)
-        val record = page.items.single()
+        assertEquals("성실한 수달", page.authorNickname)
+        assertEquals(true, page.isMine)
+        assertEquals(7, page.verificationCount)
+        assertEquals("C2", page.records.nextCursor)
+        val record = page.records.items.single()
         assertNull(record.content)
         assertEquals(mapOf(CheerType.GREAT_JOB to 2), record.cheers)
     }
@@ -100,7 +110,7 @@ class VerificationRepositoryImplTest {
         var hasCursor = true
         val repository = verificationRepository { request ->
             hasCursor = request.url.parameters.contains("cursor")
-            ok("""{"records":[],"nextCursor":null}""")
+            ok("""{"authorNickname":"성실한 수달","isMine":true,"verificationCount":0,"records":[],"nextCursor":null}""")
         }
 
         repository.getPromiseVerifications("P1", cursor = null, size = 20).getOrThrow()

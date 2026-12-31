@@ -5,9 +5,11 @@ import androidx.compose.runtime.Stable
 import com.proov.proov.core.common.util.TextLengthError
 import com.proov.proov.core.common.util.TextLengthRule
 import com.proov.proov.core.common.util.codePointLength
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationCompleteUiModel
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationImageSource
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationPromiseUiModel
+import kotlinx.collections.immutable.ImmutableSet
 import org.jetbrains.compose.resources.StringResource
 
 /** 글 인증 길이 규칙. 서버와 같이 앞뒤 공백을 뺀 뒤 코드 포인트로 세어 15~300자다. */
@@ -21,6 +23,9 @@ internal val VerificationTextRule = TextLengthRule(
 /**
  * 공약 인증 화면이 그리는 값.
  *
+ * @property inputMethods 화면에 보여 줄 입력 칸. 공약 상세를 받기 전이면 `null`이라 입력 칸을 그리지 않는다.
+ * @property requiresAllMethods [inputMethods]를 모두 채워야 등록할 수 있는지 여부. 공약 상세로 인증 방식을 알았을 때 `true`이고,
+ * 받지 못해 두 칸을 모두 보여 줄 때는 `false`라 하나만 채워도 된다.
  * @property imageUri 촬영하거나 앨범에서 고른 인증 사진. 아직 고르지 않았으면 `null`이다.
  * @property text 글로 남길 인증 내용.
  * @property isSubmitting 인증 등록 요청 중인지 여부. 요청 중에는 등록 버튼을 끈다.
@@ -29,6 +34,8 @@ internal val VerificationTextRule = TextLengthRule(
 @Stable
 internal data class CrewPromiseVerificationUiState(
     val promise: CrewPromiseVerificationPromiseUiModel = CrewPromiseVerificationPromiseUiModel(),
+    val inputMethods: ImmutableSet<CrewPromiseVerifyMethod>? = null,
+    val requiresAllMethods: Boolean = false,
     val imageUri: String? = null,
     val text: TextFieldState = TextFieldState(),
     val isSubmitting: Boolean = false,
@@ -38,16 +45,32 @@ internal data class CrewPromiseVerificationUiState(
     val textLength: Int
         get() = VerificationTextRule.length(text.text)
 
-    /** 글 길이 오류. 글을 쓰지 않았으면 선택 입력이라 오류로 보지 않는다. */
+    val isPhotoVisible: Boolean
+        get() = inputMethods?.contains(CrewPromiseVerifyMethod.PHOTO) == true
+
+    val isTextVisible: Boolean
+        get() = inputMethods?.contains(CrewPromiseVerifyMethod.TEXT) == true
+
+    /** 글 길이 오류. 글을 쓰지 않았으면 아직 입력 전이라 오류로 보지 않는다. */
     val textError: TextLengthError?
         get() = VerificationTextRule.validate(text.text, allowEmpty = true)
 
     /**
-     * 사진이나 글 중 하나라도 있으면 등록 버튼을 켠다. 글을 쓰기 시작했으면 사진이 있어도 글 길이를 지켜야 한다.
-     * TODO: 공약 상세 조회 배포 후 공약의 인증 방식에 맞는 입력만 요구한다
+     * 보이는 칸을 채웠을 때 등록 버튼을 켠다. 글을 쓰기 시작했으면 글 길이를 지켜야 한다.
+     * [requiresAllMethods]이면 보이는 칸을 모두, 아니면 하나라도 채워야 한다.
      */
     val isSubmitEnabled: Boolean
-        get() = !isSubmitting && textError == null && (imageUri != null || textLength > 0)
+        get() {
+            if (isSubmitting || inputMethods.isNullOrEmpty()) return false
+            if (isTextVisible && textError != null) return false
+            val hasPhoto = isPhotoVisible && imageUri != null
+            val hasText = isTextVisible && textLength > 0
+            return if (requiresAllMethods) {
+                (!isPhotoVisible || hasPhoto) && (!isTextVisible || hasText)
+            } else {
+                hasPhoto || hasText
+            }
+        }
 }
 
 /** 공약 인증 화면에서 Route로 올라가는 사용자 입력. */
