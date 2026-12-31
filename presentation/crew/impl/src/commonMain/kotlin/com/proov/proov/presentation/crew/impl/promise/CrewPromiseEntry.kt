@@ -57,8 +57,8 @@ internal fun EntryProviderScope<NavKey>.crewPromiseEntries(
         CrewPromiseReminderRoute(navigateUp = navigator::goBack)
     }
 
-    entry<CrewPromiseEdit> {
-        CrewPromiseEditRoute(navigateUp = navigator::goBack)
+    entry<CrewPromiseEdit> { key ->
+        CrewPromiseEditRoute(promiseId = key.promiseId, navigateUp = navigator::goBack)
     }
 
     entry<CrewPromiseVerification> { key ->

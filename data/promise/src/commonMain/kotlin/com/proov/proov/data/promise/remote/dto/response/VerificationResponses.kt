@@ -4,6 +4,7 @@ import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.data.promise.cheer.remote.dto.response.toCheerTypeOrNull
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
+import com.proov.proov.domain.promise.model.PromiseVerificationPage
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.VerificationDetail
 import com.proov.proov.domain.promise.model.VerificationRecord
@@ -17,23 +18,36 @@ internal data class RegisteredVerificationResponse(
     val promiseId: String,
     val recordedAtUtc: String,
     val authorLocalDate: String,
+    val todayVerificationCount: Long,
+    val dailyTargetCount: Int,
+    val previousAchievementRate: Int,
+    val achievementRate: Int,
 ) {
     fun toDomain(): RegisteredVerification = RegisteredVerification(
         verificationId = verificationId,
         promiseId = promiseId,
         recordedAt = Instant.parse(recordedAtUtc),
         authorLocalDate = LocalDate.parse(authorLocalDate),
+        todayVerificationCount = todayVerificationCount.toInt(),
+        dailyTargetCount = dailyTargetCount,
+        previousAchievementRate = previousAchievementRate,
+        achievementRate = achievementRate,
     )
 }
 
 @Serializable
 internal data class VerificationRecordsResponse(
+    val authorNickname: String,
+    val isMine: Boolean,
+    val verificationCount: Long,
     val records: List<VerificationRecordResponse>,
     val nextCursor: String? = null,
 ) {
-    fun toDomain(): CursorPage<VerificationRecord> = CursorPage(
-        items = records.map { it.toDomain() },
-        nextCursor = nextCursor,
+    fun toDomain(): PromiseVerificationPage = PromiseVerificationPage(
+        records = CursorPage(items = records.map { it.toDomain() }, nextCursor = nextCursor),
+        authorNickname = authorNickname,
+        isMine = isMine,
+        verificationCount = verificationCount.toInt(),
     )
 }
 

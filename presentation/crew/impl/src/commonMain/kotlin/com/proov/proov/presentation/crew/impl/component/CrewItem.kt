@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.badge.ProovBadge
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
+import com.proov.proov.presentation.crew.impl.model.CrewEndedDate
 import com.proov.proov.presentation.crew.impl.model.CrewUiModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -114,9 +115,23 @@ internal fun CrewCompletedItem(
     crew: CrewUiModel,
     modifier: Modifier = Modifier,
 ) {
+    // TODO: 종료 모임 상세 디자인 확정 후 진입 허용
+    CrewEndedCard(
+        title = crew.name,
+        endedDate = crew.endedDate,
+        modifier = modifier,
+    )
+}
+
+/** [title]과 종료일, 종료 배지를 보여 주는 종료 카드. 종료된 모임 목록과 종료된 공약 상세가 함께 쓴다. */
+@Composable
+internal fun CrewEndedCard(
+    title: String,
+    endedDate: CrewEndedDate?,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(12.dp)
 
-    // TODO: 종료 모임 상세 디자인 확정 후 진입 허용
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -126,8 +141,8 @@ internal fun CrewCompletedItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CrewCompletedInfo(
-            crewName = crew.name,
-            crewInfo = crew.endedDate?.let { crewEndedDateText(it) }.orEmpty(),
+            crewName = title,
+            crewInfo = endedDate?.let { crewEndedDateText(it) }.orEmpty(),
             modifier = Modifier
                 .weight(1f)
         )

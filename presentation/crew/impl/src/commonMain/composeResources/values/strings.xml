@@ -196,6 +196,10 @@
     <string name="crew_promise_edit_remaining">이 공약은 %1$d회 더 고칠 수 있어요</string>
     <string name="crew_promise_edit_notice">공약 1개당 수정은 3회까지 가능해요.\n제목과 인증 주기, 기간, 인증 방식을 모두 바꿀 수 있어요.</string>
     <string name="crew_promise_edit_save">수정하기</string>
+    <string name="crew_promise_edit_error_revision_limit">이 공약은 더 이상 고칠 수 없어요.</string>
+    <string name="crew_promise_edit_error_end_date_passed">종료일이 지났어요. 기간을 다시 골라 주세요.</string>
+    <string name="crew_promise_edit_error_crew_ended">이미 종료된 모임이라 공약을 고칠 수 없어요.</string>
+    <string name="crew_promise_edit_error_failed">공약 수정에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_promise_select_empty_title">공약을 만들 모임이 없어요</string>
     <string name="crew_promise_detail_verification_empty_title">인증 내역이 없어요</string>
     <string name="crew_promise_detail_cheer_empty_title">받은 응원이 없어요</string>
@@ -209,6 +213,7 @@
     <string name="crew_promise_detail_stat_count">%1$d회</string>
     <string name="crew_promise_detail_stat_days">%1$d일</string>
     <string name="crew_promise_detail_info_status">현재 상태</string>
+    <string name="crew_promise_detail_info_status_value">주 %1$d일 중 %2$d일 달성</string>
     <string name="crew_promise_detail_verification_nickname_me">%1$s(나)</string>
     <string name="crew_promise_detail_verification_date">%1$s %2$s</string>
     <string name="crew_promise_detail_delete_verification_count">인증 기록 %1$d건이 함께 삭제돼요.</string>

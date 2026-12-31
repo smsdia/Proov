@@ -32,6 +32,8 @@ import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDe
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailMoreMenu
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailTab
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailVerificationUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseProgressUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseSummaryUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewReceivedCheerUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import org.jetbrains.compose.resources.getString
@@ -57,6 +59,7 @@ internal fun CrewPromiseDetailRoute(
     val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadPromise()
         viewModel.loadVerifications()
         viewModel.loadCheers()
     }
@@ -110,27 +113,20 @@ private fun CrewPromiseDetailScreen(
         CrewPromiseDetailTopbar(
             onClickBack = { onAction(CrewPromiseDetailAction.BackClick) },
             onClickMore = screenState::openMoreSheet,
-            isMe = uiState.isMine,
+            isMe = uiState.canOpenMore,
         )
 
         // 달성 요약과 탭은 스크롤되지 않는 고정 영역이다
         Column(
             modifier = Modifier.padding(horizontal = HorizontalPadding),
         ) {
-            CrewPromiseDetailInfoCard(
-                crewName = uiState.crewName,
-                promiseName = uiState.promiseName,
-                achievementRate = uiState.achievementRate,
-                verifiedCount = uiState.verifiedCount,
-                streakDays = uiState.streakDays,
-                goalCount = uiState.goalCount,
-            )
+            CrewPromiseDetailInfoCard(summary = uiState.summary)
 
             Spacer(modifier = Modifier.height(20.dp))
 
             CrewPromiseDetailInfoTab(
                 selectedTab = screenState.selectedTab,
-                verificationCount = uiState.verifiedCount,
+                verificationCount = uiState.verificationCount,
                 cheerCount = uiState.cheerTotalCount,
                 onSelectTab = screenState::selectTab,
             )
@@ -141,15 +137,20 @@ private fun CrewPromiseDetailScreen(
         when (screenState.selectedTab) {
             CrewPromiseDetailTab.INFO -> CrewPromiseDetailInfoTabInfoContent(
                 info = uiState.info,
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = HorizontalPadding, vertical = 12.dp),
+                // 받는 중에는 받은 응원 탭처럼 남은 영역의 가운데에 로딩을 보인다
+                modifier = (
+                    if (uiState.info == null) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier.verticalScroll(rememberScrollState())
+                    }
+                    ).padding(horizontal = HorizontalPadding, vertical = 12.dp),
             )
 
             CrewPromiseDetailTab.VERIFICATION -> CrewPromiseDetailInfoTabVerificationContent(
                 verifications = uiState.verifications,
                 ownerNickname = uiState.ownerNickname,
-                isMine = uiState.isMine,
+                isMine = uiState.summary?.isMine == true,
                 isLoadingMore = uiState.isLoadingMoreVerifications,
                 onClickVerification = { onAction(CrewPromiseDetailAction.VerificationClick(it)) },
                 onLoadMore = { onAction(CrewPromiseDetailAction.VerificationLoadMore) },
@@ -184,11 +185,12 @@ private fun CrewPromiseDetailScreen(
         )
     }
 
-    if (screenState.isMoreSheetVisible) {
+    val info = uiState.info
+    if (screenState.isMoreSheetVisible && info != null) {
         CrewPromiseDetailInfoMoreBottomSheet(
-            promiseName = uiState.promiseName,
-            info = uiState.info,
-            verificationCount = uiState.verifiedCount,
+            promiseName = uiState.summary?.promiseName.orEmpty(),
+            info = info,
+            verificationCount = uiState.verificationCount,
             onClickMenu = {
                 screenState.closeMoreSheet()
                 if (it == CrewPromiseDetailMoreMenu.DELETE) screenState.resetDeleteCheck()
@@ -205,14 +207,22 @@ private fun CrewPromiseDetailScreenPreview() {
     ProovTheme {
         CrewPromiseDetailScreen(
             uiState = CrewPromiseDetailUiState(
-                crewName = "푸루루루부",
-                promiseName = "매일 30분 독서",
-                achievementRate = 60,
-                verifiedCount = 12,
-                streakDays = 5,
-                goalCount = 20,
+                summary = CrewPromiseSummaryUiModel(
+                    crewId = "G1",
+                    crewName = "푸루루루부",
+                    promiseName = "매일 30분 독서",
+                    isMine = true,
+                    endedDate = null,
+                    progress = CrewPromiseProgressUiModel(
+                        achievementRate = 60,
+                        verifiedCount = 12,
+                        streakDays = 5,
+                        goalCount = 20,
+                    ),
+                    remainingRevisionCount = 3,
+                ),
                 ownerNickname = "달리는 판다",
-                isMine = true,
+                verificationCount = 12,
                 info = CrewPromiseDetailInfoUiModel.fake(),
                 verifications = CrewPromiseDetailVerificationUiModel.fakes(),
                 cheers = CrewReceivedCheerUiModel.fakes(),

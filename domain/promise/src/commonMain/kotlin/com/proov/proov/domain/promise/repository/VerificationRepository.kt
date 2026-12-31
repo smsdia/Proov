@@ -2,9 +2,9 @@ package com.proov.proov.domain.promise.repository
 
 import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
+import com.proov.proov.domain.promise.model.PromiseVerificationPage
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.VerificationDetail
-import com.proov.proov.domain.promise.model.VerificationRecord
 
 /**
  * 인증 계약. 캐시 없이 매번 서버에 요청한다. 실패는 [PromiseException][com.proov.proov.domain.promise.model.PromiseException]과
@@ -22,12 +22,12 @@ interface VerificationRepository {
         content: String?,
     ): Result<RegisteredVerification>
 
-    /** 같은 모임 참여자가 보는 공약의 인증 기록. 나의 인증 기록의 공약별 커서로도 이어 읽는다. */
+    /** 같은 모임 참여자가 보는 공약의 인증 기록과 작성자 정보. 나의 인증 기록의 공약별 커서로도 이어 읽는다. */
     suspend fun getPromiseVerifications(
         promiseId: String,
         cursor: String?,
         size: Int,
-    ): Result<CursorPage<VerificationRecord>>
+    ): Result<PromiseVerificationPage>
 
     /** 인증 한 건의 상세와 응원 여부. */
     suspend fun getVerificationDetail(

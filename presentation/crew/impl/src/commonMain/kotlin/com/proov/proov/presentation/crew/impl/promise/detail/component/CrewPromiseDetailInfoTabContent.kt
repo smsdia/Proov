@@ -63,6 +63,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_complete_re
 import proov.presentation.crew.impl.generated.resources.crew_promise_complete_verify_label
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_cheer_empty_title
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_info_status
+import proov.presentation.crew.impl.generated.resources.crew_promise_detail_info_status_value
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_stat_count
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_date
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_verification_empty_title
@@ -72,11 +73,19 @@ private const val LOADING_FOOTER_KEY = "loading"
 
 private val CardShape = RoundedCornerShape(12.dp)
 
+/** 상세 정보 탭. [info]를 아직 받지 못했으면 가운데에 로딩 표시를 보여 준다. */
 @Composable
 internal fun CrewPromiseDetailInfoTabInfoContent(
-    info: CrewPromiseDetailInfoUiModel,
+    info: CrewPromiseDetailInfoUiModel?,
     modifier: Modifier = Modifier,
 ) {
+    if (info == null) {
+        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CrewLoadingIndicator()
+        }
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -102,7 +111,11 @@ internal fun CrewPromiseDetailInfoTabInfoContent(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = info.currentStatus,
+                text = stringResource(
+                    Res.string.crew_promise_detail_info_status_value,
+                    info.weeklyDays,
+                    info.thisWeekAchievedDays,
+                ),
                 style = Proov.typography.title.t18,
                 color = Proov.colors.neutral.n900,
                 maxLines = 1,
@@ -414,9 +427,9 @@ private fun CrewPromiseDetailInfoTabContentPreview() {
         Column {
             CrewPromiseDetailInfoTabInfoContent(
                 info = CrewPromiseDetailInfoUiModel(
-                    currentStatus = "주 3회 중 1회 달성",
                     frequency = CrewPromiseFrequency.WEEKLY,
                     weeklyDays = 3,
+                    thisWeekAchievedDays = 1,
                     dailyCount = 1,
                     period = CrewPromisePeriod(LocalDate(2026, 11, 9), LocalDate(2026, 12, 6)),
                     verifyMethods = persistentListOf(CrewPromiseVerifyMethod.PHOTO),

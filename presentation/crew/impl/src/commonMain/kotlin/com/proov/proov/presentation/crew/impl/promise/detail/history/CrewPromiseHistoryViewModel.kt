@@ -119,6 +119,7 @@ class CrewPromiseHistoryViewModel(private val verificationRepository: Verificati
         scope = viewModelScope,
         fetch = { cursor ->
             verificationRepository.getPromiseVerifications(promiseId, cursor = cursor, size = HISTORY_RECORD_PAGE_SIZE)
+                .map { it.records }
         },
         key = VerificationRecord::verificationId,
         onChange = { records, isLoadingMore ->

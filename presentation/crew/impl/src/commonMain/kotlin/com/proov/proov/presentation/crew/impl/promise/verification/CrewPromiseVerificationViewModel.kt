@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.promise.model.PromiseException
+import com.proov.proov.domain.promise.repository.PromiseRepository
 import com.proov.proov.domain.promise.repository.VerificationRepository
+import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
+import com.proov.proov.presentation.crew.impl.promise.input.model.toUiModel
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationCompleteUiModel
-import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationPromiseUiModel
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -14,6 +17,9 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,16 +42,65 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_verificatio
 @AssistedInject
 class CrewPromiseVerificationViewModel(
     @Assisted private val promiseId: String,
+    private val promiseRepository: PromiseRepository,
     private val verificationRepository: VerificationRepository,
 ) : ViewModel() {
-    // TODO: 공약 상세 조회 배포 후 promiseId로 인증 대상 공약을 조회해 헤더를 채운다
-    private val uiStateFlow = MutableStateFlow(
-        CrewPromiseVerificationUiState(promise = CrewPromiseVerificationPromiseUiModel.fake()),
-    )
+    private val uiStateFlow = MutableStateFlow(CrewPromiseVerificationUiState())
     internal val uiState: StateFlow<CrewPromiseVerificationUiState> = uiStateFlow.asStateFlow()
 
     private val sideEffectChannel = Channel<CrewPromiseVerificationSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<CrewPromiseVerificationSideEffect> = sideEffectChannel.receiveAsFlow()
+
+    private var promiseJob: Job? = null
+
+    init {
+        // 사진을 고르러 다녀올 때마다 입력 칸이 바뀌지 않도록 화면을 열 때 한 번만 불러온다
+        loadPromise()
+    }
+
+    /**
+     * 헤더에 쓸 공약 요약과, 오늘 인증 수와 인증 방식이 담긴 공약 상세를 함께 다시 불러온다.
+     * 상세를 받지 못했거나 앱이 아는 인증 방식이 없으면 두 입력 칸을 모두 보여 주고 하나만 채워도 등록하게 둔다.
+     * 안내는 한 번만 한다.
+     */
+    internal fun loadPromise() {
+        promiseJob?.cancel()
+        promiseJob = viewModelScope.launch {
+            val summary = async { promiseRepository.getPromiseSummary(promiseId) }
+            val detail = async { promiseRepository.getPromiseDetail(promiseId) }
+            val summaryResult = summary.await()
+            val detailResult = detail.await()
+
+            uiStateFlow.update { state ->
+                val loadedSummary = summaryResult.getOrNull()
+                val loadedDetail = detailResult.getOrNull()
+                val header = state.promise.copy(
+                    promiseName = loadedSummary?.title ?: state.promise.promiseName,
+                    crewName = loadedSummary?.crewName ?: state.promise.crewName,
+                    dailyGoalCount = loadedDetail?.dailyTargetCount ?: state.promise.dailyGoalCount,
+                    todayVerifiedCount = loadedDetail?.todayVerificationCount ?: state.promise.todayVerifiedCount,
+                )
+                val loadedMethods = loadedDetail?.verificationMethods?.map { it.toUiModel() }?.toImmutableSet()
+                when {
+                    !loadedMethods.isNullOrEmpty() -> state.copy(
+                        promise = header,
+                        inputMethods = loadedMethods,
+                        requiresAllMethods = true,
+                    )
+                    // 이미 받은 인증 방식은 다시 받다 실패해도 그대로 둔다
+                    state.inputMethods != null -> state.copy(promise = header)
+                    else -> state.copy(
+                        promise = header,
+                        inputMethods = CrewPromiseVerifyMethod.entries.toImmutableSet(),
+                        requiresAllMethods = false,
+                    )
+                }
+            }
+            (summaryResult.exceptionOrNull() ?: detailResult.exceptionOrNull())?.let {
+                sideEffectChannel.send(it.toLoadSideEffect())
+            }
+        }
+    }
 
     /** 촬영하거나 앨범에서 고른 사진 [uri]를 인증 사진으로 정한다. */
     internal fun changeImage(
@@ -58,7 +113,7 @@ class CrewPromiseVerificationViewModel(
     internal fun submit() {
         val state = uiStateFlow.value
         if (!state.isSubmitEnabled) return
-        val content = state.text.text.trim().toString().ifEmpty { null }
+        val content = state.text.text.trim().toString().takeIf { state.isTextVisible }?.ifEmpty { null }
         uiStateFlow.update { it.copy(isSubmitting = true) }
 
         viewModelScope.launch {
@@ -69,9 +124,14 @@ class CrewPromiseVerificationViewModel(
                     uiStateFlow.update {
                         it.copy(
                             isSubmitting = false,
-                            // TODO: 공약 상세 조회 배포 후 오늘 인증 수, 하루 목표, 달성률을 상세 응답으로 채운다
-                            completed = CrewPromiseVerificationCompleteUiModel.fake(verifiedTime)
-                                .copy(verificationId = registered.verificationId),
+                            completed = CrewPromiseVerificationCompleteUiModel(
+                                verificationId = registered.verificationId,
+                                verifiedTime = verifiedTime,
+                                todayVerifiedCount = registered.todayVerificationCount,
+                                dailyGoalCount = registered.dailyTargetCount,
+                                previousAchievementRate = registered.previousAchievementRate,
+                                achievementRate = registered.achievementRate,
+                            ),
                         )
                     }
                 }
@@ -90,6 +150,14 @@ class CrewPromiseVerificationViewModel(
             @Assisted promiseId: String,
         ): CrewPromiseVerificationViewModel
     }
+}
+
+/** 공약을 불러오지 못했을 때. 공약이 사라졌거나 참여자가 아니면 닫고, 그 외에는 화면을 둔 채 안내한다. */
+private fun Throwable.toLoadSideEffect(): CrewPromiseVerificationSideEffect = when (this) {
+    is PromiseException.NotMember -> CrewPromiseVerificationSideEffect.CloseAsNotMember
+    is PromiseException.PromiseNotFound ->
+        CrewPromiseVerificationSideEffect.CloseWithToast(Res.string.crew_promise_error_deleted)
+    else -> CrewPromiseVerificationSideEffect.ShowToast(toCrewErrorMessage())
 }
 
 private fun Throwable.toSideEffect(): CrewPromiseVerificationSideEffect = when (this) {

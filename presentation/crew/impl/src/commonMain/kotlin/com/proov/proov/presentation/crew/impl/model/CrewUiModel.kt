@@ -23,8 +23,7 @@ internal data class CrewUiModel(
         get() = endedDate != null
 
     companion object {
-        // TODO: 서버 연동 시 공약 만들기의 모임 선택과 공약 상세를 서버 데이터로 교체하고 제거
-        /** 미리보기와 서버 연동 전 화면 확인에 쓰는 임시 모임 목록. 진행 중과 종료가 섞여 있다. */
+        /** 미리보기에 쓰는 모임 목록. 진행 중과 종료가 섞여 있다. */
         fun fakes(): ImmutableList<CrewUiModel> = persistentListOf(
             CrewUiModel(
                 crewId = "1",

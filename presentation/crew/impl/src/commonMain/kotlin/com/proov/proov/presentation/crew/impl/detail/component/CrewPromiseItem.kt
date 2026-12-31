@@ -37,11 +37,15 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_promise_chee
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_verify
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
-/** 공약 이름과 정보, 달성률을 보여 주는 공약 카드. 모임 카드와 같은 구성이고 색은 초록을 쓴다. */
+/**
+ * 공약 이름과 정보, 달성률을 보여 주는 공약 카드. 모임 카드와 같은 구성이고 색은 초록을 쓴다.
+ *
+ * @param onClickPromise 카드를 눌렀을 때. `null`이면 카드가 눌리지 않는다. 공약 상세는 내 공약만 연다.
+ */
 @Composable
 internal fun CrewPromiseItem(
     promise: CrewPromiseUiModel,
-    onClickPromise: () -> Unit,
+    onClickPromise: (() -> Unit)?,
     onClickVerify: () -> Unit,
     onClickCheer: () -> Unit,
     modifier: Modifier = Modifier,
@@ -52,7 +56,7 @@ internal fun CrewPromiseItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .clickable(onClick = onClickPromise)
+            .then(if (onClickPromise != null) Modifier.clickable(onClick = onClickPromise) else Modifier)
             .background(color = Proov.colors.neutral.n0, shape = shape)
             .border(width = 1.dp, color = Proov.colors.neutral.n200, shape = shape)
             .padding(16.dp),

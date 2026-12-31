@@ -64,6 +64,71 @@ class PromiseRepositoryImplTest {
     }
 
     @Test
+    fun 상세는_설정과_이번_주_진행을_매핑하고_모르는_인증_방식은_뺀다() = runTest {
+        var path = ""
+        val repository = promiseRepository { request ->
+            path = request.path
+            ok(
+                """{"verificationMethods":["TEXT","VIDEO"],"startsOn":"2026-12-12","endsOn":"2027-01-08",
+                    "weeklyTargetDays":3,"dailyTargetCount":2,"thisWeekAchievedDays":1,"todayVerificationCount":1}""",
+            )
+        }
+
+        val detail = repository.getPromiseDetail("P1").getOrThrow()
+
+        assertEquals("/api/v1/promises/P1", path)
+        assertEquals(setOf(VerificationMethod.TEXT), detail.verificationMethods)
+        assertEquals(LocalDate(2026, 12, 12), detail.startsOn)
+        assertEquals(LocalDate(2027, 1, 8), detail.endsOn)
+        assertEquals(1, detail.thisWeekAchievedDays)
+        assertEquals(1, detail.todayVerificationCount)
+    }
+
+    @Test
+    fun 상세를_작성자가_아닌_회원이_부르면_NotMember() = runTest {
+        val repository = promiseRepository { fail(HttpStatusCode.Forbidden, "FORBIDDEN") }
+
+        assertIs<PromiseException.NotMember>(repository.getPromiseDetail("P1").exceptionOrNull())
+    }
+
+    @Test
+    fun 요약은_진행_중이면_달성_현황을_매핑한다() = runTest {
+        var path = ""
+        val repository = promiseRepository { request ->
+            path = request.path
+            ok(
+                """{"promiseTitle":"책 읽기","groupId":"G1","groupName":"책 읽는 모임","isMine":true,
+                    "endsOn":"2027-01-08","isEnded":false,"progress":{"achievementRate":14,"verificationCount":4,
+                    "currentStreakDays":2,"targetVerificationCount":28},"remainingRevisionCount":3}""",
+            )
+        }
+
+        val summary = repository.getPromiseSummary("P1").getOrThrow()
+
+        assertEquals("/api/v1/promises/P1/summary", path)
+        assertEquals("G1", summary.crewId)
+        assertEquals(LocalDate(2027, 1, 8), summary.endsOn)
+        assertEquals(14, summary.progress?.achievementRate)
+        assertEquals(28, summary.progress?.targetVerificationCount)
+        assertEquals(3, summary.remainingRevisionCount)
+    }
+
+    @Test
+    fun 요약은_종료된_공약이면_달성_현황이_없다() = runTest {
+        val repository = promiseRepository {
+            ok(
+                """{"promiseTitle":"책 읽기","groupId":"G1","groupName":"책 읽는 모임","isMine":true,
+                    "endsOn":"2026-08-31","isEnded":true,"progress":null,"remainingRevisionCount":3}""",
+            )
+        }
+
+        val summary = repository.getPromiseSummary("P1").getOrThrow()
+
+        assertEquals(true, summary.isEnded)
+        assertEquals(null, summary.progress)
+    }
+
+    @Test
     fun 삭제_미리보기는_개수를_Int로_바꾼다() = runTest {
         val repository = promiseRepository {
             ok("""{"promiseTitle":"아침 달리기","verificationCount":2,"receivedCheerCount":1}""")

@@ -35,8 +35,7 @@ internal data class CrewPromiseUiModel(
         }
 
     companion object {
-        // TODO: 서버 연동 시 공약 상세를 서버 데이터로 교체하고 제거
-        /** 미리보기와 서버 연동 전 화면 확인에 쓰는 임시 공약 목록. 내 공약과 친구 공약이 섞여 있다. */
+        /** 미리보기에 쓰는 공약 목록. 내 공약과 친구 공약이 섞여 있다. */
         fun fakes(): ImmutableList<CrewPromiseUiModel> = persistentListOf(
             CrewPromiseUiModel(promiseId = "1", title = "매일 30분 독서", achievementRate = 60),
             CrewPromiseUiModel(

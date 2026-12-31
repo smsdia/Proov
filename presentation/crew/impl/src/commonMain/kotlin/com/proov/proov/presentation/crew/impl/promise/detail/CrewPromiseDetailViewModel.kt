@@ -8,13 +8,11 @@ import com.proov.proov.domain.promise.model.PromiseException
 import com.proov.proov.domain.promise.model.VerificationRecord
 import com.proov.proov.domain.promise.repository.PromiseRepository
 import com.proov.proov.domain.promise.repository.VerificationRepository
-import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilter
-import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
-import com.proov.proov.presentation.crew.impl.model.CrewUiModel
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
 import com.proov.proov.presentation.crew.impl.paging.CursorPager
-import com.proov.proov.presentation.crew.impl.promise.detail.model.CrewPromiseDetailInfoUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.toDetailUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.toInfoUiModel
+import com.proov.proov.presentation.crew.impl.promise.detail.model.toUiModel
 import com.proov.proov.presentation.crew.impl.promise.detail.model.toUiModels
 import com.proov.proov.presentation.crew.impl.promise.detail.reminder.CrewPromiseReminderStore
 import com.proov.proov.presentation.crew.impl.util.CloseOnce
@@ -27,6 +25,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,11 +35,13 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.StringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_completed
 import proov.presentation.crew.impl.generated.resources.crew_promise_detail_delete_failed
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
+import kotlin.time.Clock
 
 // 인증 내역은 서버 기본 크기만큼 끊어 읽는다
 internal const val VERIFICATION_PAGE_SIZE = 20
@@ -49,15 +50,14 @@ internal const val VERIFICATION_PAGE_SIZE = 20
 @AssistedInject
 class CrewPromiseDetailViewModel(
     @Assisted private val promiseId: String,
-    reminderStore: CrewPromiseReminderStore,
+    private val reminderStore: CrewPromiseReminderStore,
     private val promiseRepository: PromiseRepository,
     private val verificationRepository: VerificationRepository,
     private val cheerRepository: CheerRepository,
+    private val clock: Clock,
 ) : ViewModel() {
-    // TODO: 공약 상세 조회 배포 후 promiseId로 공약 상세를 조회해 상단 요약, 상세 정보, isMine을 채우고 제거
-    private val promise = CrewPromiseUiModel.fakes().firstOrNull { it.promiseId == promiseId }
-
-    private val uiStateFlow = MutableStateFlow(createUiState())
+    // 첫 화면에서 빈 상태가 먼저 보이지 않도록 ON_START에서 받기 전부터 받는 중으로 둔다
+    private val uiStateFlow = MutableStateFlow(CrewPromiseDetailUiState(isLoadingCheers = true))
     internal val uiState: StateFlow<CrewPromiseDetailUiState> = uiStateFlow.asStateFlow()
 
     private val sideEffectChannel = Channel<CrewPromiseDetailSideEffect>(Channel.BUFFERED)
@@ -67,6 +67,12 @@ class CrewPromiseDetailViewModel(
         scope = viewModelScope,
         fetch = { cursor ->
             verificationRepository.getPromiseVerifications(promiseId, cursor = cursor, size = VERIFICATION_PAGE_SIZE)
+                .onSuccess { page ->
+                    uiStateFlow.update {
+                        it.copy(ownerNickname = page.authorNickname, verificationCount = page.verificationCount)
+                    }
+                }
+                .map { it.records }
         },
         key = VerificationRecord::verificationId,
         onChange = { records, isLoadingMore ->
@@ -80,6 +86,7 @@ class CrewPromiseDetailViewModel(
         },
         onError = { handleFailure(it) },
     )
+    private var promiseJob: Job? = null
     private var cheersJob: Job? = null
     private var deleteJob: Job? = null
     private val closeOnce = CloseOnce(sideEffectChannel)
@@ -88,24 +95,33 @@ class CrewPromiseDetailViewModel(
         // 수정, 알림 설정 화면에서 저장한 알림 시간을 상세 정보에 바로 보여 준다
         viewModelScope.launch {
             reminderStore.reminderTime.collect { time ->
-                uiStateFlow.update { it.copy(info = it.info.copy(reminderTime = time)) }
+                uiStateFlow.update { it.copy(info = it.info?.copy(reminderTime = time)) }
             }
         }
     }
 
-    private fun createUiState() = CrewPromiseDetailUiState(
-        crewName = CrewUiModel.fakes().firstOrNull()?.name.orEmpty(),
-        promiseName = promise?.title.orEmpty(),
-        achievementRate = promise?.achievementRate ?: 0,
-        verifiedCount = 12,
-        streakDays = 5,
-        goalCount = 20,
-        ownerNickname = "달리는 판다",
-        isMine = promise?.filter == CrewDetailPromiseFilter.MINE,
-        info = CrewPromiseDetailInfoUiModel.fake(),
-        // 첫 화면에서 빈 상태가 먼저 보이지 않도록 ON_START에서 받기 전부터 받는 중으로 둔다
-        isLoadingCheers = true,
-    )
+    /**
+     * 상단 요약과 상세 정보를 함께 다시 불러온다. 각각 받은 값만 반영하고, 실패하면 받았던 값을 그대로 둔다.
+     * 둘 다 실패해도 안내는 한 번만 한다.
+     */
+    internal fun loadPromise() {
+        promiseJob?.cancel()
+        promiseJob = viewModelScope.launch {
+            val summary = async { promiseRepository.getPromiseSummary(promiseId) }
+            val detail = async { promiseRepository.getPromiseDetail(promiseId) }
+            val summaryResult = summary.await()
+            val detailResult = detail.await()
+
+            val today = clock.todayIn(TimeZone.currentSystemDefault())
+            uiStateFlow.update { state ->
+                state.copy(
+                    summary = summaryResult.getOrNull()?.toUiModel(today) ?: state.summary,
+                    info = detailResult.getOrNull()?.toInfoUiModel(reminderStore.reminderTime.value) ?: state.info,
+                )
+            }
+            (summaryResult.exceptionOrNull() ?: detailResult.exceptionOrNull())?.let { handleFailure(it) }
+        }
+    }
 
     /** 인증 내역을 첫 페이지부터 다시 불러온다. 실패하면 이전 목록을 둔다. */
     internal fun loadVerifications() {

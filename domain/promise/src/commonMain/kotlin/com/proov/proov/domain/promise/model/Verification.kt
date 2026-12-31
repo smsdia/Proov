@@ -1,5 +1,6 @@
 package com.proov.proov.domain.promise.model
 
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
@@ -9,12 +10,33 @@ import kotlin.time.Instant
  *
  * @property recordedAt 서버가 요청을 받은 시각
  * @property authorLocalDate 작성자 시간대 기준 인증 날짜
+ * @property todayVerificationCount 이번 인증을 포함해 오늘 이 공약에 남긴 인증 수
+ * @property previousAchievementRate 이번 인증 직전의 공약 달성률(0~100)
+ * @property achievementRate 이번 인증을 반영한 공약 달성률(0~100). 목표를 넘긴 인증이면 직전 값과 같을 수 있다
  */
 data class RegisteredVerification(
     val verificationId: String,
     val promiseId: String,
     val recordedAt: Instant,
     val authorLocalDate: LocalDate,
+    val todayVerificationCount: Int,
+    val dailyTargetCount: Int,
+    val previousAchievementRate: Int,
+    val achievementRate: Int,
+)
+
+/**
+ * 공약별 인증 기록 한 페이지와 공약 작성자 정보.
+ *
+ * @property authorNickname 공약 작성자 닉네임. 모든 기록의 작성자다
+ * @property isMine 조회한 회원이 작성자인지 여부
+ * @property verificationCount 페이지와 관계없는 공약의 전체 인증 수
+ */
+data class PromiseVerificationPage(
+    val records: CursorPage<VerificationRecord>,
+    val authorNickname: String,
+    val isMine: Boolean,
+    val verificationCount: Int,
 )
 
 /**

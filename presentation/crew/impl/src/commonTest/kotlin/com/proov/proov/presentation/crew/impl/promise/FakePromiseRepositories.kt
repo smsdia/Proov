@@ -5,11 +5,16 @@ import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
 import com.proov.proov.domain.promise.cheer.repository.CheerRepository
 import com.proov.proov.domain.promise.model.PromiseDeletionPreview
+import com.proov.proov.domain.promise.model.PromiseDetail
+import com.proov.proov.domain.promise.model.PromiseProgress
 import com.proov.proov.domain.promise.model.PromiseSettings
+import com.proov.proov.domain.promise.model.PromiseSummary
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
+import com.proov.proov.domain.promise.model.PromiseVerificationPage
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.SavedPromise
 import com.proov.proov.domain.promise.model.VerificationDetail
+import com.proov.proov.domain.promise.model.VerificationMethod
 import com.proov.proov.domain.promise.model.VerificationRecord
 import com.proov.proov.domain.promise.repository.PromiseRepository
 import com.proov.proov.domain.promise.repository.VerificationRepository
@@ -33,6 +38,37 @@ internal fun savedPromise(
     endsOn = endsOn,
     revisionCount = 0,
     remainingRevisionCount = 3,
+)
+
+internal fun promiseDetail(
+    methods: Set<VerificationMethod> = setOf(VerificationMethod.TEXT),
+    weeklyTargetDays: Int = 7,
+    dailyTargetCount: Int = 2,
+    startsOn: LocalDate = LocalDate(2026, 12, 14),
+    endsOn: LocalDate = LocalDate(2027, 1, 10),
+) = PromiseDetail(
+    verificationMethods = methods,
+    weeklyTargetDays = weeklyTargetDays,
+    dailyTargetCount = dailyTargetCount,
+    startsOn = startsOn,
+    endsOn = endsOn,
+    thisWeekAchievedDays = 1,
+    todayVerificationCount = 1,
+)
+
+internal fun promiseSummary(
+    isEnded: Boolean = false,
+    endsOn: LocalDate = LocalDate(2027, 1, 10),
+    remainingRevisionCount: Int? = 3,
+) = PromiseSummary(
+    title = "책 읽기",
+    crewId = "G1",
+    crewName = "매일 한 걸음",
+    isMine = true,
+    endsOn = endsOn,
+    isEnded = isEnded,
+    progress = if (isEnded) null else PromiseProgress(14, 4, 2, 28),
+    remainingRevisionCount = remainingRevisionCount,
 )
 
 internal fun record(
@@ -68,6 +104,18 @@ internal class FakePromiseRepository : PromiseRepository {
     var deletionPreview: Result<PromiseDeletionPreview> =
         Result.success(PromiseDeletionPreview(title = "아침 달리기", verificationCount = 2, receivedCheerCount = 1))
     var deleted: Result<Unit> = Result.success(Unit)
+    var detail: Result<PromiseDetail> = Result.success(promiseDetail())
+    var summary: Result<PromiseSummary> = Result.success(promiseSummary())
+
+    /** 요청 순서대로 결과를 꺼낸다. 비어 있으면 보낸 설정을 그대로 저장한 것으로 본다. */
+    val updateResults = ArrayDeque<(PromiseSettings) -> Result<SavedPromise>>()
+    val updatedWith = mutableListOf<Pair<String, PromiseSettings>>()
+
+    /** 값이 있으면 공약 상세 조회가 이 신호를 받을 때까지 멈춘다. 받기 전 상태를 시험할 때 쓴다. */
+    var detailGate: CompletableDeferred<Unit>? = null
+
+    /** 값이 있으면 수정이 이 신호를 받을 때까지 멈춘다. 저장 중 상태를 시험할 때 쓴다. */
+    var updateGate: CompletableDeferred<Unit>? = null
 
     val createdWith = mutableListOf<Pair<String, PromiseSettings>>()
     var deleteCount = 0
@@ -84,7 +132,22 @@ internal class FakePromiseRepository : PromiseRepository {
     override suspend fun updatePromise(
         promiseId: String,
         settings: PromiseSettings,
-    ): Result<SavedPromise> = Result.success(savedPromise(settings))
+    ): Result<SavedPromise> {
+        updatedWith += promiseId to settings
+        updateGate?.await()
+        return updateResults.removeFirstOrNull()?.invoke(settings) ?: Result.success(savedPromise(settings))
+    }
+
+    override suspend fun getPromiseDetail(
+        promiseId: String,
+    ): Result<PromiseDetail> {
+        detailGate?.await()
+        return detail
+    }
+
+    override suspend fun getPromiseSummary(
+        promiseId: String,
+    ): Result<PromiseSummary> = summary
 
     override suspend fun getDeletionPreview(
         promiseId: String,
@@ -106,10 +169,16 @@ internal class FakeVerificationRepository : VerificationRepository {
             promiseId = "P1",
             recordedAt = Instant.parse("2026-12-12T09:00:00Z"),
             authorLocalDate = LocalDate(2026, 12, 12),
+            todayVerificationCount = 2,
+            dailyTargetCount = 2,
+            previousAchievementRate = 88,
+            achievementRate = 92,
         ),
     )
     var promiseVerifications: (cursor: String?) -> Result<CursorPage<VerificationRecord>> =
         { Result.success(CursorPage(emptyList(), null)) }
+    var authorNickname = "성실한 수달"
+    var verificationCount = 0
     var detail: Result<VerificationDetail>? = null
     var myVerifications: (cursor: String?) -> Result<CursorPage<PromiseVerificationGroup>> =
         { Result.success(CursorPage(emptyList(), null)) }
@@ -133,9 +202,11 @@ internal class FakeVerificationRepository : VerificationRepository {
         promiseId: String,
         cursor: String?,
         size: Int,
-    ): Result<CursorPage<VerificationRecord>> {
+    ): Result<PromiseVerificationPage> {
         promiseVerificationRequests += promiseId to cursor
-        return promiseVerifications(cursor)
+        return promiseVerifications(cursor).map {
+            PromiseVerificationPage(it, authorNickname, isMine = true, verificationCount = verificationCount)
+        }
     }
 
     override suspend fun getVerificationDetail(

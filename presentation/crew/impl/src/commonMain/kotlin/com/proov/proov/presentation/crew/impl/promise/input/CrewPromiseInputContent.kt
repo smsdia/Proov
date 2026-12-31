@@ -99,6 +99,7 @@ internal fun CrewPromiseInputContent(
     modifier: Modifier = Modifier,
     onReminderTimeChange: ((LocalTime) -> Unit)? = null,
     header: @Composable () -> Unit = {},
+    isButtonEnabled: Boolean = input.isStartEnabled,
 ) {
     Column(modifier = modifier.imePadding()) {
         Column(
@@ -139,7 +140,7 @@ internal fun CrewPromiseInputContent(
                 .fillMaxWidth()
                 .padding(horizontal = HorizontalPadding, vertical = 16.dp),
             size = ProovButtonSize.Large,
-            enabled = input.isStartEnabled,
+            enabled = isButtonEnabled,
         )
     }
 }
@@ -285,6 +286,7 @@ private fun PeriodSection(
                     text = stringResource(option.label),
                     isSelected = option == input.periodOption,
                     onClick = { onOptionClick(option) },
+                    enabled = input.isPeriodOptionEnabled(option),
                 )
             }
         }
@@ -397,11 +399,13 @@ private fun OptionChip(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     ProovButton(
         text = text,
         onClick = onClick,
         modifier = modifier,
+        enabled = enabled,
         appearance = if (isSelected) ProovButtonAppearance.Filled else ProovButtonAppearance.Outlined,
     )
 }

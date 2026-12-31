@@ -36,6 +36,7 @@ import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
+import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseVerifyMethod
 import com.proov.proov.presentation.crew.impl.promise.verification.complete.CrewPromiseVerificationCompleteScreen
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationCamera
 import com.proov.proov.presentation.crew.impl.promise.verification.component.CrewPromiseVerificationCameraBottomSheet
@@ -45,6 +46,7 @@ import com.proov.proov.presentation.crew.impl.promise.verification.component.Cre
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationImageSource
 import com.proov.proov.presentation.crew.impl.promise.verification.model.CrewPromiseVerificationPromiseUiModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.collections.immutable.toImmutableSet
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import proov.presentation.crew.impl.generated.resources.Res
@@ -169,17 +171,21 @@ private fun CrewPromiseVerificationScreen(
                 todayVerifiedCount = uiState.promise.todayVerifiedCount,
             )
 
-            CrewPromiseVerificationCamera(
-                image = uiState.imageUri,
-                onClick = { isImageSourceSheetVisible = true },
-            )
+            if (uiState.isPhotoVisible) {
+                CrewPromiseVerificationCamera(
+                    image = uiState.imageUri,
+                    onClick = { isImageSourceSheetVisible = true },
+                )
+            }
 
-            CrewPromiseVerificationText(
-                textFieldState = uiState.text,
-                // 글자마다 바뀌는 값이라 람다로 넘겨 입력 영역에서만 읽게 한다
-                textLength = { uiState.textLength },
-                error = { uiState.textError },
-            )
+            if (uiState.isTextVisible) {
+                CrewPromiseVerificationText(
+                    textFieldState = uiState.text,
+                    // 글자마다 바뀌는 값이라 람다로 넘겨 입력 영역에서만 읽게 한다
+                    textLength = { uiState.textLength },
+                    error = { uiState.textError },
+                )
+            }
         }
 
         ProovButton(
@@ -228,7 +234,11 @@ private fun CrewPromiseVerificationScreen(
 private fun CrewPromiseVerificationScreenPreview() {
     ProovTheme {
         CrewPromiseVerificationScreen(
-            uiState = CrewPromiseVerificationUiState(promise = CrewPromiseVerificationPromiseUiModel.fake()),
+            uiState = CrewPromiseVerificationUiState(
+                promise = CrewPromiseVerificationPromiseUiModel.fake(),
+                inputMethods = CrewPromiseVerifyMethod.entries.toImmutableSet(),
+                requiresAllMethods = true,
+            ),
             isPermissionDialogVisible = false,
             onAction = {},
         )
