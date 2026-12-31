@@ -20,8 +20,8 @@ internal data class CrewTodayHistoryUiModel(val verificationId: String = "", val
     }
 }
 
-/** 사진이 없으면 빈 주소로 두어 빈 카드로 그린다. */
-internal fun CrewTodayVerification.toUiModel(): CrewTodayHistoryUiModel = CrewTodayHistoryUiModel(
-    verificationId = verificationId,
-    imageUrl = photoUrl.orEmpty(),
-)
+/** 오늘의 인증 카드로 바꾼 인증 내역. 카드는 사진만 보여 주므로 사진이 없는 글 인증이면 `null`. */
+internal fun CrewTodayVerification.toUiModelOrNull(): CrewTodayHistoryUiModel? {
+    val imageUrl = photoUrl?.takeIf { it.isNotBlank() } ?: return null
+    return CrewTodayHistoryUiModel(verificationId = verificationId, imageUrl = imageUrl)
+}

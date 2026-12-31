@@ -14,6 +14,7 @@ import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilt
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.toUiModel
+import com.proov.proov.presentation.crew.impl.detail.model.toUiModelOrNull
 import com.proov.proov.presentation.crew.impl.model.closesCheerSheet
 import com.proov.proov.presentation.crew.impl.model.toCheerErrorMessage
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
@@ -102,7 +103,7 @@ class CrewDetailViewModel(
                     memberCount = crew.memberCount,
                     isViewerLeader = isViewerLeader,
                     shareMenuItems = CrewShareMenuItem.visibleItems(isViewerLeader),
-                    todayHistories = todayResult.getOrNull()?.map { it.toUiModel() }?.toImmutableList()
+                    todayHistories = todayResult.getOrNull()?.mapNotNull { it.toUiModelOrNull() }?.toImmutableList()
                         ?: state.todayHistories,
                     promisesByFilter = state.promisesByFilter
                         .withPromises(CrewDetailPromiseFilter.MINE, myResult.getOrNull())

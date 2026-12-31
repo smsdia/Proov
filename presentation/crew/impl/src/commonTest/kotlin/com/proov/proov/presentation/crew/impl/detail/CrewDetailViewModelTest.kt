@@ -4,6 +4,7 @@ import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewRole
+import com.proov.proov.domain.crew.model.CrewTodayVerification
 import com.proov.proov.domain.promise.cheer.model.CheerException
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.presentation.crew.impl.FakeCrewRepository
@@ -40,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CrewDetailViewModelTest {
@@ -75,6 +77,21 @@ class CrewDetailViewModelTest {
         assertEquals(2, state.memberCount)
         assertEquals(mapOf(CrewDetailPromiseFilter.MINE to 1, CrewDetailPromiseFilter.FRIEND to 2), state.promiseCounts)
         assertEquals(listOf("M1"), state.promises.map { it.promiseId })
+    }
+
+    @Test
+    fun `오늘의 인증 내역은 사진이 있는 인증만 보여 준다`() {
+        repository.todayVerifications = Result.success(
+            listOf(
+                todayVerification("V1", photoUrl = "https://proov.test/v1.jpg"),
+                todayVerification("V2", photoUrl = null),
+                todayVerification("V3", photoUrl = " "),
+            ),
+        )
+
+        val state = loadedViewModel().uiState.value
+
+        assertEquals(listOf("V1"), state.todayHistories.map { it.verificationId })
     }
 
     @Test
@@ -485,3 +502,16 @@ class CrewDetailViewModelTest {
         assertFalse(viewModel.uiState.value.isManaging)
     }
 }
+
+private fun todayVerification(
+    verificationId: String,
+    photoUrl: String?,
+) = CrewTodayVerification(
+    verificationId = verificationId,
+    promiseId = "P1",
+    promiseTitle = "아침 산책",
+    authorNickname = "프루브",
+    content = "오늘도 인증",
+    recordedAt = Instant.fromEpochMilliseconds(0),
+    photoUrl = photoUrl,
+)
