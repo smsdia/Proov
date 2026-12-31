@@ -12,7 +12,7 @@ Paths are written without the host. The host comes from `base.url` in `local.pro
 | Feature | Document |
 | --- | --- |
 | Login, sign-up, token refresh, logout, nickname | [auth.md](auth.md) |
-| Crew (server: group) list (paged), create, invitation, join, detail, invite code, leave preview | [crew.md](crew.md) |
+| Crew (server: group) list (paged), create, invitation, join, detail, invite code, leave preview, end, leave, kick | [crew.md](crew.md) |
 | Promise create, update, delete; verification register, lists, detail | [promise.md](promise.md) |
 | Cheer a promise or verification, received cheers | [cheer.md](cheer.md) |
 | Home onboarding step, today's promises, today's verification, calendar, average achievement | [home.md](home.md) |

@@ -1,9 +1,11 @@
 package com.proov.proov.presentation.crew.impl.detail.member
 
 import com.proov.proov.domain.crew.model.CrewException
+import com.proov.proov.domain.crew.model.CrewMember
 import com.proov.proov.domain.crew.model.CrewRole
 import com.proov.proov.presentation.crew.impl.FakeCrewRepository
 import com.proov.proov.presentation.crew.impl.crewDetail
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -11,6 +13,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_not_found
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_failed
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -126,5 +132,72 @@ class CrewMemberViewModelTest {
 
         viewModel.dismissInviteSheet()
         assertNull(viewModel.uiState.value.inviteCode)
+    }
+
+    @Test
+    fun `내보내기는 고른 멤버의 참여 id로 요청한다`() {
+        val viewModel = loadedViewModel()
+        viewModel.openKickDialog("M2")
+
+        viewModel.kickMember()
+
+        assertEquals(listOf("M2"), repository.kickedMemberIds)
+    }
+
+    @Test
+    fun `이미 나간 멤버면 목록에서 빼고 안내한다`() = runTest {
+        repository.kicked = Result.failure(CrewException.MemberNotFound())
+        val viewModel = loadedViewModel()
+        viewModel.openKickDialog("M2")
+
+        viewModel.kickMember()
+
+        assertEquals(
+            CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_error_not_found),
+            viewModel.sideEffect.first(),
+        )
+        assertTrue(viewModel.uiState.value.members.isEmpty())
+    }
+
+    @Test
+    fun `내보내기에 실패하면 목록을 두고 이유에 맞게 안내한다`() = runTest {
+        val cases = listOf(
+            CrewException.Ended() to CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_error_ended),
+            IllegalStateException() to CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_failed),
+        )
+        cases.forEach { (error, expected) ->
+            repository.kicked = Result.failure(error)
+            val viewModel = loadedViewModel()
+            viewModel.openKickDialog("M2")
+
+            viewModel.kickMember()
+
+            assertEquals(expected, viewModel.sideEffect.first())
+            assertEquals(listOf("M2"), viewModel.uiState.value.members.map { it.memberId })
+            assertNull(viewModel.uiState.value.kickTarget)
+        }
+    }
+
+    @Test
+    fun `앞선 내보내기가 끝나기 전에도 다른 멤버를 내보낼 수 있고 같은 멤버는 한 번만 보낸다`() {
+        val detail = crewDetail()
+        repository.detail = Result.success(
+            detail.copy(
+                members =
+                detail.members + CrewMember(memberId = "M3", nickname = "다정한 여우", role = CrewRole.MEMBER)
+            ),
+        )
+        repository.manageGate = CompletableDeferred()
+        val viewModel = loadedViewModel()
+
+        viewModel.openKickDialog("M2")
+        viewModel.kickMember()
+        viewModel.openKickDialog("M2")
+        viewModel.kickMember()
+        viewModel.openKickDialog("M3")
+        viewModel.kickMember()
+
+        assertEquals(listOf("M2", "M3"), repository.kickedMemberIds)
+        assertNull(viewModel.uiState.value.kickTarget)
     }
 }

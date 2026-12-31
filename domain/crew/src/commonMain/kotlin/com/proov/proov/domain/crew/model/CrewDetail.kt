@@ -41,6 +41,7 @@ data class CrewPromises(val promises: List<CrewPromise>, val promiseCount: Int)
  * @property weeklyTargetDays 일주일 중 인증할 날 수. 7이면 매일이다
  * @property dailyTargetCount 인증하는 날마다 인증할 횟수
  * @property achievementRate 누적 달성률(0~100). 종료된 모임의 공약은 `null`
+ * @property isEnded 공약 기간이 끝났는지 여부. 서버가 작성자 시간대로 판단한 값이며 종료일 당일은 `false`
  * @property cheeredToday 내가 오늘 이 공약에 응원했는지 여부. 내 공약은 항상 `false`
  */
 data class CrewPromise(
@@ -50,6 +51,7 @@ data class CrewPromise(
     val weeklyTargetDays: Int,
     val dailyTargetCount: Int,
     val achievementRate: Int?,
+    val isEnded: Boolean,
     val cheeredToday: Boolean,
 )
 

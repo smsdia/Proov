@@ -34,6 +34,7 @@ import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_achievement_rate_value
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_cheer
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_cheered
+import proov.presentation.crew.impl.generated.resources.crew_detail_promise_ended_badge
 import proov.presentation.crew.impl.generated.resources.crew_detail_promise_verify
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
@@ -51,6 +52,11 @@ internal fun CrewPromiseItem(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
+
+    if (promise.isEnded) {
+        CrewEndedPromiseItem(promise = promise, onClickPromise = onClickPromise, modifier = modifier)
+        return
+    }
 
     Column(
         modifier = modifier
@@ -111,6 +117,52 @@ private fun ColumnScope.CrewPromiseActionButton(
     }
 }
 
+/** 기간이 끝난 공약 카드. 회색 배경에 제목과 주기, 종료된 공약 칩만 보여 주고 달성률과 버튼은 두지 않는다. */
+@Composable
+private fun CrewEndedPromiseItem(
+    promise: CrewPromiseUiModel,
+    onClickPromise: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(12.dp)
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .then(if (onClickPromise != null) Modifier.clickable(onClick = onClickPromise) else Modifier)
+            .background(color = Proov.colors.neutral.n200, shape = shape)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = promise.title,
+                style = Proov.typography.title.t18,
+                color = Proov.colors.neutral.n600,
+            )
+
+            Text(
+                text = crewPromiseCardFrequencyText(promise.frequency, promise.weeklyDays, promise.dailyCount),
+                style = Proov.typography.body.b14,
+                color = Proov.colors.neutral.n500,
+            )
+        }
+
+        Text(
+            text = stringResource(Res.string.crew_detail_promise_ended_badge),
+            style = Proov.typography.label.l14,
+            color = Proov.colors.neutral.n900,
+            modifier = Modifier
+                .background(color = Proov.colors.neutral.n70, shape = RoundedCornerShape(40.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
 @Composable
 private fun CrewPromiseHeader(
     title: String,
@@ -152,14 +204,15 @@ private fun CrewPromiseHeader(
 private fun CrewPromiseItemPreview() {
     ProovTheme {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CrewPromiseUiModel.fakes().forEach {
-                CrewPromiseItem(
-                    promise = it,
-                    onClickPromise = {},
-                    onClickVerify = {},
-                    onClickCheer = {},
-                )
-            }
+            (CrewPromiseUiModel.fakes() + CrewPromiseUiModel(promiseId = "E", title = "여름방학 코딩 스터디", isEnded = true))
+                .forEach {
+                    CrewPromiseItem(
+                        promise = it,
+                        onClickPromise = {},
+                        onClickVerify = {},
+                        onClickCheer = {},
+                    )
+                }
         }
     }
 }

@@ -19,4 +19,7 @@ sealed class CrewException(message: String, cause: Throwable? = null) : Exceptio
 
     /** 모임 정원이 가득 참. */
     class CapacityReached(cause: Throwable? = null) : CrewException("모임 정원 초과", cause)
+
+    /** 내보내려는 멤버가 이미 모임에 없음. */
+    class MemberNotFound(cause: Throwable? = null) : CrewException("멤버 없음", cause)
 }

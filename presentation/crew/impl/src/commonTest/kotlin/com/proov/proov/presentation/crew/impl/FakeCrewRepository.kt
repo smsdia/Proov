@@ -71,6 +71,7 @@ internal fun crewDetail(
 internal fun crewPromise(
     id: String,
     cheeredToday: Boolean = false,
+    isEnded: Boolean = false,
 ) = CrewPromise(
     promiseId = id,
     title = "공약 $id",
@@ -78,6 +79,7 @@ internal fun crewPromise(
     weeklyTargetDays = 7,
     dailyTargetCount = 1,
     achievementRate = 25,
+    isEnded = isEnded,
     cheeredToday = cheeredToday,
 )
 
@@ -104,6 +106,19 @@ internal class FakeCrewRepository : CrewRepository {
     var leavePreview: Result<CrewLeavePreview> = Result.success(
         CrewLeavePreview(crewName = "매일 한 걸음", promiseCount = 2, verificationCount = 4, receivedCheerCount = 5),
     )
+
+    var ended: Result<Unit> = Result.success(Unit)
+    var left: Result<Unit> = Result.success(Unit)
+    var kicked: Result<Unit> = Result.success(Unit)
+
+    /** 값이 있으면 종료, 나가기, 내보내기가 이 신호를 받을 때까지 멈춘다. 요청 중 상태를 시험할 때 쓴다. */
+    var manageGate: CompletableDeferred<Unit>? = null
+
+    var endCount = 0
+        private set
+    var leaveCount = 0
+        private set
+    val kickedMemberIds = mutableListOf<String>()
 
     var createdWith: Pair<String, Int>? = null
         private set
@@ -176,4 +191,29 @@ internal class FakeCrewRepository : CrewRepository {
     override suspend fun getLeavePreview(
         crewId: String,
     ): Result<CrewLeavePreview> = leavePreview
+
+    override suspend fun endCrew(
+        crewId: String,
+    ): Result<Unit> {
+        endCount++
+        manageGate?.await()
+        return ended
+    }
+
+    override suspend fun leaveCrew(
+        crewId: String,
+    ): Result<Unit> {
+        leaveCount++
+        manageGate?.await()
+        return left
+    }
+
+    override suspend fun kickMember(
+        crewId: String,
+        memberId: String,
+    ): Result<Unit> {
+        kickedMemberIds += memberId
+        manageGate?.await()
+        return kicked
+    }
 }

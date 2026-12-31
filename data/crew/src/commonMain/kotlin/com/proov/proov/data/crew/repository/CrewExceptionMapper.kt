@@ -13,6 +13,7 @@ internal fun ProovException.Api.toCrewException(): Exception = when (code) {
     "INVITE_CODE_NOT_FOUND" -> CrewException.InviteCodeNotFound(this)
     "INVITE_CODE_CHANGED" -> CrewException.InviteCodeChanged(this)
     "GROUP_CAPACITY_REACHED" -> CrewException.CapacityReached(this)
+    "GROUP_MEMBER_NOT_FOUND" -> CrewException.MemberNotFound(this)
     else -> this
 }
 

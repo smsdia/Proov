@@ -16,6 +16,7 @@ import com.proov.proov.data.crew.remote.dto.response.LeavePreviewResponse
 import dev.zacsweers.metro.Inject
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -97,4 +98,23 @@ internal class GroupService(@AuthHttpClient private val client: HttpClient) {
     ): LeavePreviewResponse = client.get("api/v1/groups/$groupId/leave-preview")
         .body<BaseResponse<LeavePreviewResponse>>()
         .requireData()
+
+    suspend fun endGroup(
+        groupId: String,
+    ) {
+        client.post("api/v1/groups/$groupId/end")
+    }
+
+    suspend fun leaveGroup(
+        groupId: String,
+    ) {
+        client.delete("api/v1/groups/$groupId/members/me")
+    }
+
+    suspend fun kickMember(
+        groupId: String,
+        groupMemberId: String,
+    ) {
+        client.delete("api/v1/groups/$groupId/members/$groupMemberId")
+    }
 }

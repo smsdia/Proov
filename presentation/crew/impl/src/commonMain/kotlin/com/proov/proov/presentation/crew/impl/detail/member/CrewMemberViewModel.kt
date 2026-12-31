@@ -2,6 +2,7 @@ package com.proov.proov.presentation.crew.impl.detail.member
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.repository.CrewRepository
 import com.proov.proov.presentation.crew.impl.detail.member.model.toUiModel
@@ -25,7 +26,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_not_found
+import proov.presentation.crew.impl.generated.resources.crew_member_kick_failed
 
 /** [crewId]에 해당하는 모임의 멤버 관리 상태를 만드는 ViewModel. [Factory]로 모임 id를 넘겨 생성한다. */
 @AssistedInject
@@ -39,6 +44,7 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
 
     private var loadJob: Job? = null
     private var inviteJob: Job? = null
+    private val kickingMemberIds = mutableSetOf<String>()
     private val closeOnce = CloseOnce(sideEffectChannel)
 
     /** 모임 상세의 구성원을 다시 불러온다. 실패하면 이전 목록을 두고, 참여자가 아니면 화면을 닫는다. */
@@ -74,18 +80,52 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
         uiStateFlow.update { it.copy(kickTarget = null) }
     }
 
-    /** 다이얼로그에서 고른 멤버를 목록에서 제거하고 스낵바를 띄운다. 고른 멤버가 없으면 무시한다. */
+    /**
+     * 다이얼로그에서 고른 멤버를 내보낸다. 다이얼로그는 바로 닫고, 성공하면 목록에서 빼고 스낵바를 띄운다.
+     * 이미 나간 멤버면 목록에서 빼고 안내한다. 다른 멤버는 앞선 요청이 끝나기 전에도 내보낼 수 있고,
+     * 같은 멤버를 내보내는 중이면 다이얼로그만 닫는다. 고른 멤버가 없으면 무시한다.
+     */
     internal fun kickMember() {
         val target = uiState.value.kickTarget ?: return
-
-        // TODO: 멤버 내보내기 API 배포 후 호출하고 실패를 처리
-        uiStateFlow.update { state ->
-            state.copy(
-                members = state.members.filterNot { it.memberId == target.memberId }.toImmutableList(),
-                kickTarget = null,
-            )
+        dismissKickDialog()
+        if (!kickingMemberIds.add(target.memberId)) return
+        viewModelScope.launch {
+            val result = crewRepository.kickMember(crewId, target.memberId)
+            kickingMemberIds.remove(target.memberId)
+            result
+                .onSuccess {
+                    removeMember(target.memberId)
+                    sideEffectChannel.send(CrewMemberSideEffect.ShowKickCompletedSnackbar)
+                }
+                .onFailure { error ->
+                    when (error) {
+                        is CrewException.MemberNotFound -> {
+                            removeMember(target.memberId)
+                            sideEffectChannel.send(
+                                CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_error_not_found),
+                            )
+                        }
+                        is CrewException.NotFound -> closeOnce.send(CrewMemberSideEffect.CloseAsNotMember)
+                        is CrewException.Ended ->
+                            sideEffectChannel.send(
+                                CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_error_ended)
+                            )
+                        is ProovException.NetworkUnavailable ->
+                            sideEffectChannel.send(CrewMemberSideEffect.ShowToast(Res.string.crew_error_network))
+                        else -> sideEffectChannel.send(
+                            CrewMemberSideEffect.ShowToast(Res.string.crew_member_kick_failed)
+                        )
+                    }
+                }
         }
-        sideEffectChannel.trySend(CrewMemberSideEffect.ShowKickCompletedSnackbar)
+    }
+
+    private fun removeMember(
+        memberId: String,
+    ) {
+        uiStateFlow.update { state ->
+            state.copy(members = state.members.filterNot { it.memberId == memberId }.toImmutableList())
+        }
     }
 
     /** 초대 코드는 재발급으로 바뀔 수 있어 시트를 열 때마다 새로 받아 온 뒤 연다. */

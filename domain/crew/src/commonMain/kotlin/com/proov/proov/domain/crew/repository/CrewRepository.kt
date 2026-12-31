@@ -80,4 +80,23 @@ interface CrewRepository {
     suspend fun getLeavePreview(
         crewId: String,
     ): Result<CrewLeavePreview>
+
+    /** 모임장이 모임을 종료한다. 이미 종료된 모임도 성공한다. */
+    suspend fun endCrew(
+        crewId: String,
+    ): Result<Unit>
+
+    /** 일반 참여자가 모임에서 나가며 이 모임의 내 기록을 지운다. 종료된 모임이면 `CrewException.Ended`. */
+    suspend fun leaveCrew(
+        crewId: String,
+    ): Result<Unit>
+
+    /**
+     * 모임장이 [memberId] 참여자를 내보낸다. [memberId]는 회원 ID가 아니라 모임 참여 ID다. 초대 코드는 서버가 새로 바꾼다.
+     * 이미 나간 멤버면 `CrewException.MemberNotFound`, 종료된 모임이면 `CrewException.Ended`.
+     */
+    suspend fun kickMember(
+        crewId: String,
+        memberId: String,
+    ): Result<Unit>
 }

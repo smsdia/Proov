@@ -11,11 +11,13 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.StringResource
 
 /**
  * @property promisesByFilter 필터별 공약 목록. 비어 있으면 빈 화면을 그린다.
- * @property promiseCounts 필터별 공약 수. 탭의 개수 표시에 쓴다.
+ * @property promiseCounts 필터별 공약 수. 탭의 개수 표시에 쓴다. 진행 중인 공약만 보여도 종료된 공약까지 센 서버 값이다.
+ * @property isOngoingOnly "진행 중인 공약만"을 골랐는지 여부. 두 탭 모두에서 종료된 공약을 숨긴다.
  * @property memberCount 모임의 현재 참여 인원. 공유 메뉴의 멤버 관리 항목에 보여 준다.
  * @property inviteCode 초대 바텀시트에 보여 줄 초대 코드. 시트를 열 때 새로 받아 오며 `null`이면 시트를 닫는다.
  * @property isViewerLeader 화면을 보는 사용자가 모임장인지 여부.
@@ -31,6 +33,7 @@ internal data class CrewDetailUiState(
     val selectedFilter: CrewDetailPromiseFilter = CrewDetailPromiseFilter.MINE,
     val promisesByFilter: ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>> = persistentMapOf(),
     val promiseCounts: ImmutableMap<CrewDetailPromiseFilter, Int> = persistentMapOf(),
+    val isOngoingOnly: Boolean = false,
     val memberCount: Int = 0,
     val inviteCode: String? = null,
     val isViewerLeader: Boolean = false,
@@ -39,9 +42,12 @@ internal data class CrewDetailUiState(
     val cheerTargetPromise: CrewPromiseUiModel? = null,
     val selectedCheerType: CrewCheerType? = null,
 ) {
-    /** 선택한 필터에 해당하는 공약 목록. */
+    /** 선택한 필터에 해당하는 공약 목록. [isOngoingOnly]이면 종료된 공약을 뺀다. */
     val promises: ImmutableList<CrewPromiseUiModel>
-        get() = promisesByFilter[selectedFilter] ?: persistentListOf()
+        get() {
+            val promises = promisesByFilter[selectedFilter] ?: persistentListOf()
+            return if (isOngoingOnly) promises.filterNot { it.isEnded }.toImmutableList() else promises
+        }
 
     val isCheerBottomSheetVisible: Boolean
         get() = cheerTargetPromise != null
@@ -52,6 +58,9 @@ internal sealed interface CrewDetailAction {
     data object BackClick : CrewDetailAction
 
     data class FilterSelect(val filter: CrewDetailPromiseFilter) : CrewDetailAction
+
+    /** "진행 중인 공약만"을 [checked]로 바꿨을 때. */
+    data class OngoingOnlyToggle(val checked: Boolean) : CrewDetailAction
 
     data class PromiseClick(val promiseId: String) : CrewDetailAction
 
@@ -94,4 +103,7 @@ internal sealed interface CrewDetailSideEffect {
 
     /** 더 이상 참여자가 아니어서 안내 스낵바를 띄우고 상세를 닫는다. */
     data object CloseAsNotMember : CrewDetailSideEffect
+
+    /** 모임을 종료했거나 나가서 모임 탭으로 돌아간다. */
+    data object NavigateToCrewList : CrewDetailSideEffect
 }

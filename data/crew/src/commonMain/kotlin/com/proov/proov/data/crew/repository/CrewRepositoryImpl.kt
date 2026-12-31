@@ -94,6 +94,20 @@ class CrewRepositoryImpl internal constructor(private val service: GroupService)
         crewId: String,
     ): Result<CrewLeavePreview> = request { service.getLeavePreview(crewId).toDomain() }
 
+    override suspend fun endCrew(
+        crewId: String,
+    ): Result<Unit> = request { service.endGroup(crewId) }
+
+    override suspend fun leaveCrew(
+        crewId: String,
+    ): Result<Unit> = request { service.leaveGroup(crewId) }
+
+    // 새 초대 코드는 초대 시트가 열 때마다 다시 받으므로 읽지 않는다
+    override suspend fun kickMember(
+        crewId: String,
+        memberId: String,
+    ): Result<Unit> = request { service.kickMember(crewId, memberId) }
+
     private suspend inline fun <T> request(
         crossinline block: suspend () -> T,
     ): Result<T> = suspendRunCatching { mapCrewErrors { block() } }

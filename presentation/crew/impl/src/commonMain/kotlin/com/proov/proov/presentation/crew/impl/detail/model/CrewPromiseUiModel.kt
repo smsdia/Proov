@@ -10,6 +10,7 @@ import kotlinx.collections.immutable.persistentListOf
  * 모임 상세에 보여 줄 공약 한 건. [achievementRate]는 공약 달성률(0~100)이다.
  *
  * @property filter 공약의 주인. 내 공약인지 친구 공약인지에 따라 목록을 나눈다.
+ * @property isEnded 기간이 끝난 공약이면 `true`. 종료된 공약 카드로 그리고 인증이나 응원 버튼을 두지 않는다
  * @property isCheeredToday 오늘 이미 응원한 친구 공약이면 `true`. 응원 버튼을 비활성으로 보여 준다
  */
 @Immutable
@@ -20,6 +21,7 @@ internal data class CrewPromiseUiModel(
     val dailyCount: Int = 1,
     val achievementRate: Int = 0,
     val filter: CrewDetailPromiseFilter = CrewDetailPromiseFilter.MINE,
+    val isEnded: Boolean = false,
     val isCheeredToday: Boolean = false,
 ) {
     /** [weeklyDays]와 [dailyCount]로 되짚은 인증 주기. 카드의 주기 문구에 쓴다. */
@@ -86,5 +88,6 @@ internal fun CrewPromise.toUiModel(
     dailyCount = dailyTargetCount,
     achievementRate = achievementRate ?: 0,
     filter = filter,
+    isEnded = isEnded,
     isCheeredToday = cheeredToday,
 )
