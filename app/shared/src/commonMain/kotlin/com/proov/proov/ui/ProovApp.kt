@@ -28,11 +28,14 @@ import com.proov.proov.navigation.proovPredictiveFadeTransition
 import com.proov.proov.presentation.auth.login.api.Login
 import com.proov.proov.presentation.auth.login.impl.loginEntry
 import com.proov.proov.presentation.auth.signup.impl.signupEntry
+import com.proov.proov.presentation.crew.api.navigateToCrewCreate
+import com.proov.proov.presentation.crew.api.navigateToCrewPromiseCreate
 import com.proov.proov.presentation.crew.impl.crewEntries
 import com.proov.proov.presentation.home.impl.homeEntry
 import com.proov.proov.presentation.mypage.impl.mypageEntry
 import com.proov.proov.presentation.notification.impl.notificationEntry
 import com.proov.proov.presentation.splash.impl.splashEntry
+import com.proov.proov.ui.component.PlusMenuItem
 import com.proov.proov.ui.component.ProovTabShell
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -83,9 +86,14 @@ fun ProovApp(
             isPlusMenuVisible = isPlusMenuVisible,
             onPlusClick = { isPlusMenuVisible = true },
             onPlusMenuDismiss = { isPlusMenuVisible = false },
-            onPlusMenuItemClick = {
+            onPlusMenuItemClick = { item ->
                 isPlusMenuVisible = false
-                // TODO: 공약/모임 생성, 초대 코드 입장 화면 연결
+                // 초대 코드 입장은 홈 튜토리얼과 같이 모임 만들기를 초대 코드 다이얼로그로 시작한다
+                when (item) {
+                    PlusMenuItem.CREATE_PLEDGE -> appState.navigator.navigateToCrewPromiseCreate()
+                    PlusMenuItem.CREATE_CREW -> appState.navigator.navigateToCrewCreate()
+                    PlusMenuItem.JOIN_BY_CODE -> appState.navigator.navigateToCrewCreate(startWithInviteCode = true)
+                }
             },
             snackbarHost = { GlobalMessageHost(messageState) },
         ) { contentModifier ->
