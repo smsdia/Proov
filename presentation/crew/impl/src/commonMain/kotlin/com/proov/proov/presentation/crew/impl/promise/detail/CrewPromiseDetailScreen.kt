@@ -1,5 +1,6 @@
 package com.proov.proov.presentation.crew.impl.promise.detail
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
@@ -78,24 +80,28 @@ internal fun CrewPromiseDetailRoute(
         }
     }
 
-    CrewPromiseDetailScreen(
-        uiState = uiState,
-        onAction = { action ->
-            when (action) {
-                CrewPromiseDetailAction.BackClick -> navigateUp()
-                is CrewPromiseDetailAction.MoreMenuClick -> when (action.menu) {
-                    CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory()
-                    CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
-                    CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
-                    CrewPromiseDetailMoreMenu.DELETE -> viewModel.openDeleteSheet()
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewPromiseDetailScreen(
+            uiState = uiState,
+            onAction = { action ->
+                when (action) {
+                    CrewPromiseDetailAction.BackClick -> navigateUp()
+                    is CrewPromiseDetailAction.MoreMenuClick -> when (action.menu) {
+                        CrewPromiseDetailMoreMenu.HISTORY -> navigateToHistory()
+                        CrewPromiseDetailMoreMenu.REMINDER -> navigateToReminder(promiseId)
+                        CrewPromiseDetailMoreMenu.EDIT -> navigateToEdit(promiseId)
+                        CrewPromiseDetailMoreMenu.DELETE -> viewModel.openDeleteSheet()
+                    }
+                    CrewPromiseDetailAction.DeleteSheetDismiss -> viewModel.dismissDeleteSheet()
+                    CrewPromiseDetailAction.DeleteConfirm -> viewModel.deletePromise()
+                    is CrewPromiseDetailAction.VerificationClick -> navigateToVerificationDetail(action.verificationId)
+                    CrewPromiseDetailAction.VerificationLoadMore -> viewModel.loadMoreVerifications()
                 }
-                CrewPromiseDetailAction.DeleteSheetDismiss -> viewModel.dismissDeleteSheet()
-                CrewPromiseDetailAction.DeleteConfirm -> viewModel.deletePromise()
-                is CrewPromiseDetailAction.VerificationClick -> navigateToVerificationDetail(action.verificationId)
-                CrewPromiseDetailAction.VerificationLoadMore -> viewModel.loadMoreVerifications()
-            }
-        },
-    )
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isDeleting)
+    }
 }
 
 @Composable

@@ -89,9 +89,11 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
         val target = uiState.value.kickTarget ?: return
         dismissKickDialog()
         if (!kickingMemberIds.add(target.memberId)) return
+        uiStateFlow.update { it.copy(isKicking = true) }
         viewModelScope.launch {
             val result = crewRepository.kickMember(crewId, target.memberId)
             kickingMemberIds.remove(target.memberId)
+            uiStateFlow.update { it.copy(isKicking = kickingMemberIds.isNotEmpty()) }
             result
                 .onSuccess {
                     removeMember(target.memberId)

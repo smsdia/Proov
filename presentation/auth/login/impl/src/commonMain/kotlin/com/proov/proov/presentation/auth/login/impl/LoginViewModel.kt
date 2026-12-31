@@ -38,7 +38,10 @@ class LoginViewModel(providerSupport: LoginProviderSupport, private val authRepo
     private val sideEffectChannel = Channel<LoginSideEffect>(Channel.BUFFERED)
     internal val sideEffect: Flow<LoginSideEffect> = sideEffectChannel.receiveAsFlow()
 
-    /** 소셜 SDK 로그인부터 서버 로그인까지 진행한다. 기존 회원은 홈, 신규 계정은 회원가입으로 보낸다. */
+    /**
+     * 소셜 SDK 로그인부터 서버 로그인까지 진행한다. 기존 회원은 홈, 신규 계정은 회원가입으로 보낸다.
+     * 홈으로 갈 때는 화면이 사라질 때까지 로그인 중으로 두고, 회원가입에서 돌아올 수 있는 경우와 실패하면 끈다.
+     */
     internal fun login(
         provider: SocialLoginProvider,
     ) {
@@ -48,17 +51,18 @@ class LoginViewModel(providerSupport: LoginProviderSupport, private val authRepo
         viewModelScope.launch {
             authRepository.login(provider.toDomain())
                 .onSuccess { result ->
-                    sideEffectChannel.send(
-                        when (result) {
-                            LoginResult.LoggedIn -> LoginSideEffect.NavigateToHome
-                            LoginResult.NeedsSignUp -> LoginSideEffect.NavigateToSignup
-                        },
-                    )
+                    when (result) {
+                        LoginResult.LoggedIn -> sideEffectChannel.send(LoginSideEffect.NavigateToHome)
+                        LoginResult.NeedsSignUp -> {
+                            uiStateFlow.update { it.copy(isLoggingIn = false) }
+                            sideEffectChannel.send(LoginSideEffect.NavigateToSignup)
+                        }
+                    }
                 }
                 .onFailure { error ->
+                    uiStateFlow.update { it.copy(isLoggingIn = false) }
                     error.toMessage()?.let { sideEffectChannel.send(LoginSideEffect.ShowToast(it)) }
                 }
-            uiStateFlow.update { it.copy(isLoggingIn = false) }
         }
     }
 }

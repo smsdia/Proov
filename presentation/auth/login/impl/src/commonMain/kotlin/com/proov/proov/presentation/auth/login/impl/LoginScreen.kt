@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovSocialButton
 import com.proov.proov.core.designsystem.component.button.ProovSocialProvider
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
@@ -80,13 +82,17 @@ internal fun LoginRoute(
         }
     }
 
-    LoginScreen(
-        uiState = uiState,
-        onClickSocialLogin = viewModel::login,
-        // TODO: 약관 문서 확정 후 연결
-        onClickPrivacyPolicy = {},
-        onClickTermsOfService = {},
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        LoginScreen(
+            uiState = uiState,
+            onClickSocialLogin = viewModel::login,
+            // TODO: 약관 문서 확정 후 연결
+            onClickPrivacyPolicy = {},
+            onClickTermsOfService = {},
+        )
+
+        ProovLoadingOverlay(visible = uiState.isLoggingIn)
+    }
 }
 
 @Composable

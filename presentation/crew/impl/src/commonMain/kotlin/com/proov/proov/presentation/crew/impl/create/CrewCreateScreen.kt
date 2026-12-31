@@ -39,6 +39,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonSize
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
@@ -163,21 +164,25 @@ internal fun CrewCreateRoute(
         return
     }
 
-    CrewCreateScreen(
-        uiState = uiState,
-        // 회원가입 직후에만 모임 만들기를 건너뛰고 홈으로 갈 수 있다
-        onClickLater = navigateToHome.takeIf { isOnboarding },
-        onClickBack = navigateUp,
-        onAction = { action ->
-            when (action) {
-                CrewCreateAction.ImageClick -> imagePicker.launch()
-                CrewCreateAction.MemberMinusClick -> viewModel.changeMemberCount(-1)
-                CrewCreateAction.MemberPlusClick -> viewModel.changeMemberCount(1)
-                CrewCreateAction.CreateClick -> viewModel.createCrew()
-                CrewCreateAction.InviteCodeLinkClick -> viewModel.showInviteCodeDialog()
-            }
-        },
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewCreateScreen(
+            uiState = uiState,
+            // 회원가입 직후에만 모임 만들기를 건너뛰고 홈으로 갈 수 있다
+            onClickLater = navigateToHome.takeIf { isOnboarding },
+            onClickBack = navigateUp,
+            onAction = { action ->
+                when (action) {
+                    CrewCreateAction.ImageClick -> imagePicker.launch()
+                    CrewCreateAction.MemberMinusClick -> viewModel.changeMemberCount(-1)
+                    CrewCreateAction.MemberPlusClick -> viewModel.changeMemberCount(1)
+                    CrewCreateAction.CreateClick -> viewModel.createCrew()
+                    CrewCreateAction.InviteCodeLinkClick -> viewModel.showInviteCodeDialog()
+                }
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isCreatingCrew)
+    }
 }
 
 @Composable

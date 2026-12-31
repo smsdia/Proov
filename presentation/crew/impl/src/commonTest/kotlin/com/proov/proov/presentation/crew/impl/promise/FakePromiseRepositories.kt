@@ -104,6 +104,9 @@ internal class FakePromiseRepository : PromiseRepository {
     var deletionPreview: Result<PromiseDeletionPreview> =
         Result.success(PromiseDeletionPreview(title = "아침 달리기", verificationCount = 2, receivedCheerCount = 1))
     var deleted: Result<Unit> = Result.success(Unit)
+
+    /** 값이 있으면 삭제가 이 신호를 받을 때까지 멈춘다. 삭제 중 상태를 시험할 때 쓴다. */
+    var deleteGate: CompletableDeferred<Unit>? = null
     var detail: Result<PromiseDetail> = Result.success(promiseDetail())
     var summary: Result<PromiseSummary> = Result.success(promiseSummary())
 
@@ -157,6 +160,7 @@ internal class FakePromiseRepository : PromiseRepository {
         promiseId: String,
     ): Result<Unit> {
         deleteCount++
+        deleteGate?.await()
         return deleted
     }
 }

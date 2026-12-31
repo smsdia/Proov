@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.StringResource
  * @property savedNickname 화면을 열 때의 내 닉네임. 이 닉네임은 중복 검사 없이 그대로 저장할 수 있다.
  * @property duplicatedNickname 서버에서 중복으로 판정된 닉네임. 입력값이 달라지면 오류가 자동으로 해제된다.
  * @property isLoaded 내 닉네임을 받아 입력을 채웠는지 여부. 받기 전에는 오류를 띄우지 않고 저장하지 않는다.
+ * @property isSaving 저장을 요청 중인지 여부. 요청 중에는 로딩 오버레이를 띄운다.
  */
 @Stable
 internal data class MyPageProfileEditUiState(
@@ -24,6 +25,7 @@ internal data class MyPageProfileEditUiState(
     val savedNickname: String = "",
     val duplicatedNickname: String? = null,
     val isLoaded: Boolean = false,
+    val isSaving: Boolean = false,
 ) {
     val normalizedNickname: String
         get() = normalizeName(nickname.text)

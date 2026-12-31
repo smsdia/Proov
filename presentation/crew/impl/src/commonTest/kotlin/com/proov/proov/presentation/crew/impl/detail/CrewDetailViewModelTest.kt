@@ -471,4 +471,17 @@ class CrewDetailViewModelTest {
 
         assertEquals(CrewDetailSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
     }
+
+    @Test
+    fun `종료 요청 중에는 관리 중으로 두고 끝나면 해제한다`() {
+        repository.manageGate = CompletableDeferred()
+        repository.ended = Result.failure(IllegalStateException())
+        val viewModel = loadedViewModel()
+
+        viewModel.endCrew()
+        assertTrue(viewModel.uiState.value.isManaging)
+
+        repository.manageGate?.complete(Unit)
+        assertFalse(viewModel.uiState.value.isManaging)
+    }
 }

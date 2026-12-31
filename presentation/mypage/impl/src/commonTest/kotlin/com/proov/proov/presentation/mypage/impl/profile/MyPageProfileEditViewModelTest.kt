@@ -177,4 +177,23 @@ class MyPageProfileEditViewModelTest {
         assertEquals(MyPageNicknameError.TOO_SHORT, viewModel.uiState.value.nicknameError)
         assertTrue(repository.updatedNicknames.isEmpty())
     }
+
+    @Test
+    fun `저장 중으로 두고 성공하면 화면을 떠날 때까지 유지하며 실패하면 해제한다`() {
+        repository.updateGate = CompletableDeferred()
+        val viewModel = createViewModel()
+        viewModel.write("새로운 닉네임")
+
+        viewModel.saveProfile()
+        assertTrue(viewModel.uiState.value.isSaving)
+        repository.updateGate?.complete(Unit)
+        assertTrue(viewModel.uiState.value.isSaving)
+
+        repository.updateGate = null
+        repository.updated = Result.failure(IllegalStateException())
+        val failed = createViewModel()
+        failed.write("새로운 닉네임")
+        failed.saveProfile()
+        assertFalse(failed.uiState.value.isSaving)
+    }
 }

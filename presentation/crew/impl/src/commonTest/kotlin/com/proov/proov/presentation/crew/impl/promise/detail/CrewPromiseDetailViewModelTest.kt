@@ -353,4 +353,29 @@ class CrewPromiseDetailViewModelTest {
         cheerRepository = cheerRepository,
         clock = fixedClock,
     )
+
+    @Test
+    fun `삭제를 누르면 시트를 먼저 닫고 성공하면 화면을 떠날 때까지 삭제 중으로 둔다`() {
+        promiseRepository.deleteGate = CompletableDeferred()
+        val viewModel = createViewModel(promiseId = "P1")
+        viewModel.openDeleteSheet()
+        assertFalse(viewModel.uiState.value.isDeleting)
+
+        viewModel.deletePromise()
+
+        assertNull(viewModel.uiState.value.deletePreview)
+        assertTrue(viewModel.uiState.value.isDeleting)
+        promiseRepository.deleteGate?.complete(Unit)
+        assertTrue(viewModel.uiState.value.isDeleting)
+    }
+
+    @Test
+    fun `삭제에 실패하면 삭제 중을 해제한다`() {
+        promiseRepository.deleted = Result.failure(IllegalStateException())
+        val viewModel = createViewModel(promiseId = "P1")
+
+        viewModel.deletePromise()
+
+        assertFalse(viewModel.uiState.value.isDeleting)
+    }
 }

@@ -13,12 +13,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingIndicator
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.component.topbar.ProovTopbar
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
-import com.proov.proov.presentation.crew.impl.component.CrewLoadingIndicator
 import com.proov.proov.presentation.crew.impl.promise.detail.edit.component.CrewPromiseEditNotice
 import com.proov.proov.presentation.crew.impl.promise.input.CrewPromiseInputContent
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
@@ -66,18 +67,22 @@ internal fun CrewPromiseEditRoute(
         viewModel.refreshToday(currentLocalDate())
     }
 
-    CrewPromiseEditScreen(
-        uiState = uiState,
-        onClickBack = navigateUp,
-        onFrequencyClick = viewModel::selectFrequency,
-        onWeeklyDaysChange = viewModel::changeWeeklyDays,
-        onDailyCountChange = viewModel::changeDailyCount,
-        onPeriodOptionClick = viewModel::selectPeriodOption,
-        onVerifyMethodClick = viewModel::toggleVerifyMethod,
-        onReminderToggle = viewModel::toggleReminder,
-        onReminderTimeChange = viewModel::changeReminderTime,
-        onSaveClick = viewModel::save,
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewPromiseEditScreen(
+            uiState = uiState,
+            onClickBack = navigateUp,
+            onFrequencyClick = viewModel::selectFrequency,
+            onWeeklyDaysChange = viewModel::changeWeeklyDays,
+            onDailyCountChange = viewModel::changeDailyCount,
+            onPeriodOptionClick = viewModel::selectPeriodOption,
+            onVerifyMethodClick = viewModel::toggleVerifyMethod,
+            onReminderToggle = viewModel::toggleReminder,
+            onReminderTimeChange = viewModel::changeReminderTime,
+            onSaveClick = viewModel::save,
+        )
+
+        ProovLoadingOverlay(visible = uiState.isSaving)
+    }
 }
 
 @Composable
@@ -106,7 +111,7 @@ private fun CrewPromiseEditScreen(
 
         if (!uiState.isLoaded) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CrewLoadingIndicator()
+                ProovLoadingIndicator()
             }
             return@Column
         }

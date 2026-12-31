@@ -17,6 +17,7 @@ import org.jetbrains.compose.resources.StringResource
 /**
  * @property promisesByFilter 필터별 공약 목록. 비어 있으면 빈 화면을 그린다.
  * @property promiseCounts 필터별 공약 수. 탭의 개수 표시에 쓴다. 진행 중인 공약만 보여도 종료된 공약까지 센 서버 값이다.
+ * @property isManaging 모임 종료나 나가기를 요청 중인지 여부. 요청 중에는 로딩 오버레이를 띄운다.
  * @property isOngoingOnly "진행 중인 공약만"을 골랐는지 여부. 두 탭 모두에서 종료된 공약을 숨긴다.
  * @property memberCount 모임의 현재 참여 인원. 공유 메뉴의 멤버 관리 항목에 보여 준다.
  * @property inviteCode 초대 바텀시트에 보여 줄 초대 코드. 시트를 열 때 새로 받아 오며 `null`이면 시트를 닫는다.
@@ -34,6 +35,7 @@ internal data class CrewDetailUiState(
     val promisesByFilter: ImmutableMap<CrewDetailPromiseFilter, ImmutableList<CrewPromiseUiModel>> = persistentMapOf(),
     val promiseCounts: ImmutableMap<CrewDetailPromiseFilter, Int> = persistentMapOf(),
     val isOngoingOnly: Boolean = false,
+    val isManaging: Boolean = false,
     val memberCount: Int = 0,
     val inviteCode: String? = null,
     val isViewerLeader: Boolean = false,

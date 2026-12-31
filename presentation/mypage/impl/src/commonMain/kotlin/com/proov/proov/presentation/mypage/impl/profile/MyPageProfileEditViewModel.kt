@@ -84,6 +84,7 @@ class MyPageProfileEditViewModel(private val userRepository: UserRepository) : V
             sideEffectChannel.trySend(MyPageProfileEditSideEffect.ProfileSaved)
             return
         }
+        uiStateFlow.update { it.copy(isSaving = true) }
         saveJob = viewModelScope.launch {
             userRepository.updateNickname(nickname)
                 .onSuccess { profile ->
@@ -91,6 +92,7 @@ class MyPageProfileEditViewModel(private val userRepository: UserRepository) : V
                     sideEffectChannel.send(MyPageProfileEditSideEffect.ProfileSaved)
                 }
                 .onFailure { error ->
+                    uiStateFlow.update { it.copy(isSaving = false) }
                     when (error) {
                         is UserException.NicknameTaken -> uiStateFlow.update { it.copy(duplicatedNickname = nickname) }
                         is UserException.InvalidNickname -> sideEffectChannel.send(

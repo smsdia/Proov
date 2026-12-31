@@ -1,6 +1,7 @@
 package com.proov.proov.presentation.crew.impl.promise.create
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.proov.proov.core.common.extension.collectSideEffect
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
@@ -83,27 +85,31 @@ internal fun CrewPromiseCreateRoute(
         return
     }
 
-    CrewPromiseCreateScreen(
-        uiState = uiState,
-        onAction = { action ->
-            when (action) {
-                CrewPromiseCreateAction.BackClick ->
-                    if (uiState.step.previous != null) viewModel.moveToPreviousStep() else navigateUp()
-                is CrewPromiseCreateAction.CrewClick -> viewModel.selectCrew(action.crewId)
-                CrewPromiseCreateAction.NewCrewClick -> navigateToCrewCreate()
-                CrewPromiseCreateAction.NextClick -> viewModel.moveToNextStep()
-                CrewPromiseCreateAction.CrewChangeClick -> viewModel.moveToPreviousStep()
-                is CrewPromiseCreateAction.FrequencyClick -> viewModel.selectFrequency(action.frequency)
-                is CrewPromiseCreateAction.WeeklyDaysChange -> viewModel.changeWeeklyDays(action.days)
-                is CrewPromiseCreateAction.DailyCountChange -> viewModel.changeDailyCount(action.count)
-                is CrewPromiseCreateAction.PeriodOptionClick -> viewModel.selectPeriodOption(action.option)
-                is CrewPromiseCreateAction.VerifyMethodClick -> viewModel.toggleVerifyMethod(action.method)
-                is CrewPromiseCreateAction.ReminderToggle -> viewModel.toggleReminder(action.enabled)
-                is CrewPromiseCreateAction.ReminderTimeChange -> viewModel.changeReminderTime(action.time)
-                CrewPromiseCreateAction.StartClick -> viewModel.startPromise(currentLocalDate())
-            }
-        },
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewPromiseCreateScreen(
+            uiState = uiState,
+            onAction = { action ->
+                when (action) {
+                    CrewPromiseCreateAction.BackClick ->
+                        if (uiState.step.previous != null) viewModel.moveToPreviousStep() else navigateUp()
+                    is CrewPromiseCreateAction.CrewClick -> viewModel.selectCrew(action.crewId)
+                    CrewPromiseCreateAction.NewCrewClick -> navigateToCrewCreate()
+                    CrewPromiseCreateAction.NextClick -> viewModel.moveToNextStep()
+                    CrewPromiseCreateAction.CrewChangeClick -> viewModel.moveToPreviousStep()
+                    is CrewPromiseCreateAction.FrequencyClick -> viewModel.selectFrequency(action.frequency)
+                    is CrewPromiseCreateAction.WeeklyDaysChange -> viewModel.changeWeeklyDays(action.days)
+                    is CrewPromiseCreateAction.DailyCountChange -> viewModel.changeDailyCount(action.count)
+                    is CrewPromiseCreateAction.PeriodOptionClick -> viewModel.selectPeriodOption(action.option)
+                    is CrewPromiseCreateAction.VerifyMethodClick -> viewModel.toggleVerifyMethod(action.method)
+                    is CrewPromiseCreateAction.ReminderToggle -> viewModel.toggleReminder(action.enabled)
+                    is CrewPromiseCreateAction.ReminderTimeChange -> viewModel.changeReminderTime(action.time)
+                    CrewPromiseCreateAction.StartClick -> viewModel.startPromise(currentLocalDate())
+                }
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isCreating)
+    }
 }
 
 @Composable

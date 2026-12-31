@@ -1,6 +1,7 @@
 package com.proov.proov.presentation.crew.impl.detail.member
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.component.button.ProovButton
 import com.proov.proov.core.designsystem.component.button.ProovButtonAppearance
 import com.proov.proov.core.designsystem.component.button.ProovButtonTone
+import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
@@ -83,19 +85,23 @@ internal fun CrewMemberRoute(
         }
     }
 
-    CrewMemberScreen(
-        uiState = uiState,
-        onAction = { action ->
-            when (action) {
-                CrewMemberAction.BackClick -> navigateUp()
-                is CrewMemberAction.KickClick -> viewModel.openKickDialog(action.memberId)
-                CrewMemberAction.KickDismiss -> viewModel.dismissKickDialog()
-                CrewMemberAction.KickConfirm -> viewModel.kickMember()
-                CrewMemberAction.InviteClick -> viewModel.openInviteSheet()
-                CrewMemberAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
-            }
-        },
-    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        CrewMemberScreen(
+            uiState = uiState,
+            onAction = { action ->
+                when (action) {
+                    CrewMemberAction.BackClick -> navigateUp()
+                    is CrewMemberAction.KickClick -> viewModel.openKickDialog(action.memberId)
+                    CrewMemberAction.KickDismiss -> viewModel.dismissKickDialog()
+                    CrewMemberAction.KickConfirm -> viewModel.kickMember()
+                    CrewMemberAction.InviteClick -> viewModel.openInviteSheet()
+                    CrewMemberAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
+                }
+            },
+        )
+
+        ProovLoadingOverlay(visible = uiState.isKicking)
+    }
 }
 
 @Composable

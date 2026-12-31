@@ -278,10 +278,13 @@ class CrewDetailViewModel(
         request: suspend () -> Result<Unit>,
     ) {
         if (manageJob?.isActive == true) return
+        uiStateFlow.update { it.copy(isManaging = true) }
         manageJob = viewModelScope.launch {
             request()
+                // 모임 탭으로 떠나므로 성공하면 관리 중으로 둔 채 이동한다
                 .onSuccess { closeOnce.send(CrewDetailSideEffect.NavigateToCrewList) }
                 .onFailure { error ->
+                    uiStateFlow.update { it.copy(isManaging = false) }
                     when (error) {
                         is CrewException.NotFound -> closeOnce.send(CrewDetailSideEffect.CloseAsNotMember)
                         is CrewException.Ended ->

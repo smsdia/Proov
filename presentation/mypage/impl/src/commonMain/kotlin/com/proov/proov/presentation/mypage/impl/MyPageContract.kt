@@ -9,9 +9,14 @@ import org.jetbrains.compose.resources.StringResource
  * 마이페이지 화면이 그리는 값.
  *
  * @property appVersion 하단에 보여 줄 앱 버전.
+ * @property isLoggingOut 로그아웃을 요청 중인지 여부. 요청 중에는 로딩 오버레이를 띄운다.
  */
 @Immutable
-internal data class MyPageUiState(val user: MyPageUserUiModel = MyPageUserUiModel(), val appVersion: String = "")
+internal data class MyPageUiState(
+    val user: MyPageUserUiModel = MyPageUserUiModel(),
+    val appVersion: String = "",
+    val isLoggingOut: Boolean = false,
+)
 
 /** 마이페이지 화면에서 Route로 올라가는 사용자 입력. */
 internal sealed interface MyPageAction {

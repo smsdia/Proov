@@ -3,6 +3,7 @@ package com.proov.proov.presentation.mypage.impl
 import com.proov.proov.domain.auth.model.LoginResult
 import com.proov.proov.domain.auth.model.SocialProvider
 import com.proov.proov.domain.auth.repository.AuthRepository
+import kotlinx.coroutines.CompletableDeferred
 
 /** 테스트마다 필요한 결과만 바꿔 쓰는 [AuthRepository]. */
 internal class FakeAuthRepository(
@@ -40,8 +41,16 @@ internal class FakeAuthRepository(
         nickname: String,
     ): Result<Boolean> = Result.success(true)
 
+    /** 값이 있으면 로그아웃이 이 신호를 받을 때까지 멈춘다. 로그아웃 중 상태를 시험할 때 쓴다. */
+    var logoutGate: CompletableDeferred<Unit>? = null
+
+    var logoutCount = 0
+        private set
+
     override suspend fun logout() {
         loggedOut = true
+        logoutCount++
+        logoutGate?.await()
     }
 
     override suspend fun hasValidSession(): Boolean = hasValidSession
