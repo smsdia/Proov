@@ -4,6 +4,7 @@ import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.model.CrewRole
 import com.proov.proov.domain.crew.model.CrewStatus
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
 import kotlinx.coroutines.test.runTest
@@ -219,6 +220,45 @@ class CrewRepositoryImplTest {
     }
 
     @Test
+    fun 종료는_POST로_나가기와_내보내기는_DELETE로_보내고_data가_null이어도_성공한다() = runTest {
+        val requests = mutableListOf<Pair<HttpMethod, String>>()
+        val repository = crewRepository { request ->
+            requests += request.method to request.url.encodedPath
+            if (request.url.encodedPath.endsWith("/M2")) {
+                ok("""{"groupId":"G1","inviteCode":"M4RT8Q2Z"}""")
+            } else {
+                ok("null")
+            }
+        }
+
+        repository.endCrew("G1").getOrThrow()
+        repository.leaveCrew("G1").getOrThrow()
+        repository.kickMember("G1", "M2").getOrThrow()
+
+        assertEquals(
+            listOf(
+                HttpMethod.Post to "/api/v1/groups/G1/end",
+                HttpMethod.Delete to "/api/v1/groups/G1/members/me",
+                HttpMethod.Delete to "/api/v1/groups/G1/members/M2",
+            ),
+            requests,
+        )
+    }
+
+    @Test
+    fun 공약의_종료_여부를_매핑한다() = runTest {
+        val repository = crewRepository {
+            ok(
+                """{"promises":[{"promiseId":"P1","promiseTitle":"책 읽기","authorNickname":"성실한 수달",
+                    "weeklyTargetDays":7,"dailyTargetCount":1,"startsOn":"2026-12-01","endsOn":"2026-12-19",
+                    "achievementRate":40,"isEnded":true}],"promiseCount":1}""",
+            )
+        }
+
+        assertTrue(repository.getMyPromises("G1").getOrThrow().promises.single().isEnded)
+    }
+
+    @Test
     fun 화면이_분기하는_서버_코드는_CrewException으로_바꾼다() = runTest {
         val cases = mapOf(
             "GROUP_NOT_FOUND" to CrewException.NotFound::class,
@@ -226,6 +266,7 @@ class CrewRepositoryImplTest {
             "INVITE_CODE_NOT_FOUND" to CrewException.InviteCodeNotFound::class,
             "INVITE_CODE_CHANGED" to CrewException.InviteCodeChanged::class,
             "GROUP_CAPACITY_REACHED" to CrewException.CapacityReached::class,
+            "GROUP_MEMBER_NOT_FOUND" to CrewException.MemberNotFound::class,
         )
         cases.forEach { (code, type) ->
             val repository = crewRepository { fail(HttpStatusCode.Conflict, code) }

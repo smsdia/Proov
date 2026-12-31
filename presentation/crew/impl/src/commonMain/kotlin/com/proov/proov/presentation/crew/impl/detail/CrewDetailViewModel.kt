@@ -2,6 +2,7 @@ package com.proov.proov.presentation.crew.impl.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewRole
@@ -41,6 +42,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_cheer_error_already_sent_today
+import proov.presentation.crew.impl.generated.resources.crew_detail_end_failed
+import proov.presentation.crew.impl.generated.resources.crew_detail_leave_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_detail_leave_failed
+import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
 
@@ -59,6 +64,7 @@ class CrewDetailViewModel(
 
     private var loadJob: Job? = null
     private var sheetJob: Job? = null
+    private var manageJob: Job? = null
     private val sendingCheerPromiseIds = mutableSetOf<String>()
     private val closeOnce = CloseOnce(sideEffectChannel)
 
@@ -242,6 +248,50 @@ class CrewDetailViewModel(
 
     internal fun dismissLeaveSheet() {
         uiStateFlow.update { it.copy(leaveSummary = null) }
+    }
+
+    /** 두 탭 모두에서 종료된 공약을 숨길지 정한다. */
+    internal fun toggleOngoingOnly(
+        checked: Boolean,
+    ) {
+        uiStateFlow.update { it.copy(isOngoingOnly = checked) }
+    }
+
+    /** 모임장이 모임을 종료하고 모임 탭으로 돌아간다. 실패하면 화면에 남아 안내한다. 요청 중이면 무시한다. */
+    internal fun endCrew() {
+        manage(failedMessage = Res.string.crew_detail_end_failed) { crewRepository.endCrew(crewId) }
+    }
+
+    /** 멤버가 모임을 나가고 모임 탭으로 돌아간다. 나가기 바텀시트는 바로 닫는다. 요청 중이면 무시한다. */
+    internal fun leaveCrew() {
+        dismissLeaveSheet()
+        manage(
+            failedMessage = Res.string.crew_detail_leave_failed,
+            endedMessage = Res.string.crew_detail_leave_error_ended,
+        ) { crewRepository.leaveCrew(crewId) }
+    }
+
+    /** [request]를 보내 성공하면 모임 탭으로 돌아간다. 종료된 모임 거절은 [endedMessage]가 있으면 그 문구로, 없으면 [failedMessage]로 안내한다. */
+    private fun manage(
+        failedMessage: StringResource,
+        endedMessage: StringResource? = null,
+        request: suspend () -> Result<Unit>,
+    ) {
+        if (manageJob?.isActive == true) return
+        manageJob = viewModelScope.launch {
+            request()
+                .onSuccess { closeOnce.send(CrewDetailSideEffect.NavigateToCrewList) }
+                .onFailure { error ->
+                    when (error) {
+                        is CrewException.NotFound -> closeOnce.send(CrewDetailSideEffect.CloseAsNotMember)
+                        is CrewException.Ended ->
+                            sideEffectChannel.send(CrewDetailSideEffect.ShowToast(endedMessage ?: failedMessage))
+                        is ProovException.NetworkUnavailable ->
+                            sideEffectChannel.send(CrewDetailSideEffect.ShowToast(Res.string.crew_error_network))
+                        else -> sideEffectChannel.send(CrewDetailSideEffect.ShowToast(failedMessage))
+                    }
+                }
+        }
     }
 
     /** 참여자가 아니면 상세를 닫고, 그 외에는 [message]나 공통 문구로 안내한다. */

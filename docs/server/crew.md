@@ -21,8 +21,10 @@ Implemented:
 | `GET` | `/api/v1/groups/{groupId}/invite-code` | Current invite code |
 | `POST` | `/api/v1/groups/{groupId}/invite-code` | Reissue the invite code (owner only) |
 | `GET` | `/api/v1/groups/{groupId}/leave-preview` | Records lost on leaving |
+| `POST` | `/api/v1/groups/{groupId}/end` | End the crew (owner only) |
+| `DELETE` | `/api/v1/groups/{groupId}/members/me` | Leave the crew (member only) |
+| `DELETE` | `/api/v1/groups/{groupId}/members/{groupMemberId}` | Kick a member (owner only) |
 
-Not implemented yet: leave (`DELETE .../members/me`), kick (`DELETE .../members/{groupMemberId}`), end (`POST .../end`). Their UI stays with a `TODO`.
 
 ### `GET /api/v1/groups?status=&cursor=&size=`
 
@@ -76,7 +78,7 @@ Errors: `404 GROUP_NOT_FOUND` (no crew or not a current member).
 
 ### `GET /api/v1/groups/{groupId}/promises/me` and `/promises/friends`
 
-Response `data`: `promises[]` (`promiseId`, `promiseTitle`, `authorNickname`, `weeklyTargetDays`, `dailyTargetCount`, `startsOn`, `endsOn`, `achievementRate` (`null` for an ended crew), `isEnded`; friends also `cheeredToday`), newest first, and `promiseCount` for the tab. The app does not read `isEnded` yet. Errors: `404 GROUP_NOT_FOUND`.
+Response `data`: `promises[]` (`promiseId`, `promiseTitle`, `authorNickname`, `weeklyTargetDays`, `dailyTargetCount`, `startsOn`, `endsOn`, `achievementRate` (`null` for an ended crew), `isEnded`; friends also `cheeredToday`), newest first, and `promiseCount` for the tab (ended promises included). `isEnded` is true once the author's today is past `endsOn` (false on the last day); the app never recomputes it from the device date. Errors: `404 GROUP_NOT_FOUND`.
 
 ### `GET /api/v1/groups/{groupId}/verifications`
 
@@ -86,19 +88,29 @@ Query: `cursor` (optional), `size` (1 to 100, default 20). The app always sends 
 
 Response `data`: `groupId`, `inviteCode`. Any member can read; only the owner can reissue, which invalidates the old code. Errors: `404 GROUP_NOT_FOUND`, `409 GROUP_ENDED`; reissue also `403 GROUP_OWNER_ONLY`, `503 INVITE_CODE_GENERATION_FAILED`.
 
+### `POST /api/v1/groups/{groupId}/end`, `DELETE .../members/me`, `DELETE .../members/{groupMemberId}`
+
+- **End:** owner only. Response `data: null`. Ending again still returns 200 (the first end time is kept). Errors: `404 GROUP_NOT_FOUND`, `403 GROUP_OWNER_ONLY`.
+- **Leave:** member only; deletes my promises, verifications, and cheers in the crew. Response `data: null`. Errors: `404 GROUP_NOT_FOUND`, `409 GROUP_ENDED`, `409 GROUP_OWNER_CANNOT_LEAVE`.
+- **Kick:** owner only. `groupMemberId` is the membership id, not the user id. Hides the member's records in the crew and reissues the invite code. Response `data`: `groupId`, `inviteCode` (the new code; the app does not read it because the invite sheet fetches the code every time it opens). Errors: `404 GROUP_NOT_FOUND`, `403 GROUP_OWNER_ONLY`, `409 GROUP_ENDED`, `404 GROUP_MEMBER_NOT_FOUND`, `409 GROUP_OWNER_CANNOT_LEAVE`, `503 INVITE_CODE_GENERATION_FAILED`.
+
 ### `GET /api/v1/groups/{groupId}/leave-preview`
 
 Response `data`: `groupName`, `promiseCount`, `verificationCount`, `receivedCheerCount`, `sentCheerCount` (all Long). Errors: `404 GROUP_NOT_FOUND`, `409 GROUP_ENDED`, `409 GROUP_OWNER_CANNOT_LEAVE`.
 
 ## App behavior
 
-- **Error mapping:** `CrewExceptionMapper.kt` in `data:crew` is the only place that reads these codes: `GROUP_NOT_FOUND` → `NotFound`, `GROUP_ENDED` → `Ended`, `INVITE_CODE_NOT_FOUND` → `InviteCodeNotFound`, `INVITE_CODE_CHANGED` → `InviteCodeChanged`, `GROUP_CAPACITY_REACHED` → `CapacityReached`. Other codes stay `ProovException.Api`.
+- **Error mapping:** `CrewExceptionMapper.kt` in `data:crew` is the only place that reads these codes: `GROUP_NOT_FOUND` → `NotFound`, `GROUP_ENDED` → `Ended`, `INVITE_CODE_NOT_FOUND` → `InviteCodeNotFound`, `INVITE_CODE_CHANGED` → `InviteCodeChanged`, `GROUP_CAPACITY_REACHED` → `CapacityReached`, `GROUP_MEMBER_NOT_FOUND` → `MemberNotFound`. Other codes stay `ProovException.Api`.
 - **Freshness:** no cache. The crew tab, detail, and member screens reload every time they reach `STARTED`; a failed reload keeps what is on screen.
 - **Crew tab:** loads the first page of `ONGOING` and `ENDED` in parallel and switches tabs without a new request. If either fails, a toast shows and the old lists stay. The tab counts are the server totals (`ongoingGroupCount`, `endedGroupCount`), updated from every page. Scrolling near the end of the selected tab reads its next page with `CursorPager` (size 20) and shows the `CrewLoadingFooter`; a failed next page keeps the list and the cursor and shows a toast, including a stale-cursor `INVALID_INPUT`; the next `STARTED` reload starts from the first page again. Each tab keeps its own scroll position. Reading every page for the promise create picker stops if the server repeats the same `nextCursor`. An ongoing card reads "○○○ 외 N명" (`currentMemberCount - 1`); the owner alone shows only the nickname; a missing owner shows "N명 참여 중". An ended card reads "M월 d일에 종료됐어요." in the device time zone, with the year added when it is not this year. Ended cards cannot be opened until the ended-crew detail is designed.
 - **Create:** sends `name` and `capacity` only. The picked photo stays on the device and only the completion screen shows it, until the photo upload API ships. The completion screen uses the response `groupName` and `inviteCode`.
 - **Invite code dialog:** `CrewCreate(startWithInviteCode = true)` (the home tutorial "초대 코드 입력") opens the create screen with the dialog already shown; until the user picks "모임 만들기" on the preview, dismissing the dialog or leaving the preview goes back to the previous screen instead of the create form. The dialog looks the code up with the confirm button disabled while loading. `INVITE_CODE_NOT_FOUND` or `GROUP_NOT_FOUND` keeps the dialog open with "초대코드가 올바르지 않아요." until the code changes; other failures show a toast.
 - **Invite preview:** `isAlreadyJoined` wins over `isFull`. Join failures stay on the preview, disable "입장하기", and show a red reason (`danger600`) with a gray guide (`n500`): `GROUP_CAPACITY_REACHED` → full, `INVITE_CODE_CHANGED` → code changed (no create button), `GROUP_ENDED` or `GROUP_NOT_FOUND` → deleted. The card is not refreshed from `data.groupInfo`. "Already joined" keeps "입장하기" enabled and still calls the join endpoint. Tapping the code box reopens the dialog with the current code filled in. Success replaces the screen with `CrewDetail` (`Navigator.replace`).
 - **Detail:** loads detail, both promise lists, and today's verifications in parallel. Only my promise cards open the promise detail; a friend's card is not clickable (only its cheer button works), because the promise detail endpoint is author-only. A detail failure keeps the screen and shows a toast; a list failure keeps that section. Today's verifications are empty cards until the server sends photos. A friend promise with `cheeredToday` shows the disabled "이미 응원을 보냈어요." button; sending a cheer follows [cheer.md](cheer.md). The promise card frequency is inferred from `weeklyTargetDays` and `dailyTargetCount` (7 days is daily).
+- **Ended promises:** a promise with `isEnded` is drawn as the ended card (`n200` background, title18 in `n600`, the frequency line, and a "종료된 공약" chip with an `n70` background and label14) with no rate, progress bar, or button. My ended promise still opens the promise detail; a friend's does not. Order stays the server order.
+- **진행 중인 공약만:** a `ProovCheckbox` row 12dp below the promise tabs (6dp between the box and the caption12 text). One checkbox applies to both tabs, starts off, and resets when the screen goes away. Checked, both tabs hide ended promises; the tab counts stay the server `promiseCount`. If nothing is left, the usual empty state shows.
+- **End and leave:** confirming closes the dialog or sheet and sends the request; a second confirm while it runs is ignored and `POST`/`DELETE` are never retried. Success returns to the crew tab with no message; the crew tab reloads on `STARTED`. Failure stays on the detail: end (any code, including an unexpected `Ended`) → "모임 종료에 실패했어요. 다시 시도해 주세요.", leave `Ended` → "이미 종료된 모임이라 나갈 수 없어요.", other leave failures → "모임 나가기에 실패했어요. 다시 시도해 주세요." (offline uses the network message for both). `NotFound` closes as not a member.
+- **Kick:** confirming closes the dialog and sends the request. Another member can be kicked while an earlier kick is still running; confirming the same member again only closes the dialog. Success removes the member and shows "내보내기가 완료되었어요.". `MemberNotFound` also removes the member and shows "이미 모임을 나간 멤버예요."; `Ended` → "이미 종료된 모임이라 내보낼 수 없어요."; `NotFound` closes as not a member; others → "멤버 내보내기에 실패했어요. 다시 시도해 주세요." (offline uses the network message). The list stays on other failures.
 - **Roles:** the owner sees "모임 종료하기" and never "모임 나가기" (the server rejects owner leave); a member sees the opposite.
 - **Not a member:** `GROUP_NOT_FOUND` from any detail, member, or sheet call shows the Info snackbar "모임에 더 이상 참여하고 있지 않아요." and closes the screen.
 - **Invite sheet:** fetches the code every time it opens and opens after it arrives. `GROUP_ENDED` shows "이미 종료된 모임이라 초대할 수 없어요." Reissue exists in the repository with no UI until it is designed.
@@ -108,3 +120,4 @@ Response `data`: `groupName`, `promiseCount`, `verificationCount`, `receivedChee
 ## Open with the server team
 
 - Photos (`coverImage`, `coverImageId`, `members[].profileImage`, `records[].image`) arrive with server PR #51; not on dev yet.
+- Design check: the end, leave, and kick failure messages ("모임 종료에 실패했어요. 다시 시도해 주세요.", "이미 종료된 모임이라 나갈 수 없어요.", "모임 나가기에 실패했어요. 다시 시도해 주세요.", "이미 모임을 나간 멤버예요.", "이미 종료된 모임이라 내보낼 수 없어요.", "멤버 내보내기에 실패했어요. 다시 시도해 주세요.") are not in the design.

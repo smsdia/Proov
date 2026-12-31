@@ -27,6 +27,9 @@ import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_cheer_error_already_sent_today
 import proov.presentation.crew.impl.generated.resources.crew_cheer_error_crew_ended
 import proov.presentation.crew.impl.generated.resources.crew_cheer_error_failed
+import proov.presentation.crew.impl.generated.resources.crew_detail_end_failed
+import proov.presentation.crew.impl.generated.resources.crew_detail_leave_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_detail_leave_failed
 import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
@@ -368,4 +371,104 @@ class CrewDetailViewModelTest {
     private fun CrewDetailUiState.friendPromise(
         promiseId: String,
     ) = promisesByFilter.getValue(CrewDetailPromiseFilter.FRIEND).first { it.promiseId == promiseId }
+
+    @Test
+    fun `진행 중인 공약만 고르면 두 탭 모두 종료된 공약을 숨기고 탭 개수는 그대로 둔다`() {
+        repository.myPromises = Result.success(
+            CrewPromises(listOf(crewPromise("M1"), crewPromise("M2", isEnded = true)), promiseCount = 2),
+        )
+        repository.friendPromises = Result.success(
+            CrewPromises(listOf(crewPromise("F1", isEnded = true)), promiseCount = 1),
+        )
+        val viewModel = loadedViewModel()
+
+        viewModel.toggleOngoingOnly(true)
+
+        assertEquals(listOf("M1"), viewModel.uiState.value.promises.map { it.promiseId })
+        viewModel.selectFilter(CrewDetailPromiseFilter.FRIEND)
+        assertTrue(viewModel.uiState.value.promises.isEmpty())
+        assertEquals(
+            mapOf(CrewDetailPromiseFilter.MINE to 2, CrewDetailPromiseFilter.FRIEND to 1),
+            viewModel.uiState.value.promiseCounts,
+        )
+
+        viewModel.toggleOngoingOnly(false)
+        assertEquals(listOf("F1"), viewModel.uiState.value.promises.map { it.promiseId })
+    }
+
+    @Test
+    fun `모임을 종료하면 모임 탭으로 돌아간다`() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.endCrew()
+
+        assertEquals(1, repository.endCount)
+        assertEquals(CrewDetailSideEffect.NavigateToCrewList, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `종료 요청 중에는 다시 보내지 않는다`() {
+        repository.manageGate = CompletableDeferred()
+        val viewModel = loadedViewModel()
+
+        viewModel.endCrew()
+        viewModel.endCrew()
+
+        assertEquals(1, repository.endCount)
+    }
+
+    @Test
+    fun `모임 종료에 실패하면 화면에 남아 안내하고 오프라인이면 네트워크 문구를 쓴다`() = runTest {
+        repository.ended = Result.failure(IllegalStateException())
+        val viewModel = loadedViewModel()
+
+        viewModel.endCrew()
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_detail_end_failed), viewModel.sideEffect.first())
+
+        repository.ended = Result.failure(CrewException.Ended())
+        viewModel.endCrew()
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_detail_end_failed), viewModel.sideEffect.first())
+
+        repository.ended = Result.failure(ProovException.NetworkUnavailable())
+        viewModel.endCrew()
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_error_network), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `모임을 나가면 바텀시트를 닫고 모임 탭으로 돌아간다`() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.openLeaveSheet()
+
+        viewModel.leaveCrew()
+
+        assertNull(viewModel.uiState.value.leaveSummary)
+        assertEquals(1, repository.leaveCount)
+        assertEquals(CrewDetailSideEffect.NavigateToCrewList, viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `종료된 모임에서 나가려 하면 안내하고 그 외 실패는 나가기 실패를 안내한다`() = runTest {
+        val viewModel = loadedViewModel()
+
+        repository.left = Result.failure(CrewException.Ended())
+        viewModel.leaveCrew()
+        assertEquals(
+            CrewDetailSideEffect.ShowToast(Res.string.crew_detail_leave_error_ended),
+            viewModel.sideEffect.first(),
+        )
+
+        repository.left = Result.failure(IllegalStateException())
+        viewModel.leaveCrew()
+        assertEquals(CrewDetailSideEffect.ShowToast(Res.string.crew_detail_leave_failed), viewModel.sideEffect.first())
+    }
+
+    @Test
+    fun `나가다 참여자가 아니면 상세를 닫는다`() = runTest {
+        repository.left = Result.failure(CrewException.NotFound())
+        val viewModel = loadedViewModel()
+
+        viewModel.leaveCrew()
+
+        assertEquals(CrewDetailSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
+    }
 }

@@ -65,6 +65,7 @@ internal data class GroupPromiseResponse(
     val weeklyTargetDays: Int,
     val dailyTargetCount: Int,
     val achievementRate: Int? = null,
+    val isEnded: Boolean = false,
     val cheeredToday: Boolean = false,
 ) {
     fun toDomain(): CrewPromise = CrewPromise(
@@ -74,6 +75,7 @@ internal data class GroupPromiseResponse(
         weeklyTargetDays = weeklyTargetDays,
         dailyTargetCount = dailyTargetCount,
         achievementRate = achievementRate,
+        isEnded = isEnded,
         cheeredToday = cheeredToday,
     )
 }

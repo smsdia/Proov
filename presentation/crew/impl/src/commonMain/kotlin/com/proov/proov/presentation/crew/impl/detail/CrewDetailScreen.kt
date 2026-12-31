@@ -29,6 +29,7 @@ import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.core.trigger.model.SnackbarState
 import com.proov.proov.presentation.crew.impl.component.CrewInviteCodeBottomSheet
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailCheerBottomSheet
+import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailOngoingOnlyFilter
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailPromiseEmpty
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailPromiseTab
 import com.proov.proov.presentation.crew.impl.detail.component.CrewDetailShareMenuOverlay
@@ -86,6 +87,7 @@ internal fun CrewDetailRoute(
                 globalUiEventTrigger.showSnackbar(SnackbarState.Info(getString(Res.string.crew_detail_not_member)))
                 navigateUp()
             }
+            CrewDetailSideEffect.NavigateToCrewList -> navigateToCrewList()
         }
     }
 
@@ -95,16 +97,10 @@ internal fun CrewDetailRoute(
             when (action) {
                 CrewDetailAction.BackClick -> navigateUp()
                 CrewDetailAction.MemberManageClick -> navigateToMember(crewId)
-                CrewDetailAction.EndCrewConfirm -> {
-                    // TODO: 서버 연동 시 모임 종료 API를 호출하고 성공했을 때 이동하도록 변경
-                    navigateToCrewList()
-                }
-                CrewDetailAction.LeaveConfirm -> {
-                    viewModel.dismissLeaveSheet()
-                    // TODO: 모임 나가기 API 배포 후 호출하고 성공했을 때 이동하도록 변경
-                    navigateToCrewList()
-                }
+                CrewDetailAction.EndCrewConfirm -> viewModel.endCrew()
+                CrewDetailAction.LeaveConfirm -> viewModel.leaveCrew()
                 is CrewDetailAction.FilterSelect -> viewModel.selectFilter(action.filter)
+                is CrewDetailAction.OngoingOnlyToggle -> viewModel.toggleOngoingOnly(action.checked)
                 is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
                 is CrewDetailAction.TodayHistoryClick -> navigateToVerificationDetail(action.verificationId)
                 is CrewDetailAction.VerifyClick -> navigateToPromiseVerification(action.promiseId)
@@ -232,6 +228,13 @@ private fun CrewDetailContent(
                 selectedFilter = uiState.selectedFilter,
                 counts = uiState.promiseCounts,
                 onSelectFilter = { onAction(CrewDetailAction.FilterSelect(it)) },
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            CrewDetailOngoingOnlyFilter(
+                checked = uiState.isOngoingOnly,
+                onCheckedChange = { onAction(CrewDetailAction.OngoingOnlyToggle(it)) },
             )
 
             Spacer(modifier = Modifier.height(12.dp))

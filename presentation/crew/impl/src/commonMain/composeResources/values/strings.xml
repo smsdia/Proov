@@ -98,6 +98,9 @@
     <string name="crew_member_kick_description">%1$s님의\n해당 모임 공약과 인증 기록이 모두 삭제돼요.\n같은 초대 코드로 다시 들어올 수 없어요.</string>
     <string name="crew_member_kick_cancel">취소</string>
     <string name="crew_member_kick_done">내보내기가 완료되었어요.</string>
+    <string name="crew_member_kick_error_not_found">이미 모임을 나간 멤버예요.</string>
+    <string name="crew_member_kick_error_ended">이미 종료된 모임이라 내보낼 수 없어요.</string>
+    <string name="crew_member_kick_failed">멤버 내보내기에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_member_empty_title">아직 함께하는 멤버가 없어요</string>
     <string name="crew_member_empty_description">친구를 초대하고 함께 공약을 지켜보세요!</string>
     <string name="crew_member_empty_action">친구 초대하기</string>
@@ -105,6 +108,7 @@
     <string name="crew_detail_end_title">모임을 종료할까요?</string>
     <string name="crew_detail_end_description">모든 멤버의 진행 중인 공약이 오늘로 끝나고, 모임은 ‘종료된 모임’으로 옮겨져요. 지금까지의 기록은 그대로 남지만, 종료된 모임은 다시 열 수 없어요.</string>
     <string name="crew_detail_end_confirm">종료하기</string>
+    <string name="crew_detail_end_failed">모임 종료에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_detail_leave_title">%1$s에서 나갈까요?</string>
     <string name="crew_detail_leave_description">이 모임의 내 기록이 모두 사라져요.</string>
     <string name="crew_detail_leave_summary_records">내 공약 %1$d개와 인증 기록 %2$d건이 삭제돼요.</string>
@@ -112,6 +116,10 @@
     <string name="crew_detail_leave_summary_irreversible">나중에 다시 들어와도 기록은 복구되지 않아요.</string>
     <string name="crew_detail_leave_check">내 기록이 모두 사라지는 것을 확인했어요</string>
     <string name="crew_detail_leave_confirm">나가기</string>
+    <string name="crew_detail_leave_error_ended">이미 종료된 모임이라 나갈 수 없어요.</string>
+    <string name="crew_detail_leave_failed">모임 나가기에 실패했어요. 다시 시도해 주세요.</string>
+    <string name="crew_detail_ongoing_only">진행 중인 공약만</string>
+    <string name="crew_detail_promise_ended_badge">종료된 공약</string>
     <string name="crew_promise_create_title">공약 만들기</string>
     <string name="crew_promise_select_title_line1">"어느 모임에서\n"</string>
     <string name="crew_promise_select_title_badge">공약</string>
