@@ -16,6 +16,7 @@ Paths are written without the host. The host comes from `base.url` in `local.pro
 | Promise create, update, delete; verification register, lists, detail | [promise.md](promise.md) |
 | Cheer a promise or verification, received cheers | [cheer.md](cheer.md) |
 | Home onboarding step, today's promises, today's verification, calendar, average achievement | [home.md](home.md) |
+| My info, nickname change, verification streak | [user.md](user.md) |
 
 ## Envelope
 

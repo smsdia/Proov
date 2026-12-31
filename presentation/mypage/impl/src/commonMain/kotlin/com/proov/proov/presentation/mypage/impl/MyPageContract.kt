@@ -3,6 +3,7 @@ package com.proov.proov.presentation.mypage.impl
 import androidx.compose.runtime.Immutable
 import com.proov.proov.presentation.mypage.impl.model.MyPageMenu
 import com.proov.proov.presentation.mypage.impl.model.MyPageUserUiModel
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * 마이페이지 화면이 그리는 값.
@@ -31,4 +32,7 @@ internal sealed interface MyPageAction {
 internal sealed interface MyPageSideEffect {
     /** 로그아웃 완료. 안내 후 로그인 화면으로 이동한다. */
     data object LoggedOut : MyPageSideEffect
+
+    /** 내 정보를 불러오지 못해 [message]를 토스트로 띄운다. */
+    data class ShowToast(val message: StringResource) : MyPageSideEffect
 }

@@ -12,6 +12,11 @@ val kakaoNativeAppKey: String = Properties().apply {
 android {
     namespace = "com.proov.proov"
 
+    // 마이페이지의 앱 버전을 deprecated PackageManager 대신 versionName에서 읽는다
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.proov.proov"
         versionCode = 1

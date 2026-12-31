@@ -84,6 +84,11 @@ internal fun MyPageProfileEditRoute(
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
+            is MyPageProfileEditSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
+            is MyPageProfileEditSideEffect.CloseWithToast -> {
+                globalUiEventTrigger.showToast(getString(sideEffect.message))
+                navigateUp()
+            }
             MyPageProfileEditSideEffect.ProfileSaved -> {
                 globalUiEventTrigger.showToast(getString(Res.string.mypage_profile_edit_saved))
                 navigateUp()

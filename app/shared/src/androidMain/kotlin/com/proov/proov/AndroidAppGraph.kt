@@ -1,6 +1,7 @@
 package com.proov.proov
 
 import android.content.Context
+import com.proov.proov.core.common.di.APP_VERSION
 import com.proov.proov.core.localstorage.PREFERENCES_FILE
 import com.proov.proov.di.AppGraph
 import com.proov.proov.di.IMAGE_CACHE
@@ -11,7 +12,7 @@ import dev.zacsweers.metro.Provides
 import okio.Path
 import okio.Path.Companion.toOkioPath
 
-/** Room, DataStore, 이미지 캐시 등이 Android `Context`를 필요로 하므로 Factory로 만든다. */
+/** Room, DataStore, 이미지 캐시 등이 Android `Context`를, 앱 버전이 `androidApp`의 `versionName`을 필요로 하므로 Factory로 만든다. */
 @DependencyGraph(AppScope::class)
 interface AndroidAppGraph : AppGraph {
     @Provides
@@ -30,6 +31,7 @@ interface AndroidAppGraph : AppGraph {
     fun interface Factory {
         fun create(
             @Provides context: Context,
+            @Provides @Named(APP_VERSION) appVersion: String,
         ): AndroidAppGraph
     }
 }

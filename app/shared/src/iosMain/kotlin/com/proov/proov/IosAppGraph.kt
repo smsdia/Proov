@@ -1,6 +1,7 @@
 package com.proov.proov
 
 import coil3.PlatformContext
+import com.proov.proov.core.common.di.APP_VERSION
 import com.proov.proov.core.localstorage.PREFERENCES_FILE
 import com.proov.proov.data.auth.social.IosSocialLoginBridge
 import com.proov.proov.di.AppGraph
@@ -11,6 +12,7 @@ import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
 import okio.Path
 import okio.Path.Companion.toPath
+import platform.Foundation.NSBundle
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -21,6 +23,11 @@ import platform.Foundation.NSUserDomainMask
 interface IosAppGraph : AppGraph {
     @Provides
     fun providePlatformContext(): PlatformContext = PlatformContext.INSTANCE
+
+    @Provides
+    @Named(APP_VERSION)
+    fun provideAppVersion(): String =
+        NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
 
     @Provides
     @Named(IMAGE_CACHE)
