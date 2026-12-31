@@ -27,8 +27,10 @@ final class SocialLoginBridge: NSObject, IosSocialLoginBridge {
 
     // 카카오톡 앱 로그인을 먼저 시도하고, 카카오톡이 없거나 실패하면 카카오계정(웹)으로 로그인한다.
     // SDK 2.30부터 isKakaoTalkLoginAvailable()은 deprecated이며 completion의 오류로 판단하도록 안내한다
+    // 기본값 .UniversalLink는 카카오톡이 없으면 Safari로 다운로드 페이지를 열고 오류를 주지 않으므로,
+    // .UniversalLinkOnly로 열어 카카오톡이 없을 때 NotSupported 오류를 받아 카카오계정 로그인으로 넘어간다
     private func loginWithKakao(nonce: String, callback: any IosSocialLoginCallback) {
-        UserApi.shared.loginWithKakaoTalk(nonce: nonce) { token, error in
+        UserApi.shared.loginWithKakaoTalk(launchMethod: .UniversalLinkOnly, nonce: nonce) { token, error in
             if let error, !Self.isKakaoCancel(error) {
                 #if DEBUG
                 print("[SocialLogin] 카카오톡 로그인 실패, 카카오계정 로그인으로 전환: \(error)")
