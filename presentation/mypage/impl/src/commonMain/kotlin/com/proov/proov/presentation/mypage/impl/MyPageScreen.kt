@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proov.proov.core.common.extension.collectSideEffect
 import com.proov.proov.core.designsystem.theme.Proov
@@ -36,6 +38,7 @@ import com.proov.proov.presentation.mypage.impl.component.MyPageUserCard
 import com.proov.proov.presentation.mypage.impl.model.MyPageMenu
 import com.proov.proov.presentation.mypage.impl.model.MyPageUserUiModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import proov.core.designsystem.generated.resources.img_snail
@@ -58,12 +61,17 @@ internal fun MyPageRoute(
     val logoutCompletedMessage = stringResource(Res.string.mypage_logout_completed)
     var isLogoutDialogVisible by remember { mutableStateOf(false) }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.loadUser()
+    }
+
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
             MyPageSideEffect.LoggedOut -> {
                 globalUiEventTrigger.showSnackbar(SnackbarState.Success(logoutCompletedMessage))
                 navigateToLogin()
             }
+            is MyPageSideEffect.ShowToast -> globalUiEventTrigger.showToast(getString(sideEffect.message))
         }
     }
 

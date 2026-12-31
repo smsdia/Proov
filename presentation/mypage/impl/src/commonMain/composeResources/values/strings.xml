@@ -38,6 +38,10 @@
     <string name="mypage_profile_edit_nickname_duplicated_error">이미 사용 중인 닉네임이에요</string>
     <string name="mypage_profile_edit_save_action">저장하기</string>
     <string name="mypage_profile_edit_saved">프로필 수정이 완료되었어요.</string>
+    <string name="mypage_profile_edit_nickname_invalid">사용할 수 없는 닉네임이에요.</string>
+    <string name="mypage_profile_edit_save_failed">프로필 저장에 실패했어요. 다시 시도해 주세요.</string>
+    <string name="mypage_error_network">네트워크 연결을 확인한 뒤 다시 시도해 주세요</string>
+    <string name="mypage_error_failed">잠시 후 다시 시도해 주세요</string>
     <string name="mypage_alarm_setting_topbar_title">알림 설정</string>
     <string name="mypage_alarm_setting_promise_notice">공약마다 설정한 알림은 각 공약 알림 설정에서 수정해 주세요.</string>
     <string name="mypage_alarm_setting_deadline_title">인증 마감 알림</string>

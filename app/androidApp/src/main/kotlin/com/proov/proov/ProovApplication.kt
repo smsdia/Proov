@@ -1,7 +1,6 @@
 package com.proov.proov
 
 import android.app.Application
-import android.content.pm.ApplicationInfo
 import dev.zacsweers.metro.createGraphFactory
 
 class ProovApplication : Application() {
@@ -11,8 +10,7 @@ class ProovApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // BuildConfig 없이 debuggable 플래그로 debug 빌드를 판별한다
-        initLogging(isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
-        appGraph = createGraphFactory<AndroidAppGraph.Factory>().create(this)
+        initLogging(isDebug = BuildConfig.DEBUG)
+        appGraph = createGraphFactory<AndroidAppGraph.Factory>().create(this, BuildConfig.VERSION_NAME)
     }
 }
