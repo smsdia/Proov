@@ -1,13 +1,18 @@
 # Proov Server API Spec
 
-The source of truth is the Notion **API 명세서** database under "proov 서버". This directory copies only the contract the app implements, one document per feature. Implement an endpoint only when its Notion `Progress` is `dev 배포` or later.
+Two sources, each for its own part:
+
+- **Contract and deployment:** the dev server OpenAPI document (`/v3/api-docs` on the dev host). Paths, fields, types, nullability, and whether an endpoint or field is deployed come from here. Implement an endpoint or read a field only when it is in this document.
+- **Behavior:** the Notion **API 명세서** database under "proov 서버". Error codes, rules, and screen meaning come from here, because OpenAPI does not carry them. Notion marks fields from unmerged server PRs as "PR #nn"; trust OpenAPI for whether they exist.
+
+When the two disagree, implement what OpenAPI says and record the mismatch under "Open with the server team" in the feature document. This directory copies only the contract the app implements, one document per feature.
 
 Paths are written without the host. The host comes from `base.url` in `local.properties` and never appears in docs or code.
 
 | Feature | Document |
 | --- | --- |
 | Login, sign-up, token refresh, logout, nickname | [auth.md](auth.md) |
-| Crew (server: group) list, create, invitation, join, detail, invite code, leave preview | [crew.md](crew.md) |
+| Crew (server: group) list (paged), create, invitation, join, detail, invite code, leave preview | [crew.md](crew.md) |
 | Promise create, update, delete; verification register, lists, detail | [promise.md](promise.md) |
 | Cheer a promise or verification, received cheers | [cheer.md](cheer.md) |
 | Home onboarding step, today's promises, today's verification, calendar, average achievement | [home.md](home.md) |

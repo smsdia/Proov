@@ -1,8 +1,8 @@
 package com.proov.proov.data.promise.remote.dto.response
 
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.data.promise.cheer.remote.dto.response.toCheerTypeOrNull
 import com.proov.proov.domain.promise.cheer.model.CheerType
-import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.VerificationDetail

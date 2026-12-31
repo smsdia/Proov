@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +28,10 @@ import com.proov.proov.core.navigation.LocalBottomBarInset
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
 import com.proov.proov.presentation.crew.impl.component.CrewCompletedItem
 import com.proov.proov.presentation.crew.impl.component.CrewInProgressItem
+import com.proov.proov.presentation.crew.impl.component.CrewLoadingFooter
 import com.proov.proov.presentation.crew.impl.component.CrewMainTabTopbar
 import com.proov.proov.presentation.crew.impl.component.CrewTopbar
+import com.proov.proov.presentation.crew.impl.component.LoadMoreEffect
 import com.proov.proov.presentation.crew.impl.model.CrewFilter
 import com.proov.proov.presentation.crew.impl.model.CrewUiModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -40,6 +43,8 @@ import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_completed_notice
 
 private val HorizontalPadding = 20.dp
+
+private const val LOADING_FOOTER_KEY = "loading_footer"
 
 @Composable
 internal fun CrewRoute(
@@ -66,6 +71,7 @@ internal fun CrewRoute(
         bottomBarInset = bottomBarInset,
         onFilterSelect = viewModel::selectFilter,
         onCrewClick = navigateToCrewDetail,
+        onLoadMore = viewModel::loadMoreCrews,
     )
 }
 
@@ -74,8 +80,17 @@ private fun CrewScreen(
     uiState: CrewUiState,
     onFilterSelect: (CrewFilter) -> Unit,
     onCrewClick: (String) -> Unit,
+    onLoadMore: () -> Unit,
     bottomBarInset: Dp = 0.dp,
 ) {
+    // 탭마다 목록 길이가 달라 스크롤 위치를 따로 둔다
+    val listStates = CrewFilter.entries.associateWith { rememberLazyListState() }
+    val listState = listStates.getValue(uiState.selectedFilter)
+    listState.LoadMoreEffect(
+        isLoadingMore = uiState.isLoadingMore,
+        onLoadMore = onLoadMore,
+    )
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -105,6 +120,7 @@ private fun CrewScreen(
 
         LazyColumn(
             modifier = Modifier.weight(1f),
+            state = listState,
             contentPadding = PaddingValues(
                 start = HorizontalPadding,
                 end = HorizontalPadding,
@@ -120,6 +136,12 @@ private fun CrewScreen(
                     CrewInProgressItem(crew = crew, onClick = { onCrewClick(crew.crewId) })
                 }
             }
+
+            if (uiState.isLoadingMore) {
+                item(key = LOADING_FOOTER_KEY) {
+                    CrewLoadingFooter()
+                }
+            }
         }
     }
 }
@@ -132,6 +154,7 @@ private fun CrewScreenPreview() {
             uiState = previewUiState(CrewFilter.IN_PROGRESS),
             onFilterSelect = {},
             onCrewClick = {},
+            onLoadMore = {},
         )
     }
 }
@@ -144,6 +167,7 @@ private fun CrewScreenCompletedPreview() {
             uiState = previewUiState(CrewFilter.COMPLETED),
             onFilterSelect = {},
             onCrewClick = {},
+            onLoadMore = {},
         )
     }
 }
@@ -152,8 +176,11 @@ private fun previewUiState(
     filter: CrewFilter,
 ) = CrewUiState(
     selectedFilter = filter,
-    crewsByFilter = CrewUiModel.fakes()
-        .groupBy { if (it.isCompleted) CrewFilter.COMPLETED else CrewFilter.IN_PROGRESS }
-        .mapValues { it.value.toImmutableList() }
-        .toImmutableMap(),
+    crewsByFilter = previewCrewsByFilter,
+    crewCounts = previewCrewsByFilter.mapValues { it.value.size }.toImmutableMap(),
 )
+
+private val previewCrewsByFilter = CrewUiModel.fakes()
+    .groupBy { if (it.isCompleted) CrewFilter.COMPLETED else CrewFilter.IN_PROGRESS }
+    .mapValues { it.value.toImmutableList() }
+    .toImmutableMap()

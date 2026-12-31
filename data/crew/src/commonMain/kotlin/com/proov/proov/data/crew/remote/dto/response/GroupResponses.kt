@@ -1,15 +1,26 @@
 package com.proov.proov.data.crew.remote.dto.response
 
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.crew.model.Crew
 import com.proov.proov.domain.crew.model.CrewCreated
 import com.proov.proov.domain.crew.model.CrewInvitation
 import com.proov.proov.domain.crew.model.CrewLeavePreview
+import com.proov.proov.domain.crew.model.CrewPage
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 @Serializable
-internal data class GroupsResponse(val groups: List<GroupSummaryResponse>) {
-    fun toDomain(): List<Crew> = groups.map { it.toDomain() }
+internal data class GroupsResponse(
+    val ongoingGroupCount: Long,
+    val endedGroupCount: Long,
+    val groups: List<GroupSummaryResponse>,
+    val nextCursor: String? = null,
+) {
+    fun toDomain(): CrewPage = CrewPage(
+        crews = CursorPage(groups.map { it.toDomain() }, nextCursor),
+        ongoingCount = ongoingGroupCount.toInt(),
+        endedCount = endedGroupCount.toInt(),
+    )
 }
 
 @Serializable

@@ -1,7 +1,7 @@
 package com.proov.proov.presentation.crew.impl.promise.detail.history
 
 import com.proov.proov.core.model.exception.ProovException
-import com.proov.proov.domain.promise.model.CursorPage
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.presentation.crew.impl.promise.FakeVerificationRepository
 import com.proov.proov.presentation.crew.impl.promise.group
 import com.proov.proov.presentation.crew.impl.promise.record

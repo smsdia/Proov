@@ -1,6 +1,6 @@
 package com.proov.proov.domain.promise.repository
 
-import com.proov.proov.domain.promise.model.CursorPage
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup
 import com.proov.proov.domain.promise.model.RegisteredVerification
 import com.proov.proov.domain.promise.model.VerificationDetail

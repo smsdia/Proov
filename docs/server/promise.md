@@ -4,7 +4,7 @@ Owned by `domain:promise` and `data:promise`. Every endpoint here uses `@AuthHtt
 
 ## Endpoints
 
-Implemented (Notion `Progress` is `dev 배포`):
+Implemented:
 
 | Method | Path | Use | Screen |
 | --- | --- | --- | --- |
@@ -35,17 +35,17 @@ Preview `data`: `promiseTitle`, `verificationCount`, `receivedCheerCount`. Delet
 
 ### `POST /api/v1/promises/{promiseId}/verifications`
 
-Request: `content` (trimmed, 15 to 300 code points) and `photoId`, each only for the chosen method. The app does not send a time; the server records the request time. Response `data`: `verificationId`, `promiseId`, `recordedAtUtc`, `authorLocalDate`.
+Request: `content` (trimmed, 15 to 300 code points) and `imageId` (server PR #47, not on dev yet; the app's request field is still named `photoId` and never sent), each only for the chosen method. The app does not send a time; the server records the request time. Response `data`: `verificationId`, `promiseId`, `recordedAtUtc`, `authorLocalDate`.
 
-On develop the server accepts only promises whose only method is `TEXT`; any promise that includes `PHOTO` gets `VERIFICATION_METHOD_MISMATCH`. Errors: `400 INVALID_INPUT`, `400 VERIFICATION_METHOD_MISMATCH`, `403 FORBIDDEN`, `404 PROMISE_NOT_FOUND`, `404 GROUP_NOT_FOUND`, `409 GROUP_ENDED`, `409 VERIFICATION_OUTSIDE_PROMISE_PERIOD`; with photos also `404 PHOTO_NOT_FOUND`, `409 PHOTO_NOT_UPLOADED`, `409 PHOTO_ALREADY_ATTACHED`.
+On develop the server accepts only promises whose only method is `TEXT`; any promise that includes `PHOTO` gets `VERIFICATION_METHOD_MISMATCH`. Errors: `400 INVALID_INPUT`, `400 VERIFICATION_METHOD_MISMATCH`, `403 FORBIDDEN`, `404 PROMISE_NOT_FOUND`, `404 GROUP_NOT_FOUND`, `409 GROUP_ENDED`, `409 VERIFICATION_OUTSIDE_PROMISE_PERIOD`; with photos also `404 IMAGE_NOT_FOUND`, `409 IMAGE_NOT_UPLOADED`, `409 IMAGE_ALREADY_ATTACHED`.
 
 ### `GET /api/v1/promises/{promiseId}/verifications`
 
-Query: `cursor` (a previous `nextCursor` or a group's `nextRecordsCursor`), `size` (1 to 100, default 20). Response `data`: `records[]` (`verificationId`, `content` (null for photo-only), `photo`, `recordedAtUtc`, `authorLocalDate`, `cheers[]` of `{cheerType, count}`), newest first, and `nextCursor`. Errors: `400 INVALID_INPUT`, `404 PROMISE_NOT_FOUND`.
+Query: `cursor` (a previous `nextCursor` or a group's `nextRecordsCursor`), `size` (1 to 100, default 20). Response `data`: `records[]` (`verificationId`, `content` (null for photo-only), `image` (PR #47, not on dev yet), `recordedAtUtc`, `authorLocalDate`, `cheers[]` of `{cheerType, count}`), newest first, and `nextCursor`. Errors: `400 INVALID_INPUT`, `404 PROMISE_NOT_FOUND`.
 
 ### `GET /api/v1/verifications/{verificationId}`
 
-Response `data`: `verificationId`, `promiseId`, `promiseTitle`, `groupId`, `groupName`, `ownerNickname`, `isMine`, `content`, `photo`, `recordedAtUtc`, `authorLocalDate`, `cheers[]`, `cheered`. Errors: `404 VERIFICATION_NOT_FOUND`.
+Response `data`: `verificationId`, `promiseId`, `promiseTitle`, `groupId`, `groupName`, `ownerNickname`, `isMine`, `content`, `image` (PR #47, not on dev yet), `recordedAtUtc`, `authorLocalDate`, `cheers[]`, `cheered`. Errors: `404 VERIFICATION_NOT_FOUND`.
 
 ### `GET /api/v1/users/me/verifications`
 
@@ -59,7 +59,7 @@ Query: `cursor`, `size` (promises per page, 1 to 100, default 20), `recordSize` 
 - **Paging:** every cursor list uses `CursorPager` in `presentation:crew:impl` (`paging`). A refresh cancels a next-page load in flight; a failure keeps the items and turns the loading footer off.
 - **Freshness:** no cache. Promise detail, verification detail, and 나의 인증 기록 reload their first page every time they reach `STARTED`.
 - **Not a member:** `NotMember` shows the Info snackbar "모임에 더 이상 참여하고 있지 않아요." and closes the screen. A deleted promise shows "삭제된 공약이에요." and closes.
-- **Create:** STEP1 lists `ONGOING` crews from `GET /api/v1/groups`. The start button recomputes the period for today, then sends the request; a second tap while it runs is ignored. The completion card uses the response title, crew name, and dates. The period-changed snackbar shows when the saved dates differ from the period on screen (a date change or the server's first-week shift). `PROMISE_START_DATE_INVALID` recomputes today and retries once; a second rejection shows a toast. `GROUP_ENDED`, `GROUP_NOT_FOUND`, and `403` close as not a member. The reminder stays on the device and is not sent.
+- **Create:** STEP1 lists every `ONGOING` crew from `GET /api/v1/groups`, reading all pages with `size=100` (`CrewRepository.getCrews`). The start button recomputes the period for today, then sends the request; a second tap while it runs is ignored. The completion card uses the response title, crew name, and dates. The period-changed snackbar shows when the saved dates differ from the period on screen (a date change or the server's first-week shift). `PROMISE_START_DATE_INVALID` recomputes today and retries once; a second rejection shows a toast. `GROUP_ENDED`, `GROUP_NOT_FOUND`, and `403` close as not a member. The reminder stays on the device and is not sent.
 - **Verification input:** both the photo and text sections show. The button turns on when there is a photo or valid text; text, once started, must be 15 to 300 code points after trimming, even with a photo. Input is never truncated: under 15 shows "15자 이상 인증해야 해요" and over 300 shows "300자까지 인증할 수 있어요", both with a red border and counter (`danger800`). Only the trimmed text is sent; a photo-only submit sends no `content`, so the server rejects it until photos ship. Errors: `OutsidePeriod` → "공약 기간이 아니라 인증할 수 없어요.", `MethodMismatch` → "사진 인증은 아직 준비 중이에요.", `CrewEnded` → "이미 종료된 모임이라 인증할 수 없어요.", `PromiseNotFound` → close with "삭제된 공약이에요.", others → "인증 등록에 실패했어요. 다시 시도해 주세요." (offline uses the network message). The input stays on failure.
 - **Verification complete:** `verificationId` and the time (`recordedAtUtc` in the device time zone) are real. Today's count, the daily target, and the achievement rates stay placeholder values until the promise detail endpoint ships.
 - **Promise detail:** the cheer tab follows [cheer.md](cheer.md). The verification tab pages with `size=20` and appends on scroll, with a `green400` `CircularProgressIndicator` at the end while a page loads; a failed next page keeps the list and shows a toast. The top card, info tab, author nickname, and `isMine` stay placeholder values until the promise detail endpoint ships. The more menu (history, reminder, edit, delete) shows only when `isMine` is true, so for a server promise it stays hidden until then.
@@ -71,6 +71,6 @@ Query: `cursor`, `size` (promises per page, 1 to 100, default 20), `recordSize` 
 ## Open with the server team
 
 - Promise detail `GET /api/v1/promises/{promiseId}` deployment: it fills the promise detail screen, the verification header and completion numbers, the edit screen, and `isMine`.
-- Photo verification: the create screen defaults to `TEXT` and keeps the `PHOTO` chip selectable; a `PHOTO` promise cannot be verified until the S3 upload endpoints and server PR #47 ship. Then reopen the default and send `photoId`.
+- Photo verification: the create screen defaults to `TEXT` and keeps the `PHOTO` chip selectable; a `PHOTO` promise cannot be verified until the S3 upload endpoints and server PR #47 ship. Then reopen the default and send `imageId`.
 - Showing only the sections for the promise's methods on the verification screen needs `verificationMethods`, which `GET /api/v1/groups/{groupId}/promises/me` does not return.
 - Design check: the withdraw reason over-300 message "300자까지 입력할 수 있어요" was not in the design.

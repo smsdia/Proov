@@ -1,6 +1,6 @@
 package com.proov.proov.presentation.crew.impl.paging
 
-import com.proov.proov.domain.promise.model.CursorPage
+import com.proov.proov.core.model.paging.CursorPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -42,6 +42,11 @@ internal class CursorPager<T>(
         job?.cancel()
         replace(items, nextCursor)
     }
+
+    /** 이미 받은 첫 [page]로 시작한다. */
+    fun seed(
+        page: CursorPage<T>,
+    ) = seed(page.items, page.nextCursor)
 
     /** 다음 페이지를 이어 붙인다. 마지막 페이지이거나 이미 받는 중이면 무시한다. */
     fun loadMore() {

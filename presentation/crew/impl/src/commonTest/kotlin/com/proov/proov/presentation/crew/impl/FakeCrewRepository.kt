@@ -1,11 +1,13 @@
 package com.proov.proov.presentation.crew.impl
 
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.crew.model.Crew
 import com.proov.proov.domain.crew.model.CrewCreated
 import com.proov.proov.domain.crew.model.CrewDetail
 import com.proov.proov.domain.crew.model.CrewInvitation
 import com.proov.proov.domain.crew.model.CrewLeavePreview
 import com.proov.proov.domain.crew.model.CrewMember
+import com.proov.proov.domain.crew.model.CrewPage
 import com.proov.proov.domain.crew.model.CrewPromise
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewRole
@@ -82,6 +84,15 @@ internal fun crewPromise(
 /** 함수마다 돌려줄 결과를 바꿔 끼우는 [CrewRepository]. 호출 인자를 기록한다. */
 internal class FakeCrewRepository : CrewRepository {
     var crews: (CrewStatus) -> Result<List<Crew>> = { Result.success(emptyList()) }
+
+    /** 모임 탭이 읽는 페이지. 기본값은 [crews]를 한 페이지로 돌려주고 개수도 그 크기로 채운다. */
+    var crewPage: (CrewStatus, String?) -> Result<CrewPage> = { status, _ ->
+        crews(status).map { list ->
+            val ongoing = crews(CrewStatus.ONGOING).getOrNull()?.size ?: 0
+            val ended = crews(CrewStatus.ENDED).getOrNull()?.size ?: 0
+            CrewPage(crews = CursorPage(list, nextCursor = null), ongoingCount = ongoing, endedCount = ended)
+        }
+    }
     var created: Result<CrewCreated> = Result.success(CrewCreated(id = "G1", name = "매일 한 걸음", inviteCode = "K7QX2M9P"))
     var invitation: Result<CrewInvitation> = Result.success(invitation())
     var joined: Result<String> = Result.success("G1")
@@ -108,6 +119,11 @@ internal class FakeCrewRepository : CrewRepository {
     override suspend fun getCrews(
         status: CrewStatus,
     ): Result<List<Crew>> = crews(status)
+
+    override suspend fun getCrewPage(
+        status: CrewStatus,
+        cursor: String?,
+    ): Result<CrewPage> = crewPage(status, cursor)
 
     override suspend fun createCrew(
         name: String,

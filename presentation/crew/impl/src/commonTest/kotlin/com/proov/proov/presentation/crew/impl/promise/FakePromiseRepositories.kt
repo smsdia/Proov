@@ -1,9 +1,9 @@
 package com.proov.proov.presentation.crew.impl.promise
 
+import com.proov.proov.core.model.paging.CursorPage
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.domain.promise.cheer.model.ReceivedCheer
 import com.proov.proov.domain.promise.cheer.repository.CheerRepository
-import com.proov.proov.domain.promise.model.CursorPage
 import com.proov.proov.domain.promise.model.PromiseDeletionPreview
 import com.proov.proov.domain.promise.model.PromiseSettings
 import com.proov.proov.domain.promise.model.PromiseVerificationGroup

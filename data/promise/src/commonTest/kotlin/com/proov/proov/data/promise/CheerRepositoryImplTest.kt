@@ -88,9 +88,10 @@ class CheerRepositoryImplTest {
         val repository = cheerRepository { request ->
             path = request.path
             ok(
-                """[{"cheerType":"CHEER_UP","receivedCount":3,"lastReceivedAt":"2026-12-12T10:00:00Z"},
+                """{"receivedCheerCount":6,"cheers":[
+                    {"cheerType":"CHEER_UP","receivedCount":3,"lastReceivedAt":"2026-12-12T10:00:00Z"},
                     {"cheerType":"UNKNOWN","receivedCount":1,"lastReceivedAt":"2026-12-12T09:30:00Z"},
-                    {"cheerType":"GREAT_JOB","receivedCount":2,"lastReceivedAt":"2026-12-12T09:00:00Z"}]""",
+                    {"cheerType":"GREAT_JOB","receivedCount":2,"lastReceivedAt":"2026-12-12T09:00:00Z"}]}""",
             )
         }
 
@@ -102,7 +103,7 @@ class CheerRepositoryImplTest {
 
     @Test
     fun 받은_응원이_없으면_빈_목록이고_공약이_없으면_TargetNotFound() = runTest {
-        val empty = cheerRepository { ok("[]") }
+        val empty = cheerRepository { ok("""{"receivedCheerCount":0,"cheers":[]}""") }
         assertEquals(emptyList(), empty.getReceivedCheers("P1").getOrThrow())
 
         val missing = cheerRepository { fail(HttpStatusCode.NotFound, "PROMISE_NOT_FOUND") }

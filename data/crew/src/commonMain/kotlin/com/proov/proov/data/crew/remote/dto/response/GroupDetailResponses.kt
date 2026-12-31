@@ -16,7 +16,7 @@ internal data class GroupDetailResponse(
     val ownerNickname: String? = null,
     val maxMemberCount: Int,
     val currentMemberCount: Long,
-    val averageAchievementRate: Int,
+    val averageAchievementRate: Int? = null,
     val endedAt: String? = null,
     val myRole: String,
     val myGroupMemberId: String,
@@ -64,7 +64,7 @@ internal data class GroupPromiseResponse(
     val authorNickname: String,
     val weeklyTargetDays: Int,
     val dailyTargetCount: Int,
-    val achievementRate: Int,
+    val achievementRate: Int? = null,
     val cheeredToday: Boolean = false,
 ) {
     fun toDomain(): CrewPromise = CrewPromise(

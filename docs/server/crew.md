@@ -6,11 +6,11 @@ Owned by `domain:crew` and `data:crew`. Every endpoint here uses `@AuthHttpClien
 
 ## Endpoints
 
-Implemented (Notion `Progress` is `dev 배포`):
+Implemented:
 
 | Method | Path | Use |
 | --- | --- | --- |
-| `GET` | `/api/v1/groups?status=` | My crews |
+| `GET` | `/api/v1/groups?status=&cursor=&size=` | My crews, paged |
 | `POST` | `/api/v1/groups` | Create (`201 CREATED`) |
 | `POST` | `/api/v1/groups/invitations` | Look up a crew by invite code |
 | `POST` | `/api/v1/groups/{groupId}/members` | Join |
@@ -22,11 +22,17 @@ Implemented (Notion `Progress` is `dev 배포`):
 | `POST` | `/api/v1/groups/{groupId}/invite-code` | Reissue the invite code (owner only) |
 | `GET` | `/api/v1/groups/{groupId}/leave-preview` | Records lost on leaving |
 
-Not implemented yet (`진행 중`): leave (`DELETE .../members/me`), kick (`DELETE .../members/{groupMemberId}`), end (`POST .../end`). Their UI stays with a `TODO`.
+Not implemented yet: leave (`DELETE .../members/me`), kick (`DELETE .../members/{groupMemberId}`), end (`POST .../end`). Their UI stays with a `TODO`.
 
-### `GET /api/v1/groups?status=`
+### `GET /api/v1/groups?status=&cursor=&size=`
 
-`status`: `ONGOING` (default) or `ENDED`. No paging: the list is the whole set.
+`status`: `ONGOING` (default) or `ENDED`. `cursor`: the previous `nextCursor` of the same tab; omit for the first page. `size`: 1 to 100, default 20. Ongoing crews are ordered by most recent join, ended crews by most recent end.
+
+| Response `data` | Type | Note |
+| --- | --- | --- |
+| `ongoingGroupCount`, `endedGroupCount` | Long | Totals for both tabs, whatever tab or page was read |
+| `groups[]` | Array | One page, see below |
+| `nextCursor` | String? | `null` on the last page |
 
 | Response `data.groups[]` | Type | Note |
 | --- | --- | --- |
@@ -36,7 +42,9 @@ Not implemented yet (`진행 중`): leave (`DELETE .../members/me`), kick (`DELE
 | `averageAchievementRate` | Int? | 0 to 100 for ongoing, `null` for ended |
 | `endedAt` | String? | `null` while ongoing |
 
-Errors: `400 INVALID_INPUT`.
+The response also has `myPromiseCount` and `myOngoingPromiseCount`; the app does not read them yet.
+
+Errors: `400 INVALID_INPUT` (also a cursor from another tab or from a crew the member left; the server expects a fresh read from the first page).
 
 ### `POST /api/v1/groups`
 
@@ -58,7 +66,7 @@ Request: `inviteCode`. Response `data`: `groupId`. Idempotent: a current member 
 | `ownerNickname` | String? | |
 | `maxMemberCount` | Int | |
 | `currentMemberCount` | Long | |
-| `averageAchievementRate` | Int | 0 when none |
+| `averageAchievementRate` | Int? | 0 when none; `null` for an ended crew |
 | `endedAt` | String? | |
 | `myRole` | String | `OWNER` or `MEMBER` |
 | `myGroupMemberId` | String | |
@@ -68,7 +76,7 @@ Errors: `404 GROUP_NOT_FOUND` (no crew or not a current member).
 
 ### `GET /api/v1/groups/{groupId}/promises/me` and `/promises/friends`
 
-Response `data`: `promises[]` (`promiseId`, `promiseTitle`, `authorNickname`, `weeklyTargetDays`, `dailyTargetCount`, `startsOn`, `endsOn`, `achievementRate`; friends also `cheeredToday`), newest first, and `promiseCount` for the tab. Errors: `404 GROUP_NOT_FOUND`.
+Response `data`: `promises[]` (`promiseId`, `promiseTitle`, `authorNickname`, `weeklyTargetDays`, `dailyTargetCount`, `startsOn`, `endsOn`, `achievementRate` (`null` for an ended crew), `isEnded`; friends also `cheeredToday`), newest first, and `promiseCount` for the tab. The app does not read `isEnded` yet. Errors: `404 GROUP_NOT_FOUND`.
 
 ### `GET /api/v1/groups/{groupId}/verifications`
 
@@ -86,7 +94,7 @@ Response `data`: `groupName`, `promiseCount`, `verificationCount`, `receivedChee
 
 - **Error mapping:** `CrewExceptionMapper.kt` in `data:crew` is the only place that reads these codes: `GROUP_NOT_FOUND` → `NotFound`, `GROUP_ENDED` → `Ended`, `INVITE_CODE_NOT_FOUND` → `InviteCodeNotFound`, `INVITE_CODE_CHANGED` → `InviteCodeChanged`, `GROUP_CAPACITY_REACHED` → `CapacityReached`. Other codes stay `ProovException.Api`.
 - **Freshness:** no cache. The crew tab, detail, and member screens reload every time they reach `STARTED`; a failed reload keeps what is on screen.
-- **Crew tab:** loads `ONGOING` and `ENDED` in parallel for both tab counts and switches tabs without a new request. If either fails, a toast shows and the old lists stay. An ongoing card reads "○○○ 외 N명" (`currentMemberCount - 1`); the owner alone shows only the nickname; a missing owner shows "N명 참여 중". An ended card reads "M월 d일에 종료됐어요." in the device time zone, with the year added when it is not this year. Ended cards cannot be opened until the ended-crew detail is designed.
+- **Crew tab:** loads the first page of `ONGOING` and `ENDED` in parallel and switches tabs without a new request. If either fails, a toast shows and the old lists stay. The tab counts are the server totals (`ongoingGroupCount`, `endedGroupCount`), updated from every page. Scrolling near the end of the selected tab reads its next page with `CursorPager` (size 20) and shows the `CrewLoadingFooter`; a failed next page keeps the list and the cursor and shows a toast, including a stale-cursor `INVALID_INPUT`; the next `STARTED` reload starts from the first page again. Each tab keeps its own scroll position. Reading every page for the promise create picker stops if the server repeats the same `nextCursor`. An ongoing card reads "○○○ 외 N명" (`currentMemberCount - 1`); the owner alone shows only the nickname; a missing owner shows "N명 참여 중". An ended card reads "M월 d일에 종료됐어요." in the device time zone, with the year added when it is not this year. Ended cards cannot be opened until the ended-crew detail is designed.
 - **Create:** sends `name` and `capacity` only. The picked photo stays on the device and only the completion screen shows it, until the photo upload API ships. The completion screen uses the response `groupName` and `inviteCode`.
 - **Invite code dialog:** `CrewCreate(startWithInviteCode = true)` (the home tutorial "초대 코드 입력") opens the create screen with the dialog already shown; until the user picks "모임 만들기" on the preview, dismissing the dialog or leaving the preview goes back to the previous screen instead of the create form. The dialog looks the code up with the confirm button disabled while loading. `INVITE_CODE_NOT_FOUND` or `GROUP_NOT_FOUND` keeps the dialog open with "초대코드가 올바르지 않아요." until the code changes; other failures show a toast.
 - **Invite preview:** `isAlreadyJoined` wins over `isFull`. Join failures stay on the preview, disable "입장하기", and show a red reason (`danger600`) with a gray guide (`n500`): `GROUP_CAPACITY_REACHED` → full, `INVITE_CODE_CHANGED` → code changed (no create button), `GROUP_ENDED` or `GROUP_NOT_FOUND` → deleted. The card is not refreshed from `data.groupInfo`. "Already joined" keeps "입장하기" enabled and still calls the join endpoint. Tapping the code box reopens the dialog with the current code filled in. Success replaces the screen with `CrewDetail` (`Navigator.replace`).
@@ -99,5 +107,4 @@ Response `data`: `groupName`, `promiseCount`, `verificationCount`, `receivedChee
 
 ## Open with the server team
 
-- Paging for `GET /api/v1/groups`.
-- Photos (`coverPhoto`, `coverPhotoId`, `members[].profilePhoto`, `records[].photo`) arrive with server PR #51.
+- Photos (`coverImage`, `coverImageId`, `members[].profileImage`, `records[].image`) arrive with server PR #51; not on dev yet.
