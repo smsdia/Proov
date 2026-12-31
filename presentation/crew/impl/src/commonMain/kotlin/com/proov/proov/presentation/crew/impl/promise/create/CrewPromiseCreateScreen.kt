@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +38,7 @@ import proov.presentation.crew.impl.generated.resources.crew_promise_input_start
 
 @Composable
 internal fun CrewPromiseCreateRoute(
+    crewId: String?,
     navigateUp: () -> Unit,
     navigateToCrewCreate: () -> Unit,
     navigateToHome: () -> Unit,
@@ -45,6 +47,10 @@ internal fun CrewPromiseCreateRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val completed = uiState.completed
     val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+
+    LaunchedEffect(crewId) {
+        viewModel.startWithCrew(crewId)
+    }
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {

@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,8 @@ import com.proov.proov.core.designsystem.component.loading.ProovLoadingOverlay
 import com.proov.proov.core.designsystem.component.text.ProovTitleText
 import com.proov.proov.core.designsystem.component.textfield.ProovFieldScrollMargin
 import com.proov.proov.core.designsystem.platform.rememberImagePicker
+import com.proov.proov.core.designsystem.platform.rememberTextCopier
+import com.proov.proov.core.designsystem.platform.rememberTextSharer
 import com.proov.proov.core.designsystem.theme.Proov
 import com.proov.proov.core.designsystem.theme.ProovTheme
 import com.proov.proov.core.trigger.LocalGlobalUiEventTrigger
@@ -56,6 +59,7 @@ import com.proov.proov.presentation.crew.impl.create.invite.CrewInviteCodeDialog
 import com.proov.proov.presentation.crew.impl.create.preview.CrewInvitePreviewScreen
 import com.proov.proov.presentation.crew.impl.create.preview.component.CrewJoinLoadingDialog
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -70,6 +74,8 @@ import proov.presentation.crew.impl.generated.resources.crew_create_subtitle
 import proov.presentation.crew.impl.generated.resources.crew_create_title_badge
 import proov.presentation.crew.impl.generated.resources.crew_create_title_line1
 import proov.presentation.crew.impl.generated.resources.crew_create_title_suffix
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_copied
+import proov.presentation.crew.impl.generated.resources.crew_invite_share_text
 import proov.core.designsystem.generated.resources.Res as DesignRes
 
 @Composable
@@ -79,6 +85,7 @@ internal fun CrewCreateRoute(
     navigateUp: () -> Unit,
     navigateToHome: () -> Unit,
     navigateToCrewDetail: (String) -> Unit,
+    navigateToPromiseCreate: (String) -> Unit,
     viewModel: CrewCreateViewModel = metroViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +93,9 @@ internal fun CrewCreateRoute(
     val invitePreview = uiState.invitePreview
     val imagePicker = rememberImagePicker(onPicked = viewModel::changeCrewImage)
     val globalUiEventTrigger = LocalGlobalUiEventTrigger.current
+    val textCopier = rememberTextCopier()
+    val textSharer = rememberTextSharer()
+    val coroutineScope = rememberCoroutineScope()
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
@@ -132,6 +142,27 @@ internal fun CrewCreateRoute(
             crewName = createdCrew.name,
             crewImageUri = createdCrew.imageUri,
             inviteCode = createdCrew.inviteCode,
+            // Android 13 이상은 시스템이 복사 안내를 띄우므로 그 외에서만 토스트를 띄운다
+            onClickCopyInviteCode = {
+                textCopier.copy(createdCrew.inviteCode)
+                if (!textCopier.showsSystemFeedback) {
+                    coroutineScope.launch {
+                        globalUiEventTrigger.showToast(getString(Res.string.crew_invite_code_copied))
+                    }
+                }
+            },
+            // 초대 시트와 같은 문구로 시스템 공유 시트를 연다
+            onClickShareInviteCode = {
+                coroutineScope.launch {
+                    val shareText = getString(
+                        Res.string.crew_invite_share_text,
+                        createdCrew.name,
+                        createdCrew.inviteCode,
+                    )
+                    textSharer.share(shareText, app = null)
+                }
+            },
+            onClickFirstPromise = { navigateToPromiseCreate(createdCrew.crewId) },
             navigateToHome = navigateToHome,
         )
         return

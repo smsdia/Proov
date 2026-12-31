@@ -89,6 +89,7 @@ class CrewCreateViewModelTest {
 
         assertEquals("매일 한 걸음" to 4, repository.createdWith)
         val created = assertNotNull(viewModel.uiState.value.createdCrew)
+        assertEquals("G1", created.crewId)
         assertEquals("매일 한 걸음", created.name)
         assertEquals("K7QX2M9P", created.inviteCode)
         assertEquals("content://media/1", created.imageUri)

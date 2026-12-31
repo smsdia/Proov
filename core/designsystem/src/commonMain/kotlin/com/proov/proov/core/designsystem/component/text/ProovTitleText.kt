@@ -9,11 +9,13 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.proov.proov.core.designsystem.component.badge.ProovBadge
@@ -33,6 +35,8 @@ private val BadgeTrailingGap = 4.dp
 `으로 지정하며, 배지와 이어지도록 끝에 공백을 포함한다.
  * @param badgeText 배지에 표시할 문자열
  * @param suffix 배지 뒤에 이어 붙일 문자열
+ * @param color 배지를 뺀 글자색. 어두운 배경에서는 밝은 색을 넘긴다
+ * @param textAlign 줄 안의 정렬. 기본은 왼쪽 정렬이다
  */
 @Composable
 fun ProovTitleText(
@@ -40,6 +44,8 @@ fun ProovTitleText(
     badgeText: String,
     modifier: Modifier = Modifier,
     suffix: String = "",
+    color: Color = Proov.colors.neutral.n900,
+    textAlign: TextAlign = TextAlign.Unspecified,
 ) {
     val textStyle = Proov.typography.point.p28
 
@@ -93,8 +99,10 @@ fun ProovTitleText(
         ProovOutlinedText(
             text = annotatedText,
             style = textStyle,
-            color = Proov.colors.neutral.n900,
+            color = color,
             inlineContent = inlineContent,
+            textAlign = textAlign,
+            modifier = if (textAlign == TextAlign.Unspecified) Modifier else Modifier.fillMaxWidth(),
         )
     }
 }

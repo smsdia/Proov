@@ -89,7 +89,7 @@ internal fun CrewImageSection(
         Box(
             modifier = Modifier
                 .size(100.dp)
-                .clip(RoundedCornerShape(40.dp))
+                .clip(RoundedCornerShape(32.dp))
                 .clickable(onClick = onClickImage),
         ) {
             if (imageUri.isEmpty()) {

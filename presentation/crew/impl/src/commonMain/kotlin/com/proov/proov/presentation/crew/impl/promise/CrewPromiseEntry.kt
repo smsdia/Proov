@@ -29,8 +29,9 @@ import com.proov.proov.presentation.home.api.Home
 internal fun EntryProviderScope<NavKey>.crewPromiseEntries(
     navigator: Navigator,
 ) {
-    entry<CrewPromiseCreate> {
+    entry<CrewPromiseCreate> { key ->
         CrewPromiseCreateRoute(
+            crewId = key.crewId,
             navigateUp = navigator::goBack,
             navigateToCrewCreate = navigator::navigateToCrewCreate,
             // 완료 화면이 백스택에 남아 다시 돌아오지 않도록 모두 비우고 홈을 시작점으로 삼는다

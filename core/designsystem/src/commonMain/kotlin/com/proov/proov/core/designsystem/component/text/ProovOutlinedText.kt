@@ -1,6 +1,7 @@
 package com.proov.proov.core.designsystem.component.text
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -60,6 +62,7 @@ fun ProovOutlinedText(
  * @param inlineContent `text`의 인라인 콘텐츠 id별 자리와 내용
  * @param maxLines 최대 줄 수
  * @param overflow 넘치는 글자 처리 방식
+ * @param textAlign 줄 안의 정렬. 지정하면 글자가 [modifier]의 너비를 채운 뒤 그 안에서 정렬된다
  */
 @Composable
 fun ProovOutlinedText(
@@ -72,8 +75,10 @@ fun ProovOutlinedText(
     inlineContent: ImmutableMap<String, InlineTextContent> = persistentMapOf(),
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+    textAlign: TextAlign = TextAlign.Unspecified,
 ) {
     val outlineWidthPx = with(LocalDensity.current) { outlineWidth.toPx() }
+    val textModifier = if (textAlign == TextAlign.Unspecified) Modifier else Modifier.fillMaxWidth()
     val outlineInlineContent = remember(inlineContent) {
         inlineContent.mapValues { (_, content) -> InlineTextContent(content.placeholder) {} }
     }
@@ -86,6 +91,8 @@ fun ProovOutlinedText(
             inlineContent = inlineContent,
             maxLines = maxLines,
             overflow = overflow,
+            textAlign = textAlign,
+            modifier = textModifier,
         )
         Text(
             text = text,
@@ -94,7 +101,8 @@ fun ProovOutlinedText(
             inlineContent = outlineInlineContent,
             maxLines = maxLines,
             overflow = overflow,
-            modifier = Modifier.clearAndSetSemantics {},
+            textAlign = textAlign,
+            modifier = textModifier.clearAndSetSemantics {},
         )
     }
 }

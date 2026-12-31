@@ -47,6 +47,7 @@ class CrewCreateViewModel(private val crewRepository: CrewRepository) : ViewMode
             crewRepository.createCrew(name = state.normalizedCrewName, capacity = state.crewMemberCount)
                 .onSuccess { created ->
                     val createdCrew = CrewCreatedUiModel(
+                        crewId = created.id,
                         name = created.name,
                         imageUri = state.crewImageUri,
                         inviteCode = created.inviteCode,
