@@ -70,7 +70,7 @@ internal fun EntryProviderScope<NavKey>.crewPromiseEntries(
                 navigator.goBack()
                 navigator.navigateToCrewPromiseVerificationDetail(verificationId)
             },
-            navigateToCrew = {
+            navigateToCrewDetail = {
                 navigator.goBack()
                 navigator.navigateToCrewDetail(key.crewId)
             },
