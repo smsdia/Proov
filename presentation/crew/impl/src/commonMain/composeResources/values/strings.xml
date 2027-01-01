@@ -101,7 +101,7 @@
     <string name="crew_member_me">나</string>
     <string name="crew_member_kick">내보내기</string>
     <string name="crew_member_kick_title">멤버를 내보낼까요?</string>
-    <string name="crew_member_kick_description">%1$s님의\n해당 모임 공약과 인증 기록이 모두 삭제돼요.\n같은 초대 코드로 다시 들어올 수 없어요.</string>
+    <string name="crew_member_kick_description">%1$s님의\n해당 모임 공약과 인증 기록이 모두 삭제돼요.\n멤버를 내보낸 순간, 기존 모임 초대코드도 함께 변경돼요.</string>
     <string name="crew_member_kick_cancel">취소</string>
     <string name="crew_member_kick_done">내보내기가 완료되었어요.</string>
     <string name="crew_member_kick_error_not_found">이미 모임을 나간 멤버예요.</string>
