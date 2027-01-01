@@ -14,6 +14,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import proov.presentation.crew.impl.generated.resources.Res
+import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissued
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_ended
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_not_found
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_failed
@@ -132,6 +134,66 @@ class CrewMemberViewModelTest {
 
         viewModel.dismissInviteSheet()
         assertNull(viewModel.uiState.value.inviteCode)
+    }
+
+    @Test
+    fun `모임장이 재발급하면 열린 시트의 코드를 바꾸고 시트 안에 알린다`() {
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        val state = viewModel.uiState.value
+        assertEquals("N3WC0D3X", state.inviteCode)
+        assertEquals(Res.string.crew_invite_reissued, state.inviteSheetMessage?.message)
+    }
+
+    @Test
+    fun `모임장이 아니면 재발급을 요청하지 않는다`() {
+        repository.detail = Result.success(crewDetail(myRole = CrewRole.MEMBER))
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        assertEquals(0, repository.reissueCount)
+        assertEquals("K7QX2M9P", viewModel.uiState.value.inviteCode)
+    }
+
+    @Test
+    fun `재발급 응답 전에 시트를 닫으면 시트를 다시 열지 않는다`() {
+        val gate = CompletableDeferred<Unit>()
+        repository.reissueGate = gate
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+        viewModel.reissueInviteCode()
+        viewModel.dismissInviteSheet()
+        gate.complete(Unit)
+
+        assertEquals(1, repository.reissueCount)
+        assertNull(viewModel.uiState.value.inviteCode)
+        assertNull(viewModel.uiState.value.inviteSheetMessage)
+    }
+
+    @Test
+    fun `종료된 모임이면 코드를 두고 시트 안에 안내한다`() {
+        repository.reissued = Result.failure(CrewException.Ended())
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        val state = viewModel.uiState.value
+        assertEquals("K7QX2M9P", state.inviteCode)
+        assertEquals(Res.string.crew_invite_code_error_ended, state.inviteSheetMessage?.message)
+    }
+
+    @Test
+    fun `재발급하다 참여자가 아니면 화면을 닫는다`() = runTest {
+        repository.reissued = Result.failure(CrewException.NotFound())
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        assertEquals(CrewMemberSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
     }
 
     @Test

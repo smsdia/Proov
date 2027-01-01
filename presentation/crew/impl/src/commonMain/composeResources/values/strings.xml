@@ -87,6 +87,12 @@
     <string name="crew_invite_sns_instagram">인스타그램</string>
     <string name="crew_invite_sns_more">더보기</string>
     <string name="crew_invite_close">닫기</string>
+    <string name="crew_invite_reissue">초대코드 재발급</string>
+    <string name="crew_invite_reissue_dialog_title">초대 코드를 재발급할까요?</string>
+    <string name="crew_invite_reissue_dialog_description">재발급하면 이전 코드로는 모임에 들어올 수 없어요.</string>
+    <string name="crew_invite_reissue_confirm">재발급하기</string>
+    <string name="crew_invite_reissued">새 초대 코드를 발급했어요.</string>
+    <string name="crew_invite_reissue_failed">초대 코드 재발급에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_member_title">멤버 관리</string>
     <string name="crew_member_participants">참여자 %1$d명</string>
     <string name="crew_member_leader_section">모임장</string>

@@ -6,6 +6,7 @@ import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.repository.CrewRepository
 import com.proov.proov.presentation.crew.impl.detail.member.model.toUiModel
+import com.proov.proov.presentation.crew.impl.model.CrewInviteSheetMessage
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
 import com.proov.proov.presentation.crew.impl.util.CloseOnce
 import dev.zacsweers.metro.AppScope
@@ -25,9 +26,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import proov.presentation.crew.impl.generated.resources.Res
 import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissue_failed
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissued
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_ended
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_error_not_found
 import proov.presentation.crew.impl.generated.resources.crew_member_kick_failed
@@ -44,6 +48,7 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
 
     private var loadJob: Job? = null
     private var inviteJob: Job? = null
+    private var reissueJob: Job? = null
     private val kickingMemberIds = mutableSetOf<String>()
     private val closeOnce = CloseOnce(sideEffectChannel)
 
@@ -141,7 +146,45 @@ class CrewMemberViewModel(@Assisted private val crewId: String, private val crew
     }
 
     internal fun dismissInviteSheet() {
-        uiStateFlow.update { it.copy(inviteCode = null) }
+        uiStateFlow.update { it.copy(inviteCode = null, inviteSheetMessage = null) }
+    }
+
+    /**
+     * 모임장이 초대 코드를 재발급해 열린 시트의 코드를 바꾸고 시트 안에 결과를 띄운다. 이전 코드는 서버에서 바로 무효가 된다.
+     * 참여자가 아니면 화면을 닫는다. 모임장이 아니거나 시트가 닫혔거나 요청 중이면 무시하고, 응답 전에 시트를 닫았으면 결과를 버린다.
+     */
+    internal fun reissueInviteCode() {
+        val state = uiStateFlow.value
+        if (!state.isViewerLeader || state.inviteCode == null || reissueJob?.isActive == true) return
+        reissueJob = viewModelScope.launch {
+            crewRepository.reissueInviteCode(crewId)
+                .onSuccess { inviteCode ->
+                    showInviteSheetMessage(Res.string.crew_invite_reissued) { it.copy(inviteCode = inviteCode) }
+                }
+                .onFailure { error ->
+                    when (error) {
+                        is CrewException.NotFound -> closeOnce.send(CrewMemberSideEffect.CloseAsNotMember)
+                        is CrewException.Ended -> showInviteSheetMessage(Res.string.crew_invite_code_error_ended)
+                        is ProovException.NetworkUnavailable -> showInviteSheetMessage(Res.string.crew_error_network)
+                        else -> showInviteSheetMessage(Res.string.crew_invite_reissue_failed)
+                    }
+                }
+        }
+    }
+
+    private fun showInviteSheetMessage(
+        message: StringResource,
+        transform: (CrewMemberUiState) -> CrewMemberUiState = { it },
+    ) {
+        uiStateFlow.update { state ->
+            if (state.inviteCode ==
+                null
+            ) {
+                state
+            } else {
+                transform(state).copy(inviteSheetMessage = CrewInviteSheetMessage(message))
+            }
+        }
     }
 
     /** 참여자가 아니면 화면을 한 번만 닫고, 그 외에는 안내한다. 로드와 시트 요청이 함께 404를 받아도 두 번 닫지 않는다. */

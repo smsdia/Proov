@@ -103,6 +103,9 @@ internal class FakeCrewRepository : CrewRepository {
     var friendPromises: Result<CrewPromises> = Result.success(CrewPromises(emptyList(), 0))
     var todayVerifications: Result<List<CrewTodayVerification>> = Result.success(emptyList())
     var inviteCode: Result<String> = Result.success("K7QX2M9P")
+    var reissued: Result<String> = Result.success("N3WC0D3X")
+    var reissueGate: CompletableDeferred<Unit>? = null
+    var reissueCount = 0
     var leavePreview: Result<CrewLeavePreview> = Result.success(
         CrewLeavePreview(crewName = "매일 한 걸음", promiseCount = 2, verificationCount = 4, receivedCheerCount = 5),
     )
@@ -186,7 +189,11 @@ internal class FakeCrewRepository : CrewRepository {
 
     override suspend fun reissueInviteCode(
         crewId: String,
-    ): Result<String> = inviteCode
+    ): Result<String> {
+        reissueCount++
+        reissueGate?.await()
+        return reissued
+    }
 
     override suspend fun getLeavePreview(
         crewId: String,

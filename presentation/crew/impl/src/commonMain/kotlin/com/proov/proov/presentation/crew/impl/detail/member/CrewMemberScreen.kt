@@ -96,6 +96,7 @@ internal fun CrewMemberRoute(
                     CrewMemberAction.KickConfirm -> viewModel.kickMember()
                     CrewMemberAction.InviteClick -> viewModel.openInviteSheet()
                     CrewMemberAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
+                    CrewMemberAction.InviteCodeReissue -> viewModel.reissueInviteCode()
                 }
             },
         )
@@ -129,6 +130,8 @@ private fun CrewMemberScreen(
             crewName = uiState.crewName,
             inviteCode = inviteCode,
             onDismiss = { onAction(CrewMemberAction.InviteSheetDismiss) },
+            onReissue = { onAction(CrewMemberAction.InviteCodeReissue) }.takeIf { uiState.isViewerLeader },
+            message = uiState.inviteSheetMessage,
         )
     }
 
