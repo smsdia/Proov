@@ -91,17 +91,22 @@ kotlin {
 }
 
 // local.properties를 단일 소스로 두고, Info.plist가 읽을 iOS 소셜 키를 추적하지 않는 xcconfig로 만든다.
-// Xcode는 빌드 시작 시 xcconfig를 읽으므로 키를 바꾸면 다음 빌드부터 반영되고, 처음 한 번은 직접 실행한다.
+// Xcode는 빌드 시작 시 xcconfig를 읽으므로 iosApp 스킴의 빌드 Pre-action이 빌드 전에 만들고,
+// 빌드 단계에서도 한 번 더 만들어 Pre-action이 실패해도 다음 빌드에는 반영되게 한다
 val iosSecrets: Map<String, String> = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.reader()?.use(::load)
 }.let { properties ->
-    val iosClientId = properties.getProperty("google.ios.client.id", "")
+    // Properties는 따옴표를 값으로 읽으므로 감싼 따옴표를 벗긴다. 남기면 URL scheme이 따옴표 두 글자("")가 되어 업로드가 거부된다
+    fun read(
+        key: String,
+    ) = properties.getProperty(key, "").trim().removeSurrounding("\"").removeSurrounding("'")
+    val iosClientId = read("google.ios.client.id")
     mapOf(
-        "KAKAO_APP_KEY" to properties.getProperty("kakao.native.app.key", ""),
+        "KAKAO_APP_KEY" to read("kakao.native.app.key"),
         "GOOGLE_IOS_CLIENT_ID" to iosClientId,
         // Google 로그인 복귀 URL scheme은 iOS client ID를 점 단위로 뒤집은 값이다
         "GOOGLE_REVERSED_CLIENT_ID" to iosClientId.split(".").reversed().joinToString("."),
-        "GOOGLE_SERVER_CLIENT_ID" to properties.getProperty("google.web.client.id", ""),
+        "GOOGLE_SERVER_CLIENT_ID" to read("google.web.client.id"),
     )
 }
 val iosSecretsFile = rootProject.file("app/iosApp/Configuration/Secrets.xcconfig")
@@ -124,6 +129,26 @@ val generateIosSecrets by tasks.registering {
     }
 }
 
+// Release(Archive) 빌드에서 키가 비었거나, Xcode가 빌드 시작 때 읽은 값이 local.properties와 다르면 실패시킨다.
+// 키 없는 빌드나 이전 키로 만든 빌드가 TestFlight에 올라가는 것을 막는다. 값은 로그에 남기지 않는다
+val checkIosSecrets by tasks.registering {
+    group = "ios"
+    description = "Release 빌드의 iOS 소셜 로그인 키가 비어 있지 않고 Xcode 빌드 설정과 같은지 확인한다"
+    val secrets = iosSecrets
+    val xcodeValues = secrets.keys.associateWith { providers.environmentVariable(it).orElse("") }
+    doLast {
+        // TODO: iOS Google 로그인을 붙이면 GOOGLE_IOS_CLIENT_ID와 GOOGLE_REVERSED_CLIENT_ID도 필수로 검사한다
+        val optional = setOf("GOOGLE_IOS_CLIENT_ID", "GOOGLE_REVERSED_CLIENT_ID")
+        val missing = secrets.filter { (key, value) -> key !in optional && value.isBlank() }.keys
+        check(missing.isEmpty()) { "local.properties에 iOS 소셜 로그인 키가 없다: $missing" }
+        val stale = secrets.filter { (key, value) -> xcodeValues.getValue(key).get() != value }.keys
+        check(stale.isEmpty()) {
+            "Xcode가 이전 Secrets.xcconfig로 빌드했다: $stale. 다시 빌드(Archive)하면 새 값이 반영된다"
+        }
+    }
+}
+
 tasks.matching { it.name == "embedAndSignAppleFrameworkForXcode" }.configureEach {
     dependsOn(generateIosSecrets)
+    if (providers.environmentVariable("CONFIGURATION").orNull == "Release") dependsOn(checkIosSecrets)
 }
