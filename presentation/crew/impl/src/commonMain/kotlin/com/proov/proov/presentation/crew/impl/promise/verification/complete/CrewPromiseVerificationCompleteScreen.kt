@@ -56,7 +56,7 @@ private val InfoCardShape = RoundedCornerShape(12.dp)
 internal fun CrewPromiseVerificationCompleteScreen(
     completed: CrewPromiseVerificationCompleteUiModel,
     navigateToMyVerification: () -> Unit,
-    navigateToCrew: () -> Unit,
+    navigateToCrewDetail: () -> Unit,
     onExitClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -120,7 +120,7 @@ internal fun CrewPromiseVerificationCompleteScreen(
 
             ProovButton(
                 text = stringResource(Res.string.crew_promise_verification_complete_crew_action),
-                onClick = navigateToCrew,
+                onClick = navigateToCrewDetail,
                 size = ProovButtonSize.Large,
                 appearance = ProovButtonAppearance.InvertedOutlined,
                 modifier = Modifier.fillMaxWidth(),
@@ -226,7 +226,7 @@ private fun CrewPromiseVerificationCompleteScreenPreview() {
         CrewPromiseVerificationCompleteScreen(
             completed = CrewPromiseVerificationCompleteUiModel.fake(LocalTime(hour = 16, minute = 54)),
             navigateToMyVerification = {},
-            navigateToCrew = {},
+            navigateToCrewDetail = {},
             onExitClick = {},
         )
     }

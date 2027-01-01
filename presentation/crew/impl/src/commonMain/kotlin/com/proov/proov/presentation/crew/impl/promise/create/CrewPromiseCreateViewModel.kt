@@ -7,6 +7,7 @@ import com.proov.proov.domain.crew.repository.CrewRepository
 import com.proov.proov.domain.promise.model.PromiseException
 import com.proov.proov.domain.promise.repository.PromiseRepository
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
+import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseCreateStep
 import com.proov.proov.presentation.crew.impl.promise.create.model.CrewPromiseSelectCrewUiModel
 import com.proov.proov.presentation.crew.impl.promise.create.model.toCompleteUiModel
 import com.proov.proov.presentation.crew.impl.promise.input.model.CrewPromiseFrequency
@@ -54,6 +55,21 @@ class CrewPromiseCreateViewModel(
     internal val sideEffect: Flow<CrewPromiseCreateSideEffect> = sideEffectChannel.receiveAsFlow()
 
     private var crewsJob: Job? = null
+    private var hasStartedWithCrew = false
+
+    /**
+     * [crewId] 모임을 고른 채 공약 상세 입력 단계로 시작한다. 화면을 처음 열 때 한 번만 적용하고,
+     * 뒤로 가면 그 모임이 고른 상태로 모임 선택 단계가 보인다. [crewId]가 없으면 아무것도 하지 않는다.
+     */
+    internal fun startWithCrew(
+        crewId: String?,
+    ) {
+        if (crewId == null || hasStartedWithCrew) return
+        hasStartedWithCrew = true
+        uiStateFlow.update {
+            it.copy(step = CrewPromiseCreateStep.STEP2, select = it.select.copy(selectedCrewId = crewId))
+        }
+    }
 
     /** 공약을 걸 수 있는 진행 중 모임을 다시 불러온다. 실패하면 이전 목록을 두고 안내한다. */
     internal fun loadCrews() {

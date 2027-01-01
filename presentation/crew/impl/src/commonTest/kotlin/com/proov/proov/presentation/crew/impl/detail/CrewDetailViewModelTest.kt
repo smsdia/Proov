@@ -4,6 +4,7 @@ import com.proov.proov.core.model.exception.ProovException
 import com.proov.proov.domain.crew.model.CrewException
 import com.proov.proov.domain.crew.model.CrewPromises
 import com.proov.proov.domain.crew.model.CrewRole
+import com.proov.proov.domain.crew.model.CrewTodayVerification
 import com.proov.proov.domain.promise.cheer.model.CheerException
 import com.proov.proov.domain.promise.cheer.model.CheerType
 import com.proov.proov.presentation.crew.impl.FakeCrewRepository
@@ -32,6 +33,7 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_leave_error_
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_failed
 import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissued
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -40,6 +42,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CrewDetailViewModelTest {
@@ -75,6 +78,21 @@ class CrewDetailViewModelTest {
         assertEquals(2, state.memberCount)
         assertEquals(mapOf(CrewDetailPromiseFilter.MINE to 1, CrewDetailPromiseFilter.FRIEND to 2), state.promiseCounts)
         assertEquals(listOf("M1"), state.promises.map { it.promiseId })
+    }
+
+    @Test
+    fun `오늘의 인증 내역은 사진이 있는 인증만 보여 준다`() {
+        repository.todayVerifications = Result.success(
+            listOf(
+                todayVerification("V1", photoUrl = "https://proov.test/v1.jpg"),
+                todayVerification("V2", photoUrl = null),
+                todayVerification("V3", photoUrl = " "),
+            ),
+        )
+
+        val state = loadedViewModel().uiState.value
+
+        assertEquals(listOf("V1"), state.todayHistories.map { it.verificationId })
     }
 
     @Test
@@ -175,6 +193,66 @@ class CrewDetailViewModelTest {
 
         viewModel.dismissInviteSheet()
         assertNull(viewModel.uiState.value.inviteCode)
+    }
+
+    @Test
+    fun `모임장이 재발급하면 열린 시트의 코드를 바꾸고 시트 안에 알린다`() {
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        val state = viewModel.uiState.value
+        assertEquals("N3WC0D3X", state.inviteCode)
+        assertEquals(Res.string.crew_invite_reissued, state.inviteSheetMessage?.message)
+    }
+
+    @Test
+    fun `모임장이 아니면 재발급을 요청하지 않는다`() {
+        repository.detail = Result.success(crewDetail(myRole = CrewRole.MEMBER))
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        assertEquals(0, repository.reissueCount)
+        assertEquals("K7QX2M9P", viewModel.uiState.value.inviteCode)
+    }
+
+    @Test
+    fun `재발급 응답 전에 시트를 닫으면 시트를 다시 열지 않는다`() {
+        val gate = CompletableDeferred<Unit>()
+        repository.reissueGate = gate
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+        viewModel.reissueInviteCode()
+        viewModel.dismissInviteSheet()
+        gate.complete(Unit)
+
+        assertEquals(1, repository.reissueCount)
+        assertNull(viewModel.uiState.value.inviteCode)
+        assertNull(viewModel.uiState.value.inviteSheetMessage)
+    }
+
+    @Test
+    fun `종료된 모임이면 코드를 두고 시트 안에 안내한다`() {
+        repository.reissued = Result.failure(CrewException.Ended())
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        val state = viewModel.uiState.value
+        assertEquals("K7QX2M9P", state.inviteCode)
+        assertEquals(Res.string.crew_invite_code_error_ended, state.inviteSheetMessage?.message)
+    }
+
+    @Test
+    fun `재발급하다 참여자가 아니면 화면을 닫는다`() = runTest {
+        repository.reissued = Result.failure(CrewException.NotFound())
+        val viewModel = loadedViewModel().apply { openInviteSheet() }
+
+        viewModel.reissueInviteCode()
+
+        assertEquals(CrewDetailSideEffect.CloseAsNotMember, viewModel.sideEffect.first())
     }
 
     @Test
@@ -485,3 +563,16 @@ class CrewDetailViewModelTest {
         assertFalse(viewModel.uiState.value.isManaging)
     }
 }
+
+private fun todayVerification(
+    verificationId: String,
+    photoUrl: String?,
+) = CrewTodayVerification(
+    verificationId = verificationId,
+    promiseId = "P1",
+    promiseTitle = "아침 산책",
+    authorNickname = "프루브",
+    content = "오늘도 인증",
+    recordedAt = Instant.fromEpochMilliseconds(0),
+    photoUrl = photoUrl,
+)

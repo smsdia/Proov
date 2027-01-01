@@ -7,6 +7,7 @@ import com.proov.proov.presentation.crew.impl.detail.model.CrewLeaveSummaryUiMod
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.CrewTodayHistoryUiModel
+import com.proov.proov.presentation.crew.impl.model.CrewInviteSheetMessage
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -21,7 +22,8 @@ import org.jetbrains.compose.resources.StringResource
  * @property isOngoingOnly "진행 중인 공약만"을 골랐는지 여부. 두 탭 모두에서 종료된 공약을 숨긴다.
  * @property memberCount 모임의 현재 참여 인원. 공유 메뉴의 멤버 관리 항목에 보여 준다.
  * @property inviteCode 초대 바텀시트에 보여 줄 초대 코드. 시트를 열 때 새로 받아 오며 `null`이면 시트를 닫는다.
- * @property isViewerLeader 화면을 보는 사용자가 모임장인지 여부.
+ * @property inviteSheetMessage 초대 바텀시트 안에 띄울 안내. 재발급 결과를 알리며 시트를 닫으면 지운다.
+ * @property isViewerLeader 화면을 보는 사용자가 모임장인지 여부. 모임장만 초대 코드를 재발급할 수 있다.
  * @property shareMenuItems 보는 사람의 역할에 맞춰 더보기 메뉴에 보여 줄 항목.
  * @property leaveSummary 모임 나가기 바텀시트에서 사라질 기록을 안내하는 요약. 시트를 열 때 받아 오며 `null`이면 시트를 닫는다.
  * @property cheerTargetPromise 응원 바텀시트를 연 친구 공약. `null`이면 바텀시트를 닫는다.
@@ -38,6 +40,7 @@ internal data class CrewDetailUiState(
     val isManaging: Boolean = false,
     val memberCount: Int = 0,
     val inviteCode: String? = null,
+    val inviteSheetMessage: CrewInviteSheetMessage? = null,
     val isViewerLeader: Boolean = false,
     val shareMenuItems: ImmutableList<CrewShareMenuItem> = persistentListOf(),
     val leaveSummary: CrewLeaveSummaryUiModel? = null,
@@ -84,6 +87,9 @@ internal sealed interface CrewDetailAction {
     data object InviteClick : CrewDetailAction
 
     data object InviteSheetDismiss : CrewDetailAction
+
+    /** 초대 바텀시트의 확인 다이얼로그에서 재발급을 골랐을 때. */
+    data object InviteCodeReissue : CrewDetailAction
 
     data object EndCrewConfirm : CrewDetailAction
 

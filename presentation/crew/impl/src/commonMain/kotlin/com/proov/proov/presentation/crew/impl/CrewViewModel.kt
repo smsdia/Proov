@@ -96,7 +96,11 @@ class CrewViewModel(private val crewRepository: CrewRepository, private val cloc
                 val loadingMore = state.loadingMoreFilters.toPersistentSet()
                 state.copy(
                     crewsByFilter = (state.crewsByFilter + (filter to crews.toImmutableList())).toImmutableMap(),
-                    loadingMoreFilters = if (isLoadingMore) loadingMore.add(filter) else loadingMore.remove(filter),
+                    loadingMoreFilters = if (isLoadingMore) {
+                        loadingMore.adding(filter)
+                    } else {
+                        loadingMore.removing(filter)
+                    },
                 )
             }
         },

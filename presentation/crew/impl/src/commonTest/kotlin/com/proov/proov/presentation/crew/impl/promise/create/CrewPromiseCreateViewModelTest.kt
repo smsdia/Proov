@@ -36,6 +36,32 @@ class CrewPromiseCreateViewModelTest {
     }
 
     @Test
+    fun `미리 고른 모임이 있으면 그 모임을 고른 채 공약 상세 입력부터 시작하고 뒤로 가면 선택 단계가 보인다`() {
+        val viewModel = createViewModel()
+
+        viewModel.startWithCrew("G1")
+
+        assertEquals(CrewPromiseCreateStep.STEP2, viewModel.uiState.value.step)
+        assertEquals("G1", viewModel.uiState.value.select.selectedCrewId)
+        viewModel.moveToPreviousStep()
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+        assertEquals("G1", viewModel.uiState.value.select.selectedCrewId)
+    }
+
+    @Test
+    fun `미리 고른 모임은 처음 한 번만 적용하고 없으면 모임 선택부터 시작한다`() {
+        val viewModel = createViewModel()
+        viewModel.startWithCrew(null)
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+
+        viewModel.startWithCrew("G1")
+        viewModel.moveToPreviousStep()
+        viewModel.startWithCrew("G1")
+
+        assertEquals(CrewPromiseCreateStep.STEP1, viewModel.uiState.value.step)
+    }
+
+    @Test
     fun `모임을 선택하지 않으면 다음 단계로 넘어가지 않는다`() {
         val viewModel = createViewModel()
 

@@ -7,6 +7,7 @@ import com.proov.proov.presentation.crew.api.Crew
 import com.proov.proov.presentation.crew.api.CrewCreate
 import com.proov.proov.presentation.crew.api.CrewDetail
 import com.proov.proov.presentation.crew.api.CrewMember
+import com.proov.proov.presentation.crew.api.CrewPromiseCreate
 import com.proov.proov.presentation.crew.api.navigateToCrewDetail
 import com.proov.proov.presentation.crew.api.navigateToCrewMember
 import com.proov.proov.presentation.crew.api.navigateToCrewPromiseCreate
@@ -35,6 +36,8 @@ fun EntryProviderScope<NavKey>.crewEntries(
             navigateToHome = { navigator.navigateAndClear(Home) },
             // 입장을 마친 초대 코드 화면으로 돌아오지 않도록 이 화면을 모임 상세로 바꾼다
             navigateToCrewDetail = { crewId -> navigator.replace(CrewDetail(crewId)) },
+            // 생성 완료 화면으로 돌아오지 않도록 이 화면을 방금 만든 모임의 공약 만들기로 바꾼다
+            navigateToPromiseCreate = { crewId -> navigator.replace(CrewPromiseCreate(crewId)) },
         )
     }
 
@@ -48,7 +51,7 @@ fun EntryProviderScope<NavKey>.crewEntries(
             },
             navigateToVerificationDetail = navigator::navigateToCrewPromiseVerificationDetail,
             navigateToMember = navigator::navigateToCrewMember,
-            navigateToPromiseCreate = navigator::navigateToCrewPromiseCreate,
+            navigateToPromiseCreate = { navigator.navigateToCrewPromiseCreate(key.crewId) },
             // 상세 화면들이 쌓인 모임 탭을 루트까지 되돌려 모임 목록으로 돌아간다
             navigateToCrewList = { navigator.navigate(Crew) },
         )

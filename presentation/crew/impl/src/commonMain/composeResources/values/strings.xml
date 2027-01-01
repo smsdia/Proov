@@ -87,6 +87,12 @@
     <string name="crew_invite_sns_instagram">인스타그램</string>
     <string name="crew_invite_sns_more">더보기</string>
     <string name="crew_invite_close">닫기</string>
+    <string name="crew_invite_reissue">초대코드 재발급</string>
+    <string name="crew_invite_reissue_dialog_title">초대 코드를 재발급할까요?</string>
+    <string name="crew_invite_reissue_dialog_description">재발급하면 이전 코드로는 모임에 들어올 수 없어요.</string>
+    <string name="crew_invite_reissue_confirm">재발급하기</string>
+    <string name="crew_invite_reissued">새 초대 코드를 발급했어요.</string>
+    <string name="crew_invite_reissue_failed">초대 코드 재발급에 실패했어요. 다시 시도해 주세요.</string>
     <string name="crew_member_title">멤버 관리</string>
     <string name="crew_member_participants">참여자 %1$d명</string>
     <string name="crew_member_leader_section">모임장</string>
@@ -95,7 +101,7 @@
     <string name="crew_member_me">나</string>
     <string name="crew_member_kick">내보내기</string>
     <string name="crew_member_kick_title">멤버를 내보낼까요?</string>
-    <string name="crew_member_kick_description">%1$s님의\n해당 모임 공약과 인증 기록이 모두 삭제돼요.\n같은 초대 코드로 다시 들어올 수 없어요.</string>
+    <string name="crew_member_kick_description">%1$s님의\n해당 모임 공약과 인증 기록이 모두 삭제돼요.\n멤버를 내보낸 순간, 기존 모임 초대코드도 함께 변경돼요.</string>
     <string name="crew_member_kick_cancel">취소</string>
     <string name="crew_member_kick_done">내보내기가 완료되었어요.</string>
     <string name="crew_member_kick_error_not_found">이미 모임을 나간 멤버예요.</string>
@@ -121,7 +127,7 @@
     <string name="crew_detail_ongoing_only">진행 중인 공약만</string>
     <string name="crew_detail_promise_ended_badge">종료된 공약</string>
     <string name="crew_promise_create_title">공약 만들기</string>
-    <string name="crew_promise_select_title_line1">"어느 모임에서\n"</string>
+    <string name="crew_promise_select_title_line1">어느 모임에서\n</string>
     <string name="crew_promise_select_title_badge">공약</string>
     <string name="crew_promise_select_title_suffix">을 만들까요?</string>
     <string name="crew_promise_select_subtitle">모임을 만들면 초대코드가 생성돼요.</string>

@@ -106,7 +106,6 @@ internal fun CrewDetailRoute(
                     is CrewDetailAction.PromiseClick -> navigateToPromiseDetail(action.promiseId)
                     is CrewDetailAction.TodayHistoryClick -> navigateToVerificationDetail(action.verificationId)
                     is CrewDetailAction.VerifyClick -> navigateToPromiseVerification(action.promiseId)
-                    // TODO: 공약 생성 화면이 구현되면 이 모임을 선택한 상태로 이동
                     CrewDetailAction.CrewPromiseCreateClick -> navigateToPromiseCreate()
                     is CrewDetailAction.CheerClick -> viewModel.openCheerBottomSheet(action.promiseId)
                     is CrewDetailAction.CheerSelect -> viewModel.selectCheer(action.cheerType)
@@ -114,6 +113,7 @@ internal fun CrewDetailRoute(
                     CrewDetailAction.CheerSendClick -> viewModel.sendCheer()
                     CrewDetailAction.InviteClick -> viewModel.openInviteSheet()
                     CrewDetailAction.InviteSheetDismiss -> viewModel.dismissInviteSheet()
+                    CrewDetailAction.InviteCodeReissue -> viewModel.reissueInviteCode()
                     CrewDetailAction.LeaveClick -> viewModel.openLeaveSheet()
                     CrewDetailAction.LeaveSheetDismiss -> viewModel.dismissLeaveSheet()
                 }
@@ -165,6 +165,8 @@ private fun CrewDetailScreen(
             crewName = uiState.crewName,
             inviteCode = inviteCode,
             onDismiss = { onAction(CrewDetailAction.InviteSheetDismiss) },
+            onReissue = { onAction(CrewDetailAction.InviteCodeReissue) }.takeIf { uiState.isViewerLeader },
+            message = uiState.inviteSheetMessage,
         )
     }
 

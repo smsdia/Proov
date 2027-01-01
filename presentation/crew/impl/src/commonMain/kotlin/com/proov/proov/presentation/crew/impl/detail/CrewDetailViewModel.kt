@@ -14,6 +14,8 @@ import com.proov.proov.presentation.crew.impl.detail.model.CrewDetailPromiseFilt
 import com.proov.proov.presentation.crew.impl.detail.model.CrewPromiseUiModel
 import com.proov.proov.presentation.crew.impl.detail.model.CrewShareMenuItem
 import com.proov.proov.presentation.crew.impl.detail.model.toUiModel
+import com.proov.proov.presentation.crew.impl.detail.model.toUiModelOrNull
+import com.proov.proov.presentation.crew.impl.model.CrewInviteSheetMessage
 import com.proov.proov.presentation.crew.impl.model.closesCheerSheet
 import com.proov.proov.presentation.crew.impl.model.toCheerErrorMessage
 import com.proov.proov.presentation.crew.impl.model.toCrewErrorMessage
@@ -47,6 +49,8 @@ import proov.presentation.crew.impl.generated.resources.crew_detail_leave_error_
 import proov.presentation.crew.impl.generated.resources.crew_detail_leave_failed
 import proov.presentation.crew.impl.generated.resources.crew_error_network
 import proov.presentation.crew.impl.generated.resources.crew_invite_code_error_ended
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissue_failed
+import proov.presentation.crew.impl.generated.resources.crew_invite_reissued
 import proov.presentation.crew.impl.generated.resources.crew_promise_error_deleted
 
 /** [crewId]에 해당하는 모임의 상세 상태를 만드는 ViewModel. [Factory]로 모임 id를 넘겨 생성한다. */
@@ -64,6 +68,7 @@ class CrewDetailViewModel(
 
     private var loadJob: Job? = null
     private var sheetJob: Job? = null
+    private var reissueJob: Job? = null
     private var manageJob: Job? = null
     private val sendingCheerPromiseIds = mutableSetOf<String>()
     private val closeOnce = CloseOnce(sideEffectChannel)
@@ -102,7 +107,7 @@ class CrewDetailViewModel(
                     memberCount = crew.memberCount,
                     isViewerLeader = isViewerLeader,
                     shareMenuItems = CrewShareMenuItem.visibleItems(isViewerLeader),
-                    todayHistories = todayResult.getOrNull()?.map { it.toUiModel() }?.toImmutableList()
+                    todayHistories = todayResult.getOrNull()?.mapNotNull { it.toUiModelOrNull() }?.toImmutableList()
                         ?: state.todayHistories,
                     promisesByFilter = state.promisesByFilter
                         .withPromises(CrewDetailPromiseFilter.MINE, myResult.getOrNull())
@@ -233,7 +238,45 @@ class CrewDetailViewModel(
     }
 
     internal fun dismissInviteSheet() {
-        uiStateFlow.update { it.copy(inviteCode = null) }
+        uiStateFlow.update { it.copy(inviteCode = null, inviteSheetMessage = null) }
+    }
+
+    /**
+     * 모임장이 초대 코드를 재발급해 열린 시트의 코드를 바꾸고 시트 안에 결과를 띄운다. 이전 코드는 서버에서 바로 무효가 된다.
+     * 참여자가 아니면 화면을 닫는다. 모임장이 아니거나 시트가 닫혔거나 요청 중이면 무시하고, 응답 전에 시트를 닫았으면 결과를 버린다.
+     */
+    internal fun reissueInviteCode() {
+        val state = uiStateFlow.value
+        if (!state.isViewerLeader || state.inviteCode == null || reissueJob?.isActive == true) return
+        reissueJob = viewModelScope.launch {
+            crewRepository.reissueInviteCode(crewId)
+                .onSuccess { inviteCode ->
+                    showInviteSheetMessage(Res.string.crew_invite_reissued) { it.copy(inviteCode = inviteCode) }
+                }
+                .onFailure { error ->
+                    when (error) {
+                        is CrewException.NotFound -> closeOnce.send(CrewDetailSideEffect.CloseAsNotMember)
+                        is CrewException.Ended -> showInviteSheetMessage(Res.string.crew_invite_code_error_ended)
+                        is ProovException.NetworkUnavailable -> showInviteSheetMessage(Res.string.crew_error_network)
+                        else -> showInviteSheetMessage(Res.string.crew_invite_reissue_failed)
+                    }
+                }
+        }
+    }
+
+    private fun showInviteSheetMessage(
+        message: StringResource,
+        transform: (CrewDetailUiState) -> CrewDetailUiState = { it },
+    ) {
+        uiStateFlow.update { state ->
+            if (state.inviteCode ==
+                null
+            ) {
+                state
+            } else {
+                transform(state).copy(inviteSheetMessage = CrewInviteSheetMessage(message))
+            }
+        }
     }
 
     /** 사라질 기록 수를 받아 온 뒤 나가기 바텀시트를 연다. */

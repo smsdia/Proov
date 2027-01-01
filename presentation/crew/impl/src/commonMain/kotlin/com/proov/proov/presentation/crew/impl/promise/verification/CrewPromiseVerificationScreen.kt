@@ -64,7 +64,7 @@ internal fun CrewPromiseVerificationRoute(
     promiseId: String,
     navigateUp: () -> Unit,
     navigateToMyVerification: (String) -> Unit,
-    navigateToCrew: () -> Unit,
+    navigateToCrewDetail: () -> Unit,
     viewModel: CrewPromiseVerificationViewModel =
         assistedMetroViewModel<CrewPromiseVerificationViewModel, CrewPromiseVerificationViewModel.Factory> {
             create(promiseId)
@@ -109,7 +109,7 @@ internal fun CrewPromiseVerificationRoute(
         CrewPromiseVerificationCompleteScreen(
             completed = completed,
             navigateToMyVerification = { navigateToMyVerification(completed.verificationId) },
-            navigateToCrew = navigateToCrew,
+            navigateToCrewDetail = navigateToCrewDetail,
             onExitClick = navigateUp,
         )
         return
