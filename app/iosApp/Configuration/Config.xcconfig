@@ -8,5 +8,5 @@ PRODUCT_NAME=Proov
 // App Store Connect와 카카오·Google 콘솔에 등록한 값이므로 바꾸지 않는다. Android applicationId와 같다
 PRODUCT_BUNDLE_IDENTIFIER=com.proov.proov
 
-CURRENT_PROJECT_VERSION=1
+CURRENT_PROJECT_VERSION=2
 MARKETING_VERSION=1.0
